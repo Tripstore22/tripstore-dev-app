@@ -267,6 +267,9 @@ html{height:100%;overflow:hidden;}body{height:100%;font-family:var(--sans);backg
   background:var(--cream2);border:1px solid var(--border2);
   border-radius:8px;padding:10px 12px;
 }
+/* ARCHIVE-UNUSED-01 (owner 4 Dec 2026 01:43: "never used. don't delete. archive"): the Admin Control block and the Cloud Storage SEARCH row are hidden behind ONE flag
+   (ARCHIVE_UNUSED_BLOCKS in the script). Markup, ids and handlers all stay; Save Itinerary is inside neither. Rollback = set the flag to false. */
+html.ts-archive-unused #adminPanel, html.ts-archive-unused #tsCloudSearchRow { display:none !important; }
 
 /* Cloud storage */
 .cloud-sec{background:var(--white);}
@@ -2088,7 +2091,7 @@ input[type="date"]#quickStartDate:focus {
     <!-- Cloud Storage -->
     <div class="sb-sec">
       <div class="sb-lbl">Cloud Storage</div>
-      <div style="display:flex;gap:6px;margin-bottom:6px;">
+      <div id="tsCloudSearchRow" style="display:flex;gap:6px;margin-bottom:6px;">
         <input type="text" id="searchInput" class="ts-input" style="flex:1;" placeholder="Search Pax Name">
         <button onclick="searchItinerary(document.getElementById('searchInput').value)" id="btnSearch" style="background:var(--sky);color:#fff;padding:0 12px;border-radius:7px;font-size:10px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;font-family:var(--sans);">Load</button>
       </div>
@@ -4855,6 +4858,25 @@ function calculateHotelPrice(perNightRate, nights) {
     const { pricingFactor } = getTravelConfigs();
     return Math.round(perNightRate * (nights || 1) * pricingFactor);
 }
+
+// ==== TS-ROOMS-LABEL v1 (owner 4 Dec 2026 01:06 FIX 1 + ruling "the page count, ONE switchable function") — byte-identical twin: page + PDFGenerator.gs ====
+// "2 rooms · Classic Room" on every hotel row, on screen AND in the PDF. ONE function decides where the count comes from:
+// tsRoomsForRow_(party, hotelRow) -> { rooms, text }. party = { adults, children, roomsRequired } AS THE CALLER'S OWN PRICING produced it:
+// page = getTravelConfigs() (the same number as the "Rooms Required" chip); PDF = tsRoomingSavedParts_ (the call its per-person maths makes).
+// So the label is never a second count. If the owner later rules the source differently (D-15 in the page, or the engine's own count),
+// ONLY tsRoomsForRow_ changes. No valid count = no label (never a guess). Display only: nothing is saved, so the quote hash and the bill do not move.
+var TS_ROOMS_LABEL_ON = true;                          // false = no rooms text anywhere (every row exactly as before)
+function tsRoomsText_(n) { return n >= 1 ? n + (n === 1 ? ' room' : ' rooms') : ''; }
+function tsRoomsForRow_(party, hotelRow) {
+  var n = Math.floor(Number(party && party.roomsRequired));
+  if (!TS_ROOMS_LABEL_ON || !(n >= 1)) return { rooms: 0, text: '' };
+  return { rooms: n, text: tsRoomsText_(n) };
+}
+function tsRoomsLine_(rooms, roomType) {                // "2 rooms · Classic Room"; no count = the room type alone, as before
+  var t = tsRoomsText_(rooms), r = String(roomType == null ? '' : roomType);
+  return t ? (r ? t + ' · ' + r : t) : r;
+}
+// ==== TS-ROOMS-LABEL v1 END ====
 
 function getPaxCount() {
     return getTravelConfigs().totalPax;
@@ -8979,6 +9001,11 @@ function renderTables() {
             ? `<div style="font-size:8px;font-weight:bold;color:#c8990a;margin-top:1px;line-height:1.2;">${renderStars(_h.starRating)}</div>`
             : '';
         const roomLine  = _h.roomType || _h.type || '';
+        // FIX 1 (owner 4 Dec 2026): "2 rooms · Classic Room". The count is the chip's count (getTravelConfigs) through ONE function for screen + PDF. Display only, never written back.
+        const _rooms        = tsRoomsForRow_(config, _h);
+        const roomWrapOpen  = _rooms.text ? `<div class="ts-room-row" style="display:flex;align-items:flex-start;gap:4px;"><span class="ts-rooms-tag" style="flex-shrink:0;font-size:11px;font-weight:700;color:var(--terra);white-space:nowrap;line-height:1.35;">${_rooms.text}${roomLine ? ' &middot;' : ''}</span>` : '';
+        const roomWrapClose = _rooms.text ? '</div>' : '';
+        const roomTaStyle   = _rooms.text ? 'font-size:11px;color:var(--ink4);min-width:0;' : 'font-size:11px;color:var(--ink4);';
         const mealsLine = tsHotelMeal_(_h) || '';   // owner 17 Nov 02:35: a blank / unsure meal shows NO meal line (never "Breakfast", never "to be confirmed"); display only, never written back
 
         hHtml += `
@@ -9000,10 +9027,10 @@ function renderTables() {
                     class="pdf-input w-full bg-transparent outline-none resize-none overflow-hidden"
                     style="font-size:11px;color:#7c5f3a;font-weight:600;"
                     rows="1" placeholder="Meals">${mealsLine}</textarea>
-                <textarea onchange="var _hh=currentPlan[${planIdx}].hotel||(currentPlan[${planIdx}].hotel={}); _hh.roomType = this.value; _hh.type = this.value"
+                ${roomWrapOpen}<textarea onchange="var _hh=currentPlan[${planIdx}].hotel||(currentPlan[${planIdx}].hotel={}); _hh.roomType = this.value; _hh.type = this.value"
                     class="pdf-input w-full bg-transparent outline-none resize-none overflow-hidden"
-                    style="font-size:11px;color:var(--ink4);"
-                    rows="1">${roomLine}</textarea>
+                    style="${roomTaStyle}"
+                    rows="1">${roomLine}</textarea>${roomWrapClose}
             </td>
             <td class="price-col p-2 border bg-slate-50/30" style="width:110px;min-width:110px;">
                 <div class="flex items-center justify-center">
@@ -9308,7 +9335,9 @@ function renderTables() {
                         class="pdf-input w-full outline-none font-bold resize-none overflow-hidden"
                         style="font-size:13px;border:none;background:transparent;color:var(--ink);">${ic.fromTo}</textarea>
                 </td>
-                <td class="p-2 border">${tsFlightDetail_(ic) ? `<div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:2px;">${tsFlightDetail_(ic)}</div>` : ''}${_clsMapped
+                <td class="p-2 border">${tsFlightDetail_(ic) ? `<div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:2px;">${tsFlightDetail_(ic)}</div>` : ''}${(!covered && tsTrainSwapOk_(ic, masterData.intercity))
+                    ? `<select onchange="tsSwapTrainClass_(${idx}, this.value)" title="Swap this train leg between 2nd and 1st class (price from the Trains table)" style="font-size:12px;border:1px solid var(--ink4);border-radius:4px;background:transparent;color:var(--ink);padding:1px 4px;"><option value="economy"${String(ic.classType||'economy')==='1st'?'':' selected'}>2nd Class</option><option value="1st"${String(ic.classType||'')==='1st'?' selected':''}>1st Class${(tsTrainFare_(ic, masterData.intercity)||{}).p1>0?'':' (price manually)'}</option></select>${ic._fc1Missing ? '<div style="font-size:11px;color:#b45309;font-weight:700;margin-top:2px;">1st class fare not in table: price manually</div>' : ''}`
+                    : _clsMapped
                     ? `<span style="font-size:12px;color:var(--ink4);font-style:italic;">${_clsLabel}</span>`
                     : `<textarea rows="1" placeholder="Scheduled" onchange="editIntercity(${idx}, 'notes', this.value)"
                         class="pdf-input w-full outline-none resize-none overflow-hidden"
@@ -10759,6 +10788,46 @@ function applyIntercitySwap(legId, item) {
     renderTables();
 }
 
+// TRAIN-1ST-01 (#24/#29, owner overnight brief P1-7): an agent can swap a TRAIN leg between 2nd and 1st class. The 1st-class price is the Trains
+// table's own firstClassPrice for that From+To (bidirectional, first matching row = the engine's rule) - NEVER a multiplier. A route with no
+// 1st-class price in the table does not price 1st class at 0 and does not guess: the leg is flagged 'price manually' (price blank = PRICE MISSING
+// banner). Pure functions, no DOM, node-testable. Touches only price / classType / notes / _price2nd / _fc1Missing on the leg; the billing hash
+// functions are untouched.
+function tsTrainFare_(ic, master) {
+  var n = function (x) { return String(x == null ? '' : x).trim().toLowerCase(); };
+  var a = n(ic && ic.from), b = n(ic && ic.to);
+  if ((!a || !b) && ic && ic.fromTo) { var m = String(ic.fromTo).split(/\s+to\s+/i); if (m.length === 2) { a = n(m[0]); b = n(m[1]); } }
+  if (!a || !b) return null;
+  var rows = master || [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if ((n(r.from) === a && n(r.to) === b) || (n(r.from) === b && n(r.to) === a)) {
+      return { p2: Number(r.price) || 0, p1: Number(r.firstClassPrice) > 0 ? Number(r.firstClassPrice) : 0 };
+    }
+  }
+  return null;
+}
+function tsTrainSwapOk_(ic, master) {
+  return !!ic && String(ic.mode || 'train').trim().toLowerCase() === 'train' && !ic._isSwissPassRow && !!tsTrainFare_(ic, master);
+}
+// Returns { classType, price, notes, _price2nd, _fc1Missing } for the leg after the swap, or null if the leg cannot be swapped.
+function tsTrainClassChange_(ic, cls, master) {
+  var fare = tsTrainFare_(ic, master);
+  if (!fare || !(cls === '1st' || cls === 'economy')) return null;
+  var p2 = fare.p2 > 0 ? fare.p2 : (Number(ic._price2nd) > 0 ? Number(ic._price2nd) : (String(ic.classType || 'economy') === 'economy' ? Number(ic.price) || 0 : 0));
+  if (cls === 'economy') return { classType: 'economy', price: p2 > 0 ? p2 : null, notes: '', _price2nd: p2 || null, _fc1Missing: false };
+  if (fare.p1 > 0) return { classType: '1st', price: fare.p1, notes: '1st Class', _price2nd: p2 || null, _fc1Missing: false };
+  return { classType: '1st', price: null, notes: '1st Class - price manually', _price2nd: p2 || null, _fc1Missing: true };   // never 0, never a multiplier
+}
+function tsSwapTrainClass_(index, cls) {
+  var ic = selectedIntercity[index]; if (!ic) return;
+  var ch = tsTrainClassChange_(ic, cls, masterData.intercity);
+  if (!ch) return;
+  ic.classType = ch.classType; ic.price = ch.price; ic.notes = ch.notes; ic._price2nd = ch._price2nd; ic._fc1Missing = ch._fc1Missing; ic.isManual = true;
+  if (ch._fc1Missing && typeof showToast === 'function') showToast('1st class fare is not in the table for this route: price it manually', 'warning');
+  if (typeof renderTables === 'function') renderTables();
+  if (typeof calculateBudgetInvestment === 'function') calculateBudgetInvestment();
+}
 function editIntercity(index, field, value) {
     if (!selectedIntercity[index]) return;
     if (field === 'price') {
@@ -12273,9 +12342,12 @@ function _buildExportFileBase() {
 // WhatsApp button is a placeholder; feature not yet implemented.
 const SHOW_EXCEL    = false;
 const SHOW_WHATSAPP = true;
+// ARCHIVE-UNUSED-01 (owner 4 Dec 2026 01:43): the Admin Control block + the Cloud Storage search row, never used, are ARCHIVED (hidden), not deleted. true = hidden, false = shown exactly as before.
+const ARCHIVE_UNUSED_BLOCKS = true;
 // Apply flags after DOM is ready.
 function _applyExportFlags(){
   try {
+    if (ARCHIVE_UNUSED_BLOCKS) document.documentElement.classList.add('ts-archive-unused');
     if (SHOW_EXCEL)    document.querySelectorAll('[data-flag="excel"]').forEach(b => b.style.display = '');
     if (SHOW_WHATSAPP) document.querySelectorAll('[data-flag="whatsapp"]').forEach(b => b.style.display = '');
   } catch (e) { /* tolerated */ }
