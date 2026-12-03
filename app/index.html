@@ -1981,6 +1981,10 @@ input[type="date"]#quickStartDate:focus {
         <label class="ts-label" style="font-size:8px;text-transform:uppercase;color:var(--ink4);">Budget Per Person (₹)</label>
         <input type="number" id="budgetPerPerson" class="ts-input" style="height:30px;" placeholder="e.g. 400000" oninput="updateBudgetCalcPanel()">
       </div>
+      <div class="ts-field">
+        <label class="ts-label" style="font-size:8px;text-transform:uppercase;color:var(--ink4);">Places the customer named (optional)</label>
+        <input type="text" id="namedPlacesInput" class="ts-input" style="height:30px;" maxlength="160" placeholder="e.g. Disneyland (comma separated)">
+      </div>
       <div id="budgetCalcPanel" class="no-print" style="display:none;background:#f8f6f1;border:1px solid var(--terra-b);border-radius:7px;padding:8px 10px;margin-bottom:8px;font-size:10px;color:var(--ink3);line-height:1.55;">
         <div style="font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--terra);margin-bottom:4px;">Budget Calculation (target)</div>
         <div style="display:flex;justify-content:space-between;"><span>Adult-equivalents:</span><span id="calcAdultEq" style="font-weight:600;color:var(--ink);">—</span></div>
@@ -2005,6 +2009,11 @@ input[type="date"]#quickStartDate:focus {
         <button onclick="onAutoBuildQuote()" id="autoBuildBtn" class="no-print" style="font-size:12px;background:#7A9E7E;color:#fff;border:none;border-radius:7px;padding:0 14px;height:34px;font-weight:700;font-family:'Playfair Display',serif;letter-spacing:.3px;cursor:pointer;width:100%;display:block;">⚡ Auto-Build Quote</button>
       </div>
       <div class="ts-field no-print" style="margin-top:-6px;font-size:9px;color:var(--ink3);font-style:italic;text-align:center;">Powered by Intelligence from 2,000+ real quotes</div>
+      <!-- AI BUILD (test): DEV app only, ADMIN logins only (owner 3 Dec 17:21; shown by tsAibSyncVisibility_). Sends the trip shape to the AI desk on Sumit's Mac. -->
+      <div id="aibWrap" class="ts-field no-print" style="display:none;margin-top:-2px;">
+        <button type="button" id="aibBtn" onclick="tsAibOpen()" style="font-size:12px;background:transparent;color:var(--terra);border:1px solid var(--terra);border-radius:7px;padding:0 14px;height:32px;font-weight:700;font-family:'Playfair Display',serif;letter-spacing:.3px;cursor:pointer;width:100%;display:block;">&#10022; AI Build (test)</button>
+        <div style="font-size:9px;color:var(--ink3);text-align:center;margin-top:3px;line-height:1.4;">runs on Sumit's Mac; the Mac must be awake; up to ~2 min</div>
+      </div>
       <!-- Algorithm toggle (v2.2 beta) -->
       <div id="algoToggleWrap" class="no-print" style="display:none;align-items:center;gap:10px;margin:6px 0 0 0;font-size:11px;color:#6b5d54;flex-wrap:wrap;">
         <span style="font-weight:600;">Algorithm:</span>
@@ -5052,6 +5061,7 @@ function launchApp(modeText) {
         document.getElementById('adminPanel').classList.remove('hidden');
         refreshAdminList();
     }
+    try { tsAibSyncVisibility_(); } catch (e) { /* AI Build (test) never blocks the app start */ }
     init();
     switchAdminTab('quickquote'); // Quick Quote is the default landing tab
     loadWalletBalance(); // load agent wallet on login
@@ -5570,6 +5580,7 @@ function startNewQuote() {
     // day-plan enhancer lines (shown by position on the new trip), its build id (joined the new quote to the old proposal),
     // its Swap vehicle lists and its stored total.
     { const _bp = document.getElementById('budgetPerPerson'); if (_bp) _bp.value = ''; }
+    { const _np = document.getElementById('namedPlacesInput'); if (_np) _np.value = ''; }   // NAMED PLACES: never rides into the next quote
     window._tsAddOns = null; window._enhancerByCity = {}; window._lastGenId = null; window._tsXferVehOpts = null; window._lastGrandTotal = null;
     window._tsOptUpgrades = null;   // #189
     if (typeof tsSdReset_ === 'function') tsSdReset_();   // SELF-DRIVE (#166): a new quote starts with no car
@@ -5991,14 +6002,14 @@ async function searchItinerary(query) {
         try { await _ensureData_(_routeCities_(), true); }   // P0 STARTUP-PERCITY: before the saved quote is drawn
         catch (e) { showToast('Could not load hotels and tours for this quote — swaps may be empty; reload to retry', 'error'); }
         window._tsAddOns = (Array.isArray(data.addOns) && data.addOns.length) ? data.addOns : null;   // D-29-OWNER-2 #6 + ADDON-RELOAD (R7): restore BEFORE the banner draws
+        window._tsSdBuiltParams = data.selfDrive || null; window._tsSdReopened = !!data.selfDrive;   // SELF-DRIVE (#166): as saved (null for every quote saved without a car)
+        tsSdWanted = _sdWantedFrom_(data.selfDrive); tsSdSyncToggle_();
+        if (data.selfDrive && data.selfDriveResult) { const _r = tsSdValidate_(data.selfDriveResult); if (_r) { window._tsSdResult = _r; window._tsSdReopened = false; } }   // SD-LOAD-PDF
         try { showEngineWarnings(_tsMergeLegFlags_([]).concat(_tsAddOnFlags_(window._tsAddOns))); } catch (e) {}   // P0: missing legs re-derived on reload + saved add-ons
         // Restore the approved enhancer snapshot. Render is SNAPSHOT-driven, not
         // flag-driven: a quote saved with add-ons shows them again even if the enhancer
         // is later switched off. A pre-enhancer quote has no snapshot -> renders as today.
         window._enhancerByCity = data.enhancerSnapshot || {};
-        window._tsSdBuiltParams = data.selfDrive || null; window._tsSdReopened = !!data.selfDrive;   // SELF-DRIVE (#166): as saved (null for every quote saved without a car)
-        tsSdWanted = _sdWantedFrom_(data.selfDrive); tsSdSyncToggle_();
-        if (data.selfDrive && data.selfDriveResult) { const _r = tsSdValidate_(data.selfDriveResult); if (_r) { window._tsSdResult = _r; window._tsSdReopened = false; } }   // SD-LOAD-PDF
         updatePaxHeader();
         const _cfg = getTravelConfigs();
         const _el  = document.getElementById('roomDisplay');
@@ -6897,9 +6908,7 @@ const TS_SD_TYPES_MORE = [['4WD_PREMIUM', '4WD / Premium'], ['ELECTRIC', 'Electr
 const TS_SD_CITIES = new Set(['auckland', 'rotorua', 'taupo', 'wellington', 'napier', 'hamilton', 'tauranga', 'bay of islands', 'paihia',
   'whangarei', 'waitomo', 'new plymouth', 'tongariro', 'whakatane', 'gisborne', 'coromandel', 'picton', 'nelson', 'blenheim', 'kaikoura',
   'christchurch', 'queenstown', 'wanaka', 'franz josef', 'fox glacier', 'dunedin', 'lake tekapo', 'tekapo', 'mount cook', 'te anau',
-  'milford sound', 'greymouth', 'hokitika', 'akaroa', 'invercargill', 'arrowtown', 'glenorchy', 'abel tasman', 'sydney', 'melbourne',
-  'brisbane', 'gold coast', 'perth', 'adelaide', 'canberra', 'hobart', 'launceston', 'cairns', 'port douglas', 'townsville', 'darwin',
-  'alice springs', 'broome', 'exmouth', 'karratha', 'port hedland', 'newman', 'kalgoorlie']);
+  'milford sound', 'greymouth', 'hokitika', 'akaroa', 'invercargill', 'arrowtown', 'glenorchy', 'abel tasman']);   // owner 3 Dec (D2 Q1, OWN-03D-34): NZ only at launch — the 20 Australian cities are off the card list
 const TS_SD_NZ = new Set(['auckland', 'rotorua', 'taupo', 'wellington', 'napier', 'hamilton', 'tauranga', 'bay of islands', 'paihia',
   'whangarei', 'waitomo', 'new plymouth', 'tongariro', 'whakatane', 'gisborne', 'coromandel', 'picton', 'nelson', 'blenheim', 'kaikoura',
   'christchurch', 'queenstown', 'wanaka', 'franz josef', 'fox glacier', 'dunedin', 'lake tekapo', 'tekapo', 'mount cook', 'te anau',
@@ -6954,6 +6963,12 @@ function _sdWantedFrom_(p) {
 }
 
 /** The request part: {selfDrive:{carType, carTypeByArea?, lateArrival}} only when the toggle is ON with a car type; {} otherwise (spread into params). */
+// NAMED PLACES (owner v22, 27 Nov 2026: 'a customer who names Disneyland keeps it'): the optional field -> params.keepPlaces (up to 10 names). Empty = {} = today's request.
+function tsNamedPlacesParams_() {
+    const el = document.getElementById('namedPlacesInput');
+    const names = String((el && el.value) || '').split(/[,;\n]+/).map(function (s) { return s.trim().slice(0, 80); }).filter(Boolean).slice(0, 10);
+    return names.length ? { keepPlaces: names } : {};
+}
 function tsSdRequestParams_() {
     if (!TS_SD_PAGE_ON) return {};   // LIVE page switch (S5 26 Nov): off = the LIVE page as it was
     if (tsSdWanted && _sdTooMany_()) { tsSdWanted = null; tsSdSyncToggle_(); }   // party grew to 8+ after the car was picked: no car
@@ -8633,7 +8648,10 @@ function optimizeTransfers(tBudgetTotal, paxCount) {
             to   = hotelName || (match ? match.to : 'Hotel');
         } else if (direction === 'DEPARTURE') {
             from = hotelName || (match ? match.from : 'Hotel');
-            to   = match ? (match.to || `${cityFallback} Airport`) : `${cityFallback} Airport`;
+            // ATHENS-P0 (owner v23): a Transfers_v3 'BOTH' row is airport -> representative hotel: its airport side is the 'to' of a DEPARTURE
+            const _bothRow = TS_REPEAT_FIX_ON && !!match && String(match.direction || '').toUpperCase() === 'BOTH';   // TS_REPEAT_FIX_ON false = the old match.to
+            const _apt = _bothRow ? (/airport/i.test(String(match.from || '')) ? match.from : (/airport/i.test(String(match.to || '')) ? match.to : match.from)) : (match ? match.to : '');
+            to   = match ? (_apt || `${cityFallback} Airport`) : `${cityFallback} Airport`;
         } else {
             // Inter-city leg
             from = match ? match.from : cityFallback;
@@ -9669,6 +9687,36 @@ function _priceGapFlags_(plan, transfers, intercity, totalPax) {
         + ') — a ₹0 line is a missing price, not a free item. Price it manually before sending.');
     return flags;
 }
+// Item 3 (demo QA 28 Oct, owner #183 ruling "Late-night arrival default = ON (taxi to hotel, car next morning in city)"): when the self-drive
+// result says lateArrival, the arrival transfer is not a missing price: the client takes a taxi tonight and collects the car next morning.
+// PURE: (flags, plan, sdResult) -> flags. Only the ARRIVAL flag changes; departure and every non-self-drive quote are untouched.
+function _lateTaxiFlags_(flags, plan, sd) {
+    // #188 item 3 (Yash, 28 Oct, fit-dev test Auckland 2 · Rotorua 2 · Queenstown 3 · Christchurch 2): the price-gap lines follow the car on
+    // screen. (a) Late-night arrival: the car is collected "the next morning" only when the engine's first car starts on day 2 in the arrival
+    // city; otherwise the line gives the real pick-up date and city (big-city rule: an Auckland arrival collects the car when leaving Auckland).
+    // (b) A car picked up at the first city's airport on arrival day, or dropped at the last city's airport on departure day, replaces that
+    // airport transfer, so it is not a missing price. No car on screen = today's lines, unchanged.
+    if (!sd || !Array.isArray(flags) || !Array.isArray(sd.segments) || !sd.segments.length) return flags;
+    var first = (plan && plan[0]) || {}, last = (plan && plan.length && plan[plan.length - 1]) || {};
+    var city = first.city || '';
+    var N = function (s) { return String(s == null ? '' : s).trim().toLowerCase(); };
+    var D = function (s) { return String(s || '').slice(0, 10); };
+    var addDay = function (iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); if (!m) return ''; var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + 1)); return d.toISOString().slice(0, 10); };
+    var dayTxt = function (iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''; };
+    var segs = sd.segments.slice().sort(function (a, b) { return D(a.pickupDate) < D(b.pickupDate) ? -1 : D(a.pickupDate) > D(b.pickupDate) ? 1 : 0; });
+    var firstCar = (sd.arrivalDay && sd.arrivalDay.firstCarPickup && sd.arrivalDay.firstCarPickup.date)
+        ? { date: sd.arrivalDay.firstCarPickup.date, city: sd.arrivalDay.firstCarPickup.city } : { date: segs[0].pickupDate, city: segs[0].fromCity };
+    var pickAtStart = segs.some(function (g) { return N(g.fromCity) === N(first.city) && D(g.pickupDate) === D(first.cin) && String(g.pickupPoint) === 'Airport'; });
+    var dropAtEnd = segs.some(function (g) { return N(g.toCity) === N(last.city) && D(g.dropDate) === D(last.cout) && String(g.dropPoint) === 'Airport'; });
+    var nextMorning = D(firstCar.date) === addDay(first.cin) && N(firstCar.city) === N(city);
+    var lateLine = 'LATE-NIGHT ARRIVAL: taxi to your hotel in ' + (city || 'the first city') + ' tonight (not in the total); '
+        + (nextMorning ? 'the car is collected in the city the next morning.' : 'the car is collected on ' + dayTxt(firstCar.date) + ' in ' + (firstCar.city || city) + '.');
+    return flags.map(function (f) {
+        if (/^NO TRANSFER PRICED: arrival transfer/.test(f)) return sd.lateArrival === true ? lateLine : (pickAtStart ? null : f);
+        if (/^NO TRANSFER PRICED: departure transfer/.test(f) && dropAtEnd) return null;
+        return f;
+    }).filter(function (f) { return f !== null; });
+}
 function renderPriceGapBanner() {
     var bn = document.getElementById('priceGapBanner'), body = document.getElementById('priceGapBannerBody');
     if (!bn || !body) return;
@@ -10005,6 +10053,8 @@ function captureEnhancerData(result) {
     return out;
 }
 
+// ATHENS-P0 page switch (owner v23, 27 Nov 2026): true = each ferry / train leg is dated from the stay it leaves and a BOTH transfer row ends a departure at the airport; false = exactly today's page behaviour
+var TS_REPEAT_FIX_ON = true;
 function transformEngineResult(result, route, config) {
     captureEnhancerData(result);
     const engineRoute = result.route || [];
@@ -10100,8 +10150,20 @@ function transformEngineResult(result, route, config) {
     const rawIntercity = result.selectedIntercity || [];
     const cityToCout = {};
     (route || []).forEach(function(r) { if (r && r.city) cityToCout[r.city.toLowerCase()] = r.cout; });
+    // ATHENS-P0 (owner v23, 27 Nov 2026): each leg is dated from the stay it LEAVES (a city the trip revisits has two stays; the by-name map above keeps only the last one)
+    const _icUsed = {};
+    const _icDate = function (ic) {
+        const f = String(ic.from || '').toLowerCase(), tt = String(ic.to || '').toLowerCase(); let any = -1;
+        for (let k = 0; k < (route || []).length; k++) {
+            const s = route[k]; if (!s || String(s.city || '').toLowerCase() !== f || _icUsed[k]) continue;
+            if (any < 0) any = k;
+            const nx = route[k + 1]; if (nx && String(nx.city || '').toLowerCase() === tt) { _icUsed[k] = true; return s.cout || ''; }
+        }
+        if (any >= 0) { _icUsed[any] = true; return route[any].cout || ''; }
+        return cityToCout[f] || '';
+    };
     const enrichedIntercity = rawIntercity.map(function(ic, idx) {
-        const d = cityToCout[(ic.from || '').toLowerCase()] || '';
+        const d = TS_REPEAT_FIX_ON ? _icDate(ic) : (cityToCout[(ic.from || '').toLowerCase()] || '');   // TS_REPEAT_FIX_ON false = the old by-name date
         const notesDefault = ic.classType === '1st' ? '1st Class' : 'Scheduled';
         return Object.assign({}, ic, {
             date:  d,
@@ -10234,7 +10296,8 @@ async function onAutoBuildQuote() {
         travelStartDate: firstCin,
         vehicleType: document.getElementById('vehicleTypeSelect')?.value || 'auto',
         algorithm: getAlgorithm(),
-        ...tsSdRequestParams_()   // SELF-DRIVE (#166): { selfDrive: {...} } only when the toggle is ON; off = {} = today's params
+        ...tsSdRequestParams_(),   // SELF-DRIVE (#166): { selfDrive: {...} } only when the toggle is ON; off = {} = today's params
+        ...tsNamedPlacesParams_()   // NAMED PLACES (owner v22): { keepPlaces: [...] } only when the field has names
     };
 
     try {
@@ -16508,6 +16571,303 @@ function tsMpWire_() {
   zone.addEventListener('drop', function (e) { tsMpReadLogo_(e.dataTransfer.files[0]); });
   tsMpEl_('profileForm').addEventListener('submit', tsMpSave_);
 }
+</script>
+<script>
+/* AIB-BEGIN ===================================================================================================================
+ * AI BUILD (test) - DEV app ONLY (owner 3 Dec 2026 17:21 IST, DECISIONS MARKER-D03DEC-S1-OWNER-1721-DEV-AI-BUILD; S1 rulings 3 Dec).
+ * The button sends the TRIP SHAPE ONLY (cities + nights, adults, children, budget per person, start date, an optional preferences
+ * note) to the DEV backend (aiBuildQueue: ADMIN logins only), which queues it on the rep desk; the watcher on Sumit's Mac runs the
+ * agent and prices the plan with the app engine copy; this panel asks aiBuildPoll every 10 s and SHOWS the result.
+ * It only READS the page's inputs: it never changes the quote on screen, the route, save, billing or computeFrontendHash.
+ * The client's name is never sent (Name of Pax is read only to refuse a note that contains it). keepPlaces is not sent: the
+ * named places ride in the note as text (S1 3 Dec). Server text is shown with textContent only. TS_AIB_ON = false hides it all.
+ * ========================================================================================================================== */
+var TS_AIB_ON = true;
+var TS_AIB_POLL_MS = 10000;          // every 10 s
+var TS_AIB_MAX_POLLS = 120;          // 20 min, then "Check again"
+var _tsAib = { timer: null, polls: 0, briefId: null, sending: false, built: false };
+
+function tsAibSyncVisibility_() {
+    var w = document.getElementById('aibWrap');
+    if (w) w.style.display = (TS_AIB_ON && typeof isAdmin !== 'undefined' && isAdmin === true) ? 'block' : 'none';
+}
+
+function _tsAibTodayIst_() { return new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); }
+
+/** '' when the note is fine, else why not (the desk masks again; this keeps names / phones / emails on the page). */
+function tsAibNoteProblem_(note, paxName) {
+    var s = String(note || '');
+    if (/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/.test(s) || /(^|[^\w])@[A-Za-z0-9_.]{3,}/.test(s)) return 'Remove the email / @handle from the preferences.';
+    var runs = s.match(/\+?\(?\d[\d\s().\-\/]*\d/g) || [];
+    for (var i = 0; i < runs.length; i++) if (runs[i].replace(/\D/g, '').length >= 7 && !/^\d{4}-\d{1,2}-\d{1,2}$/.test(runs[i].trim())) return 'Remove the phone-like number from the preferences.';
+    if (/\b(Mr|Mrs|Ms|Miss|Mx|Dr|Shri|Smt|Sri|Sir|Madam|Master|Kumari)\b\.?\s+[A-Z][\w'\-]*/.test(s)) return 'Remove the person\'s name from the preferences.';
+    var pax = String(paxName || '').trim().toLowerCase();
+    if (pax.length >= 3 && s.toLowerCase().indexOf(pax) >= 0) return 'The preferences contain the client\'s name - remove it.';
+    return '';
+}
+
+/** The page's current inputs -> {req, problems}. Read-only. */
+function tsAibReadPage_(prefs) {
+    var route = (typeof selectedRoute !== 'undefined' && Array.isArray(selectedRoute)) ? selectedRoute : [];
+    var cfg = (typeof getTravelConfigs === 'function') ? (getTravelConfigs() || {}) : {};
+    var bppEl = document.getElementById('budgetPerPerson');
+    var paxEl = document.getElementById('paxNameInput');
+    var npEl = document.getElementById('namedPlacesInput');
+    var stays = route.map(function (r) { return { city: String((r && r.city) || '').trim(), nights: parseInt(r && r.nights, 10) || 0 }; });
+    var named = String((npEl && npEl.value) || '').split(/[,;\n]+/).map(function (x) { return x.trim().slice(0, 60); }).filter(Boolean).slice(0, 6);
+    var note = String(prefs || '').replace(/\s+/g, ' ').trim();
+    if (named.length) note = (note ? note + ' ' : '') + 'Places the customer named: ' + named.join(', ') + '.';
+    var req = {
+        stays: stays,
+        adults: Number(cfg.adults) || 0,
+        children: Number(cfg.children) || 0,
+        budgetPerPerson: Number(bppEl && bppEl.value) || 0,
+        startDate: route[0] && route[0].cin ? String(route[0].cin).slice(0, 10) : '',
+        notes: note
+    };
+    var p = [];
+    if (!stays.length) p.push('Add at least one city to the route.');
+    stays.forEach(function (s, i) {
+        if (!s.city) p.push('Stop ' + (i + 1) + ' has no city.');
+        else if (!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ' .&()\-]*$/.test(s.city) || /\b(and|then)\b/i.test(s.city)) p.push('"' + s.city + '" cannot be sent to the AI desk.');
+        if (!(s.nights >= 1)) p.push((s.city || 'Stop ' + (i + 1)) + ': nights must be 1 or more.');
+    });
+    var tot = stays.reduce(function (a, s) { return a + (s.nights > 0 ? s.nights : 0); }, 0);
+    if (stays.length > 8) p.push('At most 8 stops.');
+    if (tot > 30) p.push('At most 30 nights in total.');
+    if (!(req.adults >= 1 && req.adults <= 8)) p.push('Adults must be 1 to 8.');
+    if (!(req.children >= 0 && req.children <= 6)) p.push('Children must be 0 to 6.');
+    if (!(req.budgetPerPerson >= 10000)) p.push('Enter Budget Per Person (at least 10,000).');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(req.startDate)) p.push('Set the check-in date of the first city.');
+    else if (req.startDate < _tsAibTodayIst_()) p.push('The start date is in the past.');
+    if (note.length > 300) p.push('Preferences are longer than 300 characters.');
+    var np = tsAibNoteProblem_(note, paxEl && paxEl.value);
+    if (np) p.push(np);
+    return { req: req, problems: p };
+}
+
+function _tsAibEl_(tag, css, text) {
+    var e = document.createElement(tag);
+    if (css) e.style.cssText = css;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+}
+
+function _tsAibBuild_() {
+    if (_tsAib.built) return;
+    var ov = _tsAibEl_('div'); ov.id = 'aibModal'; ov.className = 'modal-overlay hidden'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    var box = _tsAibEl_('div', 'max-width:640px;'); box.className = 'modal-box';
+    var head = _tsAibEl_('div'); head.className = 'modal-head';
+    var title = _tsAibEl_('span', '', 'AI Build (test)'); title.className = 'modal-title';
+    var x = _tsAibEl_('button', '', '×'); x.type = 'button'; x.className = 'modal-close'; x.setAttribute('aria-label', 'Close'); x.onclick = tsAibClose;
+    head.appendChild(title); head.appendChild(x);
+    var body = _tsAibEl_('div', 'padding:14px 18px;overflow-y:auto;background:var(--cream);font-family:var(--sans);color:var(--ink2);font-size:12px;line-height:1.55;');
+    body.id = 'aibBody';
+    body.appendChild(_tsAibEl_('div', 'font-size:11px;color:var(--ink3);margin-bottom:10px;', 'Runs on Sumit\'s Mac; the Mac must be awake; up to ~2 min. Only the trip shape is sent - never the client\'s name. The price shown is the app engine\'s price of the AI plan; the app quote stays final.'));
+    var sent = _tsAibEl_('div', 'background:var(--white);border:1px solid var(--terra-b);border-radius:8px;padding:10px 12px;margin-bottom:10px;'); sent.id = 'aibSent';
+    body.appendChild(sent);
+    var lbl = _tsAibEl_('label', 'display:block;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--terra);margin-bottom:4px;', 'Preferences for the AI (optional) - pace, food, interests. No names, phones or emails.');
+    lbl.setAttribute('for', 'aibPrefs');
+    var prefs = _tsAibEl_('textarea', 'width:100%;box-sizing:border-box;min-height:52px;border:1px solid var(--border2);border-radius:7px;padding:8px;font-family:var(--sans);font-size:12px;background:var(--white);color:var(--ink);');
+    prefs.id = 'aibPrefs'; prefs.maxLength = 240; prefs.placeholder = 'e.g. relaxed pace, vegetarian, loves museums';
+    prefs.oninput = function () { tsAibFillSent_(); };
+    body.appendChild(lbl); body.appendChild(prefs);
+    var err = _tsAibEl_('div', 'display:none;margin-top:8px;color:var(--red);font-weight:700;'); err.id = 'aibErr';
+    body.appendChild(err);
+    var status = _tsAibEl_('div', 'display:none;margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--terra-bg);border:1px solid var(--terra-b);color:var(--ink);font-weight:700;'); status.id = 'aibStatus';
+    body.appendChild(status);
+    var res = _tsAibEl_('div', 'margin-top:10px;'); res.id = 'aibResult';
+    body.appendChild(res);
+    var foot = _tsAibEl_('div', 'display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--border);background:var(--white);flex-shrink:0;');
+    var again = _tsAibEl_('button', 'display:none;background:transparent;color:var(--terra);padding:9px 14px;border:1px solid var(--terra);border-radius:7px;font-weight:700;font-size:11px;text-transform:uppercase;cursor:pointer;', 'Check again');
+    again.type = 'button'; again.id = 'aibAgain'; again.onclick = function () { tsAibStartPolling_(_tsAib.briefId); };
+    var cancel = _tsAibEl_('button', 'background:transparent;color:var(--ink3);padding:9px 14px;border:1px solid var(--border2);border-radius:7px;font-weight:600;font-size:11px;text-transform:uppercase;cursor:pointer;', 'Close');
+    cancel.type = 'button'; cancel.onclick = tsAibClose;
+    var send = _tsAibEl_('button', 'background:var(--terra);color:#fff;padding:9px 16px;border:none;border-radius:7px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;', 'Send to AI Build');
+    send.type = 'button'; send.id = 'aibSend'; send.onclick = tsAibSend;
+    foot.appendChild(again); foot.appendChild(cancel); foot.appendChild(send);
+    box.appendChild(head); box.appendChild(body); box.appendChild(foot); ov.appendChild(box);
+    document.body.appendChild(ov);
+    _tsAib.built = true;
+}
+
+function tsAibFillSent_() {
+    var el = document.getElementById('aibSent'); if (!el) return;
+    var prefsEl = document.getElementById('aibPrefs');
+    var r = tsAibReadPage_(prefsEl && prefsEl.value);
+    el.textContent = '';
+    el.appendChild(_tsAibEl_('div', 'font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--terra);margin-bottom:4px;', 'What will be sent'));
+    var q = r.req;
+    var lines = [
+        'Cities: ' + (q.stays.length ? q.stays.map(function (s) { return s.city + ' ' + s.nights + 'N'; }).join(', ') : '(none)'),
+        'Travellers: ' + q.adults + ' adult(s), ' + q.children + ' child(ren)',
+        'Budget per person: ' + (typeof fmtINR === 'function' ? fmtINR(q.budgetPerPerson) : String(q.budgetPerPerson)),
+        'Start date: ' + (q.startDate || '(not set)'),
+        'Note: ' + (q.notes || '(none)')
+    ];
+    lines.forEach(function (l) { el.appendChild(_tsAibEl_('div', '', l)); });
+    var err = document.getElementById('aibErr');
+    if (err) { err.style.display = r.problems.length ? 'block' : 'none'; err.textContent = r.problems.join(' '); }
+    return r;
+}
+
+function tsAibOpen() {
+    if (!TS_AIB_ON) return;
+    _tsAibBuild_();
+    document.getElementById('aibModal').classList.remove('hidden');
+    tsAibFillSent_();
+    var last = null;
+    try { last = sessionStorage.getItem('tsAibLast'); } catch (e) { last = null; }
+    if (last && !_tsAib.timer && !document.getElementById('aibResult').childNodes.length) {
+        _tsAib.briefId = last;
+        var again = document.getElementById('aibAgain'); if (again) { again.style.display = 'inline-block'; again.textContent = 'Show my last AI Build'; }
+    }
+}
+
+function tsAibClose() {
+    var m = document.getElementById('aibModal'); if (m) m.classList.add('hidden');
+    if (_tsAib.timer) { clearTimeout(_tsAib.timer); _tsAib.timer = null; }
+}
+
+async function _tsAibPost_(body, opts) {
+    opts = opts || {};
+    if (opts._tsNoRetry && typeof AbortController !== 'undefined') {   // the poll skips the wrapper's retry + timeout: give it its own 30 s limit
+        var ctl = new AbortController(); var tm = setTimeout(function () { ctl.abort(); }, 30000); opts = Object.assign({ signal: ctl.signal }, opts);
+    }
+    try {
+        var res = await fetch(API_URL, Object.assign({ method: 'POST', body: JSON.stringify(body) }, opts));
+        var txt = await res.text();
+    } finally { if (tm) clearTimeout(tm); }
+    try { return JSON.parse(txt); } catch (e) { return { ok: false, state: 'NET', message: 'The server sent no readable answer - try again.' }; }
+}
+
+function _tsAibStatus_(text, tone) {
+    var s = document.getElementById('aibStatus'); if (!s) return;
+    s.style.display = text ? 'block' : 'none';
+    s.style.background = tone === 'bad' ? 'var(--red-bg)' : tone === 'good' ? 'var(--sage-bg)' : 'var(--terra-bg)';
+    s.style.color = tone === 'bad' ? 'var(--red)' : 'var(--ink)';
+    s.textContent = text || '';
+}
+
+async function tsAibSend() {
+    if (_tsAib.sending) return;
+    var prefsEl = document.getElementById('aibPrefs');
+    var r = tsAibFillSent_();
+    if (r.problems.length) return;
+    var btn = document.getElementById('aibSend');
+    _tsAib.sending = true; if (btn) { btn.disabled = true; btn.textContent = 'Sending...'; }
+    document.getElementById('aibResult').textContent = '';
+    _tsAibStatus_('Sending the trip to the AI desk...', '');
+    var clientRef = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    var out;
+    try { out = await _tsAibPost_({ action: 'aiBuildQueue', clientRef: clientRef, request: r.req }, { _tsTimeoutMs: 60000 }); }
+    catch (e) { out = { ok: false, state: 'NET', message: 'No answer from the server. It may or may not be queued - press "Check again" in a minute.' }; }
+    _tsAib.sending = false; if (btn) { btn.disabled = false; btn.textContent = 'Send to AI Build'; }
+    if (out && out.error === 'forbidden') { _tsAibStatus_('Your login has expired - log in again.', 'bad'); return; }
+    if (out && (out.state === 'QUEUED' || out.state === 'IN_FLIGHT' || out.state === 'WRITE_CHECK') && out.briefId) {
+        if (out.state !== 'QUEUED') _tsAibStatus_(out.message || '', '');
+        tsAibStartPolling_(out.briefId);
+        return;
+    }
+    if (out && out.state === 'NET') { _tsAib.briefId = null; var a = document.getElementById('aibAgain'); if (a) { a.style.display = 'inline-block'; a.textContent = 'Check again'; } }
+    _tsAibStatus_((out && out.message) || 'AI Build could not start.', 'bad');
+}
+
+function tsAibStartPolling_(briefId) {
+    if (_tsAib.timer) { clearTimeout(_tsAib.timer); _tsAib.timer = null; }
+    _tsAib.briefId = briefId || null; _tsAib.polls = 0;
+    if (briefId) { try { sessionStorage.setItem('tsAibLast', briefId); } catch (e) { /* per-tab convenience only */ } }
+    var again = document.getElementById('aibAgain'); if (again) again.style.display = 'none';
+    _tsAibPollOnce_();
+}
+
+var TS_AIB_TERMINAL = { READY: 1, FALLBACK: 1, OFF: 1, CAP: 1, INVALID: 1, ERROR: 1, EXPIRED: 1, OTHER: 1, NOT_FOUND: 1, NOT_ALLOWED: 1 };
+
+async function _tsAibPollOnce_() {
+    _tsAib.polls++;
+    var out;
+    try { out = await _tsAibPost_(_tsAib.briefId ? { action: 'aiBuildPoll', briefId: _tsAib.briefId } : { action: 'aiBuildPoll' }, { _tsNoRetry: true }); }
+    catch (e) { out = { ok: false, state: 'NET' }; }
+    if (out && out.error === 'forbidden') { _tsAibStatus_('Your login has expired - log in again.', 'bad'); return; }
+    if (out && out.briefId) { _tsAib.briefId = out.briefId; try { sessionStorage.setItem('tsAibLast', out.briefId); } catch (e) { /* ignore */ } }
+    tsAibRender_(out || {});
+    var terminal = out && TS_AIB_TERMINAL[out.state];
+    var modal = document.getElementById('aibModal');
+    if (terminal || !modal || modal.classList.contains('hidden')) return;
+    if (_tsAib.polls >= TS_AIB_MAX_POLLS) {
+        _tsAibStatus_('Still not finished after 20 minutes. Use the Auto-Build quote, or press "Check again" later.', 'bad');
+        var again = document.getElementById('aibAgain'); if (again) { again.style.display = 'inline-block'; again.textContent = 'Check again'; }
+        return;
+    }
+    _tsAib.timer = setTimeout(_tsAibPollOnce_, TS_AIB_POLL_MS);
+}
+
+function _tsAibMins_(s) { s = Number(s) || 0; return s < 90 ? s + ' s' : Math.round(s / 60) + ' min'; }
+
+/** Pure view of one poll answer: {status text, tone, sections[[title, text]], footer}. Exported for the offline test. */
+function tsAibView_(o) {
+    var c = o.cells || {}, ctl = o.control || {}, st = o.state || '';
+    var v = { status: '', tone: '', sections: [], footer: '' };
+    var waited = o.waitedS !== undefined ? ' (' + _tsAibMins_(o.waitedS) + ' so far)' : '';
+    if (st === 'QUEUED') {
+        v.status = 'Not picked up yet - waiting for the Mac (it checks every minute)' + waited + '.';
+        if (ctl.switchOn === false) { v.status = 'AI Build has been switched off - this request will not start. Use the Auto-Build quote.'; v.tone = 'bad'; }
+        else if (ctl.heartbeatAgeS === null || ctl.heartbeatAgeS > 180) { v.status += ' The Mac has not checked in for ' + (ctl.heartbeatAgeS === null ? 'a while' : _tsAibMins_(ctl.heartbeatAgeS)) + ' - it may be asleep.'; v.tone = 'bad'; }
+    } else if (st === 'RUNNING') {
+        v.status = 'Running on the Mac' + waited + '...';
+    } else if (st === 'READY') {
+        v.status = 'Ready.'; v.tone = 'good';
+        v.sections.push(['App-engine price of this plan', c.app_engine_total_inr]);
+        v.sections.push(['Day plan', c.plan_days]);
+        v.sections.push(['Hotels', c.hotels]);
+        v.sections.push(['Tours', c.tours]);
+        v.sections.push(['Notes for the rep', c.rep_notes]);
+    } else if (st === 'FALLBACK') {
+        v.status = 'FALLBACK - use the Auto-Build quote.'; v.tone = 'bad';
+        v.sections.push(['Why', c.rep_notes]);
+    } else if (st === 'OFF') {
+        v.status = 'AI Build is switched off.'; v.tone = 'bad';
+    } else if (st === 'CAP') {
+        v.status = 'Today\'s AI spend cap is reached. Use the Auto-Build quote.'; v.tone = 'bad';
+    } else if (st === 'INVALID') {
+        v.status = 'The AI desk could not read this trip: ' + String(o.statusText || '').replace(/^INVALID - /, ''); v.tone = 'bad';
+    } else if (st === 'ERROR') {
+        v.status = 'The AI run did not finish - use the Auto-Build quote. (' + String(o.statusText || '').replace(/^ERROR - /, '') + ')'; v.tone = 'bad';
+        if (c.rep_notes) v.sections.push(['Notes', c.rep_notes]);
+    } else if (st === 'EXPIRED') {
+        v.status = 'Not picked up in time (the Mac may be asleep) - use the Auto-Build quote.'; v.tone = 'bad';
+    } else if (st === 'NET') {
+        v.status = 'Could not check just now - will try again.';
+    } else {
+        v.status = o.message || o.statusText || 'Unexpected answer from the AI desk.'; v.tone = 'bad';
+    }
+    if (st === 'READY' || st === 'FALLBACK' || st === 'ERROR') {
+        var bits = [];
+        if (c.seconds !== undefined && c.seconds !== '') bits.push('agent run ' + c.seconds + ' s');
+        if (c.cost_usd !== undefined && c.cost_usd !== '') bits.push('AI cost $' + c.cost_usd);
+        if (c.cache_date) bits.push(c.cache_date);
+        if (o.briefId) bits.push('request ' + o.briefId);
+        v.footer = bits.join(' · ');
+    }
+    return v;
+}
+
+function tsAibRender_(o) {
+    var v = tsAibView_(o);
+    if (o.state === 'NET' && document.getElementById('aibResult').childNodes.length) return;   // keep the last good view on a missed check
+    _tsAibStatus_(v.status, v.tone);
+    var box = document.getElementById('aibResult'); if (!box) return;
+    box.textContent = '';
+    v.sections.forEach(function (s) {
+        if (!s[1]) return;
+        box.appendChild(_tsAibEl_('div', 'font-family:var(--serif);font-size:14px;font-weight:700;color:var(--terra);margin:12px 0 4px;', s[0]));
+        box.appendChild(_tsAibEl_('div', 'white-space:pre-wrap;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--ink);font-size:12px;', s[1]));
+    });
+    if (v.footer) box.appendChild(_tsAibEl_('div', 'margin-top:10px;font-size:10px;color:var(--ink4);', v.footer));
+}
+
+window.addEventListener('DOMContentLoaded', tsAibSyncVisibility_);
+/* AIB-END */
 </script>
 </body>
 </html>
