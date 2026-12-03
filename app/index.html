@@ -16581,11 +16581,18 @@ function tsMpWire_() {
  * It only READS the page's inputs: it never changes the quote on screen, the route, save, billing or computeFrontendHash.
  * The client's name is never sent (Name of Pax is read only to refuse a note that contains it). keepPlaces is not sent: the
  * named places ride in the note as text (S1 3 Dec). Server text is shown with textContent only. TS_AIB_ON = false hides it all.
+ * AIB-2 "Open in builder" (owner 3 Dec 18:3x, MARKER-D03DEC-S1-OWNER-AIB-OPEN-IN-BUILDER; S1 rulings 18:4x): a READY result can be loaded
+ * into the normal builder. The page asks aiBuildResult for the app-engine response the desk priced, then runs the NORMAL Auto-Build
+ * (onAutoBuildQuote) with a one-shot fetch interceptor that answers its computeItinerary call with that stored response (no server
+ * build, no re-pick, the AI never sets a price) and marks its Generation_Log line 'ai-build load <id>'. 0 lines of onAutoBuildQuote,
+ * _computeWithRetry_, save, billing, computeFrontendHash or the PDF code change. The page must equal the AI request (refused with
+ * reasons otherwise), because the builder dates and splits prices from the page's own route and party.
  * ========================================================================================================================== */
 var TS_AIB_ON = true;
 var TS_AIB_POLL_MS = 10000;          // every 10 s
 var TS_AIB_MAX_POLLS = 120;          // 20 min, then "Check again"
-var _tsAib = { timer: null, polls: 0, briefId: null, sending: false, built: false };
+var _tsAib = { timer: null, polls: 0, briefId: null, sending: false, built: false, lastReady: null, loading: false };
+var TS_AIB_PRICED_WITH = { markup: 15, gst: '18svc', vehicle: 'auto' };   // what the desk's app-engine copy priced with (S13 CLI defaults)
 
 function tsAibSyncVisibility_() {
     var w = document.getElementById('aibWrap');
@@ -16816,7 +16823,7 @@ function tsAibView_(o) {
     } else if (st === 'RUNNING') {
         v.status = 'Running on the Mac' + waited + '...';
     } else if (st === 'READY') {
-        v.status = 'Ready.'; v.tone = 'good';
+        v.status = 'Ready.'; v.tone = 'good'; v.openable = true;
         v.sections.push(['App-engine price of this plan', c.app_engine_total_inr]);
         v.sections.push(['Day plan', c.plan_days]);
         v.sections.push(['Hotels', c.hotels]);
@@ -16864,6 +16871,105 @@ function tsAibRender_(o) {
         box.appendChild(_tsAibEl_('div', 'white-space:pre-wrap;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--ink);font-size:12px;', s[1]));
     });
     if (v.footer) box.appendChild(_tsAibEl_('div', 'margin-top:10px;font-size:10px;color:var(--ink4);', v.footer));
+    _tsAib.lastReady = v.openable ? o : null;
+    if (v.openable) tsAibRenderOpen_(box, o);
+}
+
+/** Why the page cannot take this AI plan now ([] = it can). q = the request as the desk row holds it. */
+function tsAibLoadProblems_(q) {
+    q = q || {};
+    var p = [], page = tsAibReadPage_('').req;
+    var cn = page.stays.map(function (s) { return s.city + ': ' + s.nights; }).join(', ');
+    if (cn !== String(q.cities_nights || '')) p.push('Route on the page (' + (cn || 'none') + ') is not the AI Build route (' + (q.cities_nights || '?') + ').');
+    if (page.startDate !== String(q.start_date || '')) p.push('First check-in on the page (' + (page.startDate || 'none') + ') is not ' + (q.start_date || '?') + '.');
+    if (String(page.adults) !== String(q.adults) || String(page.children) !== String(q.children)) p.push('Travellers on the page (' + page.adults + ' adults, ' + page.children + ' children) are not ' + q.adults + ' adults, ' + q.children + ' children.');
+    if (String(page.budgetPerPerson) !== String(q.budget_per_person_inr)) p.push('Budget per person on the page is not the AI Build budget (' + q.budget_per_person_inr + ').');
+    var mk = (typeof tsMarkupPct === 'function') ? tsMarkupPct() : null;
+    if (mk !== TS_AIB_PRICED_WITH.markup) p.push('Markup must be ' + TS_AIB_PRICED_WITH.markup + '% (the AI Build was priced with it).');
+    var g = document.querySelector ? document.querySelector('input[name="gstMode"]:checked') : null;
+    if (!g || g.value !== TS_AIB_PRICED_WITH.gst) p.push('GST must be "18% Service" (the AI Build was priced with it).');
+    var vt = document.getElementById('vehicleTypeSelect');
+    if (vt && vt.value !== TS_AIB_PRICED_WITH.vehicle) p.push('Vehicle Type must be Smart Auto.');
+    var rc = document.getElementById('roomCountInput');
+    if (rc && Number(rc.value) > 0) p.push('Rooms must be Auto (clear the room override).');
+    if (typeof tsSdWanted !== 'undefined' && tsSdWanted) p.push('Self-drive is on - switch it off first.');
+    if (typeof swissPassEnabled !== 'undefined' && swissPassEnabled) p.push('Swiss Pass is on - switch it off first.');
+    return p;
+}
+
+function tsAibRenderOpen_(box, o) {
+    var wrap = _tsAibEl_('div', 'margin-top:14px;padding:10px 12px;border:1px solid var(--terra-b);border-radius:8px;background:var(--white);');
+    wrap.appendChild(_tsAibEl_('div', 'font-size:11px;color:var(--ink3);margin-bottom:8px;', 'Open in builder loads this plan with the app-engine prices (data of 27 Nov). Anything you change re-prices from the DEV app\'s own data. Then Save and Download PDF as usual.'));
+    var probs = tsAibLoadProblems_(o.request);
+    var btn = _tsAibEl_('button', 'background:var(--terra);color:#fff;padding:9px 16px;border:none;border-radius:7px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;', 'Open in builder');
+    btn.type = 'button'; btn.id = 'aibOpenBtn'; btn.onclick = tsAibOpenInBuilder;
+    if (probs.length) { btn.disabled = true; btn.style.opacity = '0.45'; btn.style.cursor = 'not-allowed'; }
+    wrap.appendChild(btn);
+    var why = _tsAibEl_('div', 'margin-top:8px;color:var(--red);font-size:11px;' + (probs.length ? '' : 'display:none;'), probs.join(' '));
+    why.id = 'aibOpenWhy';
+    wrap.appendChild(why);
+    box.appendChild(wrap);
+}
+
+/** Runs the NORMAL Auto-Build with its computeItinerary call answered by the stored desk response (one shot), and its
+ *  Generation_Log line marked. window.fetch is restored in finally. Returns {served, logged}. */
+async function tsAibRunBuilderWith_(r) {
+    var prev = window.fetch, served = 0, logged = 0, body = JSON.stringify(r.engineResponse);
+    window.fetch = function (input, init) {
+        try {
+            if (typeof input === 'string' && input.indexOf(API_URL) === 0 && init && typeof init.body === 'string') {
+                var b = JSON.parse(init.body);
+                if (b && b.action === 'computeItinerary' && served === 0) {
+                    served++;
+                    return Promise.resolve(new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                }
+                if (b && b.action === 'appendGenerationLog' && b.payload && logged === 0) {
+                    logged++;
+                    b.payload.notes = 'ai-build load ' + r.briefId;
+                    init = Object.assign({}, init, { body: JSON.stringify(b) });
+                }
+            }
+        } catch (e) { /* not ours: pass through unchanged */ }
+        return prev(input, init);
+    };
+    try { await onAutoBuildQuote(); }
+    finally { window.fetch = prev; }
+    return { served: served, logged: logged };
+}
+
+async function tsAibOpenInBuilder() {
+    var o = _tsAib.lastReady;
+    if (!o || _tsAib.loading) return;
+    var why = document.getElementById('aibOpenWhy');
+    var say = function (t, bad) { _tsAibStatus_(t, bad ? 'bad' : ''); };
+    var probs = tsAibLoadProblems_(o.request);
+    if (probs.length) { if (why) { why.style.display = 'block'; why.textContent = probs.join(' '); } return; }
+    if (typeof currentPlan !== 'undefined' && currentPlan && currentPlan.length && !confirm('Replace the quote on screen with this AI plan?')) return;
+    _tsAib.loading = true;
+    say('Loading the AI plan into the builder...');
+    var r;
+    try { r = await _tsAibPost_({ action: 'aiBuildResult', briefId: o.briefId }, { _tsTimeoutMs: 60000 }); }
+    catch (e) { r = { ok: false, message: 'No answer from the server - try again.' }; }
+    _tsAib.loading = false;
+    if (r && r.error === 'forbidden') { say('Your login has expired - log in again.', true); return; }
+    if (!r || !r.ok) { say((r && r.message) || 'The AI plan could not be loaded. Use the Auto-Build quote.', true); return; }
+    var err = (typeof tsEngineError === 'function') ? tsEngineError(r.engineResponse) : 'the page has no engine check';
+    if (err) { say('The stored plan failed the builder\'s check (' + err + '). Use the Auto-Build quote.', true); return; }
+    probs = tsAibLoadProblems_(r.request);
+    if (probs.length) { say(probs.join(' '), true); return; }
+    tsAibClose();
+    var got = await tsAibRunBuilderWith_(r);
+    if (got.served !== 1) { if (typeof showToast === 'function') showToast('The builder did not take the AI plan (it stopped before building). Nothing was loaded.', 'error'); return; }
+    var gtEl = document.getElementById('resGrandTotal');
+    var shown = parseInt(String((gtEl && gtEl.innerText) || '').replace(/[^0-9]/g, ''), 10) || 0;
+    window._tsAibLoaded = { briefId: r.briefId, clientTotal: r.clientTotal, shown: shown };
+    var bt = document.getElementById('autoBuildBannerText');
+    if (bt) bt.textContent = 'AI Build plan ' + r.briefId + ' · app-engine prices, data of 27 Nov · changes re-price from the DEV app\'s data';
+    var fmt = function (n) { return (typeof fmtINR === 'function') ? fmtINR(n) : String(n); };
+    if (typeof showToast === 'function') {
+        if (shown === r.clientTotal) showToast('AI plan loaded: ' + fmt(shown) + ' = the AI Build total. Review, Save, then Download PDF.', 'success');
+        else showToast('AI plan loaded, but the builder shows ' + fmt(shown) + ' and the AI Build said ' + fmt(r.clientTotal) + ' - check before saving.', 'error');
+    }
 }
 
 window.addEventListener('DOMContentLoaded', tsAibSyncVisibility_);
