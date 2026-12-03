@@ -1625,6 +1625,9 @@ thead{display:table-header-group;}
 #tab-quickquote .qq3-cta{display:flex;align-items:center;gap:10px;}
 #tab-quickquote .qq3-build{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;background:var(--terra);color:#fff;font:inherit;font-size:12px;font-weight:800;border:0;border-radius:6px;cursor:pointer;box-shadow:0 4px 12px var(--terra-b);white-space:nowrap;transition:all .15s ease;}
 #tab-quickquote .qq3-build:hover{background:var(--terra);filter:brightness(.92);transform:translateY(-1px);}
+/* FIX 3a: the Quick Quote copy of the "AI Build (test)" button (ADMIN logins only, shown by tsAibSyncVisibility_): the build button's size, outlined instead of filled */
+#tab-quickquote .qq3-build.qq3-build-alt{background:transparent;color:var(--terra);border:1px solid var(--terra);box-shadow:none;}
+#tab-quickquote .qq3-build.qq3-build-alt:hover{background:var(--terra-bg);filter:none;transform:none;}
 #tab-quickquote .qq3-wrap{width:100%;max-width:1680px;margin:0 auto;padding:20px 20px 60px;}
 #tab-quickquote .qq3-switcher{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
 #tab-quickquote .qq3-views{display:inline-flex;background:var(--white);border:1px solid var(--border2);border-radius:9999px;padding:5px;box-shadow:0 1px 3px rgba(28,24,18,.04);min-height:56px;max-width:100%;}
@@ -1704,6 +1707,7 @@ thead{display:table-header-group;}
   #tab-quickquote .qq3-inputs{width:100%;display:grid;grid-template-columns:1fr 1fr;}
   #tab-quickquote .qq3-budget,#tab-quickquote .qq3-date{width:100%;}
   #tab-quickquote .qq3-cta,#tab-quickquote .qq3-build{width:100%;}
+  #tab-quickquote .qq3-cta{flex-direction:column;align-items:stretch;}
 }
 
 .cat-tab {
@@ -2353,6 +2357,8 @@ input[type="date"]#quickStartDate:focus {
       </div>
       <div class="qq3-cta">
         <button id="btnQuickBuild" class="qq3-build" onclick="handleQuickQuoteBuild()" style="opacity:0.4; pointer-events:none;">Auto-Build Itinerary →</button>
+        <!-- AI BUILD (test) on Quick Quote (owner brief 3 Dec 23:38, FIX 3a): the SAME panel and functions as the builder's button; tsAibOpen('quick') reads THIS strip, never the builder page. ADMIN logins only (shown by tsAibSyncVisibility_). -->
+        <button type="button" id="qqAibBtn" class="qq3-build qq3-build-alt" onclick="tsAibOpen('quick')" title="Runs on Sumit's Mac; the Mac must be awake; up to ~2 min" style="display:none;">&#10022; AI Build (test)</button>
       </div>
     </div>
   </div>
@@ -4690,11 +4696,14 @@ function _nightsBetween(cin, cout){
     return Math.max(0, Math.round((new Date(cout) - new Date(cin)) / 86400000));
 }
 
-function handleQuickQuoteBuild() {
-    if (!selectedQuickRoute || !quickBudget || quickBudget <= 0) return;
+// FIX 3a: steps 1-4 of the Quick Quote build, shared by handleQuickQuoteBuild (below) and the AI Build panel's "Open in builder" (tsAibOpenInBuilder,
+// quick branch), so both put the builder page into the same state. true = the builder is staged; false = nothing to stage / no date (it has toasted).
+// It does NOT start a build: the caller does (handleQuickQuoteBuild fires Auto-Build; the AI panel loads the stored AI plan instead).
+function qqApplyToBuilder_() {
+    if (!selectedQuickRoute || !quickBudget || quickBudget <= 0) return false;
 
     const route = QUICK_ROUTES.find(r => r.id === selectedQuickRoute);
-    if (!route) return;
+    if (!route) return false;
 
     // 1. Set pax (programmatic set doesn't fire oninput — call handlePaxChange manually)
     document.getElementById('adultCountInput').value = quickAdults;
@@ -4707,7 +4716,7 @@ function handleQuickQuoteBuild() {
 
     // 3. Build selectedRoute from start date — cascade nights
     const startDateVal = document.getElementById('quickStartDate').value;
-    if (!startDateVal) { showToast('Please pick a start date', 'error'); return; }
+    if (!startDateVal) { showToast('Please pick a start date', 'error'); return false; }
 
     selectedRoute = [];
     let cursor = new Date(startDateVal + 'T00:00:00'); // local midnight, no UTC shift
@@ -4719,10 +4728,15 @@ function handleQuickQuoteBuild() {
         selectedRoute.push({ id: Date.now() + Math.random(), city: c.city, cin, cout, nights: c.nights });
     });
 
-    // 4. Switch tab → render → fire Auto-Build
+    // 4. Switch tab → render (the caller then fires Auto-Build, or loads the AI plan)
     switchAdminTab('itinerary');
     renderRouteInputs();
     updatePaxHeader();
+    return true;
+}
+
+function handleQuickQuoteBuild() {
+    if (!qqApplyToBuilder_()) return;
     setTimeout(function() { onAutoBuildQuote(); }, 100); // small delay for tab paint
 }
 
@@ -16659,16 +16673,22 @@ function tsMpWire_() {
  * build, no re-pick, the AI never sets a price) and marks its Generation_Log line 'ai-build load <id>'. 0 lines of onAutoBuildQuote,
  * _computeWithRetry_, save, billing, computeFrontendHash or the PDF code change. The page must equal the AI request (refused with
  * reasons otherwise), because the builder dates and splits prices from the page's own route and party.
+ * AIB-3 "Quick Quote" (owner brief 3 Dec 23:38, FIX 3a, MARKER-D04DEC-S1-OWNER-2338-AIB-ROOMS-TRAINSWAP): the SAME panel opens from the Quick Quote
+ * selected-route strip (tsAibOpen('quick')). Opened that way it reads the strip's own route, adults, children, budget and start date (tsAibSource_)
+ * and never the builder page; the builder is written only at "Open in builder", after the confirm, by qqApplyToBuilder_ (the Quick Quote Auto-Build
+ * button's own staging steps; defined with the Quick Quote code, outside this block). Same server, limits, answer states and fallback as the builder button.
  * ========================================================================================================================== */
 var TS_AIB_ON = true;
 var TS_AIB_POLL_MS = 10000;          // every 10 s
 var TS_AIB_MAX_POLLS = 120;          // 20 min, then "Check again"
-var _tsAib = { timer: null, polls: 0, briefId: null, sending: false, built: false, lastReady: null, loading: false };
+var _tsAib = { timer: null, polls: 0, briefId: null, sending: false, built: false, lastReady: null, loading: false, src: 'builder' };   // src: which page the panel was opened from, 'builder' | 'quick'
 var TS_AIB_PRICED_WITH = { markup: 15, gst: '18svc', vehicle: 'auto' };   // what the desk's app-engine copy priced with (S13 CLI defaults)
 
 function tsAibSyncVisibility_() {
     var w = document.getElementById('aibWrap');
     if (w) w.style.display = (TS_AIB_ON && typeof isAdmin !== 'undefined' && isAdmin === true) ? 'block' : 'none';
+    var q = document.getElementById('qqAibBtn');   // the Quick Quote copy of the button: the same gate (ADMIN logins; the server checks the role again)
+    if (q) q.style.display = (TS_AIB_ON && typeof isAdmin !== 'undefined' && isAdmin === true) ? '' : 'none';
 }
 
 function _tsAibTodayIst_() { return new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); }
@@ -16685,13 +16705,33 @@ function tsAibNoteProblem_(note, paxName) {
     return '';
 }
 
+/** Where the trip is read from. Default = the builder page. 'quick' (the panel was opened from the Quick Quote strip) = the selected route and the
+ *  strip's own inputs; the builder page is NOT read then (it is written only at "Open in builder"). Returns the four things tsAibReadPage_ reads:
+ *  route [{city, nights, cin}] (only the first cin is used), cfg {adults, children}, bppEl {value}, npEl (the named places: a builder-only field that
+ *  Quick Quote does not show, so it is never read for 'quick'). Read-only. */
+function tsAibSource_() {
+    if (_tsAib.src === 'quick') {
+        var qr = (typeof QUICK_ROUTES !== 'undefined' && typeof selectedQuickRoute !== 'undefined') ? QUICK_ROUTES.find(function (x) { return x.id === selectedQuickRoute; }) : null;
+        var sd = document.getElementById('quickStartDate');
+        return {
+            route: ((qr && qr.cities) || []).map(function (c, i) { return { city: c.city, nights: c.nights, cin: i === 0 && sd ? sd.value : '' }; }),
+            cfg: { adults: (typeof quickAdults !== 'undefined') ? quickAdults : 0, children: (typeof quickChildren !== 'undefined') ? quickChildren : 0 },
+            bppEl: { value: (typeof quickBudget !== 'undefined') ? quickBudget : 0 },
+            npEl: null
+        };
+    }
+    return {
+        route: (typeof selectedRoute !== 'undefined' && Array.isArray(selectedRoute)) ? selectedRoute : [],
+        cfg: (typeof getTravelConfigs === 'function') ? (getTravelConfigs() || {}) : {},
+        bppEl: document.getElementById('budgetPerPerson'),
+        npEl: document.getElementById('namedPlacesInput')
+    };
+}
+
 /** The page's current inputs -> {req, problems}. Read-only. */
 function tsAibReadPage_(prefs) {
-    var route = (typeof selectedRoute !== 'undefined' && Array.isArray(selectedRoute)) ? selectedRoute : [];
-    var cfg = (typeof getTravelConfigs === 'function') ? (getTravelConfigs() || {}) : {};
-    var bppEl = document.getElementById('budgetPerPerson');
+    var pg = tsAibSource_(), route = pg.route, cfg = pg.cfg, bppEl = pg.bppEl, npEl = pg.npEl;
     var paxEl = document.getElementById('paxNameInput');
-    var npEl = document.getElementById('namedPlacesInput');
     var stays = route.map(function (r) { return { city: String((r && r.city) || '').trim(), nights: parseInt(r && r.nights, 10) || 0 }; });
     var named = String((npEl && npEl.value) || '').split(/[,;\n]+/).map(function (x) { return x.trim().slice(0, 60); }).filter(Boolean).slice(0, 6);
     var note = String(prefs || '').replace(/\s+/g, ' ').trim();
@@ -16705,7 +16745,7 @@ function tsAibReadPage_(prefs) {
         notes: note
     };
     var p = [];
-    if (!stays.length) p.push('Add at least one city to the route.');
+    if (!stays.length) p.push(_tsAib.src === 'quick' ? 'Select a route first.' : 'Add at least one city to the route.');
     stays.forEach(function (s, i) {
         if (!s.city) p.push('Stop ' + (i + 1) + ' has no city.');
         else if (!/^[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ' .&()\-]*$/.test(s.city) || /\b(and|then)\b/i.test(s.city)) p.push('"' + s.city + '" cannot be sent to the AI desk.');
@@ -16717,7 +16757,7 @@ function tsAibReadPage_(prefs) {
     if (!(req.adults >= 1 && req.adults <= 8)) p.push('Adults must be 1 to 8.');
     if (!(req.children >= 0 && req.children <= 6)) p.push('Children must be 0 to 6.');
     if (!(req.budgetPerPerson >= 10000)) p.push('Enter Budget Per Person (at least 10,000).');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(req.startDate)) p.push('Set the check-in date of the first city.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(req.startDate)) p.push(_tsAib.src === 'quick' ? 'Pick the start date.' : 'Set the check-in date of the first city.');
     else if (req.startDate < _tsAibTodayIst_()) p.push('The start date is in the past.');
     if (note.length > 300) p.push('Preferences are longer than 300 characters.');
     var np = tsAibNoteProblem_(note, paxEl && paxEl.value);
@@ -16790,8 +16830,9 @@ function tsAibFillSent_() {
     return r;
 }
 
-function tsAibOpen() {
+function tsAibOpen(src) {   // src 'quick' = opened from the Quick Quote strip (that strip's trip is sent); anything else (no argument) = the builder page
     if (!TS_AIB_ON) return;
+    _tsAib.src = (src === 'quick') ? 'quick' : 'builder';
     _tsAibBuild_();
     document.getElementById('aibModal').classList.remove('hidden');
     tsAibFillSent_();
@@ -17011,6 +17052,7 @@ async function tsAibRunBuilderWith_(r) {
 
 async function tsAibOpenInBuilder() {
     var o = _tsAib.lastReady;
+    var src = _tsAib.src;   // the page this panel was opened from ('quick' = the Quick Quote strip), kept for the whole load
     if (!o || _tsAib.loading) return;
     var why = document.getElementById('aibOpenWhy');
     var say = function (t, bad) { _tsAibStatus_(t, bad ? 'bad' : ''); };
@@ -17023,6 +17065,7 @@ async function tsAibOpenInBuilder() {
     try { r = await _tsAibPost_({ action: 'aiBuildResult', briefId: o.briefId }, { _tsTimeoutMs: 60000 }); }
     catch (e) { r = { ok: false, message: 'No answer from the server - try again.' }; }
     _tsAib.loading = false;
+    if (_tsAib.src !== src) { say('The AI Build window was opened from another page while this loaded - press "Open in builder" again.', true); return; }
     if (r && r.error === 'forbidden') { say('Your login has expired - log in again.', true); return; }
     if (!r || !r.ok) { say((r && r.message) || 'The AI plan could not be loaded. Use the Auto-Build quote.', true); return; }
     var err = (typeof tsEngineError === 'function') ? tsEngineError(r.engineResponse) : 'the page has no engine check';
@@ -17030,6 +17073,13 @@ async function tsAibOpenInBuilder() {
     probs = tsAibLoadProblems_(r.request);
     if (probs.length) { say(probs.join(' '), true); return; }
     tsAibClose();
+    if (src === 'quick') {   // Quick Quote: only now is the builder written, with the Auto-Build button's own staging steps (no build call of its own)
+        var staged = (typeof qqApplyToBuilder_ === 'function') && qqApplyToBuilder_();
+        if (!staged) { if (typeof showToast === 'function') showToast('The Quick Quote trip could not be put into the builder. Nothing was loaded.', 'error'); return; }
+        await new Promise(function (done) { setTimeout(done, 100); });   // the same short tab-paint wait as the Quick Quote build
+        probs = tsAibLoadProblems_(r.request);   // staging re-renders the route and that can switch a builder helper on (New Zealand: self-drive defaults ON): check again now that the builder is staged
+        if (probs.length) { if (typeof showToast === 'function') showToast('The builder is set up with this trip but cannot take the AI plan yet: ' + probs.join(' ') + ' Fix that, then open AI Build here and press "Open in builder".', 'error'); return; }
+    }
     var got = await tsAibRunBuilderWith_(r);
     if (got.served !== 1) { if (typeof showToast === 'function') showToast('The builder did not take the AI plan (it stopped before building). Nothing was loaded.', 'error'); return; }
     var gtEl = document.getElementById('resGrandTotal');
