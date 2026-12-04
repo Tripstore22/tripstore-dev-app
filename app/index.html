@@ -2813,6 +2813,38 @@ input[type="date"]#quickStartDate:focus {
       </section>
     </div>
 
+    <!-- QUOTE DEFAULTS (lane 3 feature 2): the agent's default markup % and GST mode for NEW quotes. Hidden unless TS_PROFDEF_ON is true AND the server answers for an AGENT. -->
+    <section class="card" id="tsPdCard" aria-labelledby="tsPdHeading" style="display:none;margin-top:16px;padding:17px;">
+      <style>
+        #tsPdCard .tsPdBody{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr) auto;gap:16px;align-items:end;}
+        #tsPdCard .tsPdOpts{margin:0;padding:0;border:0;min-width:0;}
+        #tsPdCard .tsPdOpts div{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;}
+        #tsPdCard .tsPdOpts label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#263244;cursor:pointer;}
+        #tsPdCard .tsPdOpts input{width:auto;height:auto;margin:0;}
+        #tsPdCard .tsPdNote{margin:10px 0 0;min-height:18px;font-size:12px;color:#64748b;}
+        #tsPdCard .tsPdNote.bad{color:#9f4037;}
+        @media (max-width:760px){#tsPdCard .tsPdBody{grid-template-columns:minmax(0,1fr);align-items:stretch;}}
+      </style>
+      <div class="lower-heading"><h2 id="tsPdHeading">Your quote defaults</h2><span>Used when you start a new quote</span></div>
+      <div class="tsPdBody">
+        <div class="field">
+          <label for="tsPdMarkup">Default markup (%)</label>
+          <input id="tsPdMarkup" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="15">
+          <span class="field-help">0 to 100. Empty = the standard 15%.</span>
+        </div>
+        <fieldset class="tsPdOpts">
+          <legend class="field-label" style="padding:0;">Default GST</legend>
+          <div>
+            <label><input type="radio" name="tsPdGst" value="5pkg"> 5% Full Package</label>
+            <label><input type="radio" name="tsPdGst" value="18svc"> 18% Service</label>
+            <label><input type="radio" name="tsPdGst" value="none"> No GST</label>
+            <label><input type="radio" name="tsPdGst" value="" checked> No default (standard: 18% Service)</label>
+          </div>
+        </fieldset>
+        <button type="button" id="tsPdSave" class="button primary">Save defaults</button>
+      </div>
+      <p id="tsPdNote" class="tsPdNote" role="status" aria-live="polite"></p>
+    </section>
     <div class="lower-grid">
       <section class="card checklist-card" aria-labelledby="mp-checklistHeading">
         <div class="lower-heading"><h2 id="mp-checklistHeading">Your profile checklist</h2><span>Ready for the next client quote</span></div>
@@ -17340,6 +17372,131 @@ function tsMidIsLiveTyped_() {
   try { tsMidRefresh_(); } catch (e) {}
 })();
 // ── END MID-ROUTE CITY ──
+</script>
+<script>
+// QUOTE DEFAULTS (lane 3 feature 2, 5 Dec 2026; owner 22 Dec list item 4 and 4 Dec brief item 15): the agent's own default markup % and GST mode.
+// SWITCH: TS_PROFDEF_ON (this page) AND the Script Property PROFILE_DEFAULTS_ON = '1' (server). Either one OFF = today's page: with the page switch false nothing below runs
+// (no request, no wrapper, the card stays hidden); with the page ON and the server OFF the one read answers feature_off and the page stays as today.
+// WHAT IT DOES: AGENT role only (the My Profile tab is AGENT-only today). After login it reads the agent's two saved defaults (GET getProfileDefaults: the session user's own row,
+// the page never sends a name). It then puts them into the two inputs that ALREADY exist on the quote form (#markupInput and the gstMode radios) when a NEW quote starts
+// (both "New quote" buttons call startNewQuote) and, once, at launch while the form is still a blank start the agent has not touched. A saved quote that is opened keeps its
+// own values (its loader sets both inputs and this block never touches it). The agent can still change both on any quote. No payload key is added: the saved payload and
+// computeFrontendHash see the same two keys as today.
+// RETRY: saveProfileDefaults sets two cells to fixed values, so the shim's full retry after a transport failure is safe (it is not on the side-effect list on purpose).
+const TS_PROFDEF_ON = true;
+window.__tsPd = { on: TS_PROFDEF_ON, loaded: false, loading: false, launched: false, hooked: false, markup: null, gst: '', touched: false, reason: '', delayMs: 800 };
+(function () {
+  if (!TS_PROFDEF_ON) return;
+  var S = window.__tsPd;
+  var GST_ID = { '5pkg': 'gst5pkg', '18svc': 'gst18svc', 'none': 'gstNone' };
+  var GST_TEXT = { '5pkg': '5% Full Package', '18svc': '18% Service', 'none': 'No GST' };
+  var el = function (id) { return document.getElementById(id); };
+  var isGst = function (g) { return Object.prototype.hasOwnProperty.call(GST_ID, g); };
+
+  function say(msg, bad) {   // the note under the card: textContent only, never HTML
+    var n = el('tsPdNote'); if (!n) return;
+    n.textContent = msg || ''; n.className = 'tsPdNote' + (bad ? ' bad' : '');
+  }
+  function showCard(on) { var c = el('tsPdCard'); if (c) c.style.display = on ? '' : 'none'; }
+  function fresh() {   // the quote form is still a blank start: nothing opened, no stops, no built plan, and the agent has not typed in the two boxes
+    try { return !_loadedFromName && !S.touched && (!selectedRoute || selectedRoute.length === 0) && (!currentPlan || currentPlan.length === 0); } catch (e) { return false; }
+  }
+  function fire(node, type) { try { node.dispatchEvent(new Event(type, { bubbles: true })); } catch (e) { /* the value is set either way */ } }
+  function apply() {   // writes the two EXISTING inputs, then fires their own events so the page recalculates exactly as when the agent types
+    if (!S.loaded) return;
+    var m = el('markupInput');
+    if (m && S.markup !== null) { m.value = String(S.markup); fire(m, 'input'); }
+    if (S.gst) { var r = el(GST_ID[S.gst]); if (r) { r.checked = true; fire(r, 'change'); } }
+  }
+  function fill() {   // the card shows what is saved
+    var m = el('tsPdMarkup'); if (m) m.value = S.markup === null ? '' : String(S.markup);
+    var rs = document.querySelectorAll('input[name="tsPdGst"]');
+    for (var i = 0; i < rs.length; i++) rs[i].checked = (rs[i].value === S.gst);
+  }
+  function hookNewQuote() {   // installed only after a successful read: for everyone else startNewQuote stays the page's own function
+    if (S.hooked) return; S.hooked = true;
+    var orig = window.startNewQuote; if (typeof orig !== 'function') return;
+    window.startNewQuote = function () {
+      var r = orig.apply(this, arguments);
+      try { S.touched = false; apply(); } catch (e) { /* a default never blocks a new quote */ }
+      return r;
+    };
+  }
+  async function load(force) {
+    if (S.loading || (S.loaded && !force)) return;
+    S.loading = true;
+    try {
+      var res = await fetch(API_URL + '?action=getProfileDefaults');
+      var d = await res.json();
+      if (!d || !(d.ok || d.success)) { S.loaded = false; S.reason = String((d && d.error) || 'bad_answer'); showCard(false); return; }
+      if (!d.columns) { S.loaded = false; S.reason = 'no_columns'; showCard(false); return; }
+      var mk = (d.markup === null || d.markup === undefined || d.markup === '') ? null : Number(d.markup);
+      S.markup = (mk !== null && isFinite(mk) && mk >= 0 && mk <= 100) ? mk : null;
+      S.gst = isGst(d.gst) ? d.gst : '';
+      S.loaded = true; S.reason = '';
+      fill(); showCard(true); hookNewQuote();
+      if (fresh()) apply();
+    } catch (e) { S.loaded = false; S.reason = 'no_reply'; }   // a failed read keeps today's form: nothing changes and nothing is shown
+    finally { S.loading = false; }
+  }
+  function describe() {
+    return 'Saved. New quotes will start with ' + (S.markup === null ? 'the standard 15% markup' : S.markup + '% markup') + ' and GST: ' + (S.gst ? GST_TEXT[S.gst] : '18% Service (standard)') + '.';
+  }
+  function problem(d) {
+    var e = d && d.error;
+    if ((e === 'bad_markup' || e === 'bad_gst' || e === 'busy') && d.message) return String(d.message);
+    if (e === 'feature_off') return 'Saving defaults is not switched on yet.';
+    return 'Could not save your defaults. Please try again.';
+  }
+  async function save() {
+    var mEl = el('tsPdMarkup'), btn = el('tsPdSave');
+    if (!mEl || !btn || btn.disabled) return;
+    var raw = String(mEl.value || '').trim();
+    if (mEl.validity && mEl.validity.badInput) return say('Markup: please enter a number from 0 to 100.', true);   // an unreadable entry must never clear the saved default
+    var mk = '';
+    if (raw !== '') {
+      var n = Number(raw);
+      if (!isFinite(n) || n < 0 || n > 100) return say('Markup: please enter a number from 0 to 100.', true);
+      mk = String(Math.round(n * 100) / 100);
+    }
+    var picked = document.querySelector('input[name="tsPdGst"]:checked'), gs = picked ? picked.value : '';
+    btn.disabled = true; say('Saving…');
+    try {
+      var res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'saveProfileDefaults', defaults: { markup: mk, gst: gs } }) });
+      var d = await res.json();
+      if (d && (d.ok || d.success)) {
+        S.markup = (mk === '') ? null : Number(mk); S.gst = gs;
+        fill(); say(describe());
+        if (fresh()) apply();
+      } else { say(problem(d), true); }
+    } catch (e) { say('Could not save your defaults. Please try again.', true); }
+    finally { btn.disabled = false; }
+  }
+  function afterLaunch() {   // AGENT only; one read per page load, a moment after the app has started so it never competes with the first data load
+    if (S.launched) return;
+    if (window.currentRole !== 'AGENT') { S.reason = 'role'; return; }
+    S.launched = true;
+    setTimeout(function () { load(false); }, S.delayMs);
+  }
+  function wire() {   // real typing and clicking (isTrusted) mark the form as touched; this block's own events do not
+    var m = el('markupInput');
+    if (m) m.addEventListener('input', function (ev) { if (ev.isTrusted) S.touched = true; });
+    var rs = document.querySelectorAll('input[name="gstMode"]');
+    for (var i = 0; i < rs.length; i++) rs[i].addEventListener('change', function (ev) { if (ev.isTrusted) S.touched = true; });
+    var b = el('tsPdSave'); if (b) b.addEventListener('click', function () { save(); });
+  }
+  S.load = load; S.apply = apply; S.save = save; S.fresh = fresh; S.afterLaunch = afterLaunch;   // read by the checks; nothing else calls these
+  wire();
+  var launch0 = window.launchApp;
+  if (typeof launch0 === 'function') {
+    window.launchApp = function () {
+      var r = launch0.apply(this, arguments);
+      try { if (window.__tsLaunched) afterLaunch(); } catch (e) { /* never blocks the app start */ }
+      return r;
+    };
+  }
+  try { if (window.__tsLaunched) afterLaunch(); } catch (e) { /* this block ran after the app had already started */ }
+})();
 </script>
 </body>
 </html>
