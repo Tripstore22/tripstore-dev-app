@@ -4892,6 +4892,152 @@ function tsRoomsLine_(rooms, roomType) {                // "2 rooms · Classic R
 }
 // ==== TS-ROOMS-LABEL v1 END ====
 
+// ROOMING-SHARED-BEGIN
+var TS_ROOM_RULE = { ADULT_SHARED: 0.5, ADULT_ALONE: 1.0, CHILD_NO_BED: 0.3, CHILD_WITH_BED: 0.5, MAX_PAX: 4, MAX_ADULTS: 3 };
+/** One room from the rules alone (R1-R6, L1-L4) -> share, or null when the room is not allowed. */
+function _tsRoomRule_(a, c) {
+  var R = TS_ROOM_RULE;
+  if (a < 1 || a > R.MAX_ADULTS || c < 0 || a + c > R.MAX_PAX) return null;          // L1, L2, L4 (no adult = child alone)
+  if (a === R.MAX_ADULTS && c > 0) return null;                                       // L3
+  var s = a === 1 ? R.ADULT_ALONE : a * R.ADULT_SHARED, kids = c;                     // R1, R2, R3
+  if (a === 1 && kids > 0) { s = 2 * R.ADULT_SHARED; kids -= 1; }                     // R6: the child with one adult is charged as an adult
+  var extra = [R.CHILD_NO_BED, R.CHILD_WITH_BED];                                     // R4 then R5
+  for (var i = 0; i < kids; i++) { if (i >= extra.length) return null; s += extra[i]; }
+  return Math.round(s * 10) / 10;
+}
+var TS_ROOM_SHARE = (function () {                                                    // generated from the rules, never typed
+  var t = {};
+  for (var a = 1; a <= TS_ROOM_RULE.MAX_ADULTS; a++) for (var c = 0; c <= TS_ROOM_RULE.MAX_PAX; c++) { var s = _tsRoomRule_(a, c); if (s != null) t[a + '/' + c] = s; }
+  return t;
+})();
+var _TS_ROOMING_MEMO = {};
+
+/** Share of one room's nightly price for a room of a adults + c children, or null when the room is not allowed. */
+function tsRoomShare_(a, c) {
+  var k = a + '/' + c;
+  return Object.prototype.hasOwnProperty.call(TS_ROOM_SHARE, k) ? TS_ROOM_SHARE[k] : null;
+}
+
+/** adults, children[, nRooms] -> { rooms: [{adults, children, share}], total, manual }.
+ *  nRooms (optional, > 0) = the agent's manual room count: the cheapest valid split with exactly that many rooms.
+ *  manual = true: no valid split (e.g. 1A+4C, or a manual count the limits don't allow) -> price manually, rep. */
+function tsRoomingSplit_(adults, children, nRooms) {
+  var A = Math.max(0, Math.floor(Number(adults) || 0)), C = Math.max(0, Math.floor(Number(children) || 0));
+  var fixed = Math.floor(Number(nRooms) || 0) > 0 ? Math.floor(Number(nRooms)) : 0, key = A + '/' + C + '/' + fixed;
+  if (_TS_ROOMING_MEMO[key]) return JSON.parse(JSON.stringify(_TS_ROOMING_MEMO[key]));
+  var kinds = Object.keys(TS_ROOM_SHARE).map(function (k) { var p = k.split('/'); return [Number(p[0]), Number(p[1])]; })
+    .sort(function (x, y) { return (y[0] - x[0]) || (y[1] - x[1]); });
+  var res = { rooms: [], total: 0, manual: true };
+  for (var n = fixed || 1; n <= (fixed || A); n++) {
+    var best = null;
+    (function rec(start, a, c, acc) {
+      if (acc.length === n) {
+        if (a !== 0 || c !== 0) return;
+        var tot = 0, maxc = 0;
+        acc.forEach(function (r) { tot += TS_ROOM_SHARE[r[0] + '/' + r[1]]; if (r[1] > maxc) maxc = r[1]; });
+        tot = Math.round(tot * 10) / 10;
+        if (!best || tot < best.total || (tot === best.total && maxc < best.maxc)) best = { rooms: acc.slice(), total: tot, maxc: maxc };
+        return;
+      }
+      for (var i = start; i < kinds.length; i++) {                                   // non-increasing order: each split once
+        var x = kinds[i][0], y = kinds[i][1];
+        if (x <= a && y <= c) rec(i, a - x, c - y, acc.concat([[x, y]]));
+      }
+    })(0, A, C, []);
+    if (best) {
+      res = { rooms: best.rooms.map(function (r) { return { adults: r[0], children: r[1], share: TS_ROOM_SHARE[r[0] + '/' + r[1]] }; }), total: best.total, manual: false };
+      break;
+    }
+  }
+  if (!res.manual) {                                                                  // hard guard: nobody dropped, nobody invented
+    var pa = 0, pc = 0; res.rooms.forEach(function (r) { pa += r.adults; pc += r.children; });
+    if (pa !== A || pc !== C) throw new Error('ROOMING_GUARD: placed ' + pa + 'A+' + pc + 'C for a party of ' + A + 'A+' + C + 'C');
+  }
+  _TS_ROOMING_MEMO[key] = res;
+  return JSON.parse(JSON.stringify(res));
+}
+
+/** The room-share factor for a party (what the app calls pFactor), or null = price manually. */
+function tsRoomingFactor_(adults, children, nRooms) {
+  var s = tsRoomingSplit_(adults, children, nRooms);
+  return s.manual ? null : s.total;
+}
+
+/** The rule a SAVED quote was priced with. Quotes saved before D-15 carry no marker and keep the old maths, so a reopened
+ *  quote keeps its saved price (owner D-15-ROOMING-FINAL §5.4). New quotes carry roomingRule: 'D15'. */
+var TS_ROOMING_RULE_ID = 'D15';
+function tsRoomingIsD15_(payload) { return !!(payload && payload.roomingRule === TS_ROOMING_RULE_ID); }
+
+/** The factor a saved quote was priced with: D15 -> the owner rule; otherwise the pre-D15 maths (legacy, read-only,
+ *  for quotes saved before 15 Oct — never used to price a new quote). Returns null when a D15 split is impossible. */
+function tsRoomingSavedFactor_(payload, adults, children, nRooms) {
+  var p = tsRoomingSavedParts_(payload, adults, children, nRooms); return p ? p.pricingFactor : null;
+}
+
+/** LEGACY (pre-D15) room maths, moved here unchanged from the app's getTravelConfigs and its 4 backend copies, so the
+ *  old quotes still reprice exactly as saved. -> { roomsRequired, pricingFactor }. Do not use for a new quote. */
+function tsRoomingLegacyFactor_(adults, children, manualRooms) {
+  adults = Math.max(1, Number(adults) || 1); children = Math.max(0, Number(children) || 0);
+  var totalPeople = adults + children, auto = Math.max(1, Math.ceil(adults / 3), Math.ceil(totalPeople / 4));
+  var rooms = (Number(manualRooms) > 0) ? Number(manualRooms) : auto, apr = [];
+  for (var i = 0; i < rooms; i++) apr[i] = Math.floor(adults / rooms) + (i < (adults % rooms) ? 1 : 0);
+  var adultPF = 0, childPF = 0, rem = children;
+  for (var r = 0; r < rooms; r++) {
+    var A = apr[r], baseRate = 1.0 + Math.max(0, A - 2) * 0.5, freeSlots = Math.max(0, 2 - A);
+    var cfs = Math.min(freeSlots, rem); rem -= cfs;
+    var sharingBase = A + cfs, spp = sharingBase > 0 ? baseRate / sharingBase : baseRate;
+    adultPF += A * spp; childPF += cfs * spp;
+    var occ = A + cfs;
+    if (rem > 0 && occ < 4) { rem--; occ++; childPF += 0.3; }
+    if (rem > 0 && occ < 4) { rem--; occ++; childPF += 0.5; }
+  }
+  while (rem > 0) { childPF += 0.3; rem--; if (rem > 0) { childPF += 0.5; rem--; } }
+  return { roomsRequired: rooms, pricingFactor: adultPF + childPF, adultPF: adultPF, childPF: childPF };
+}
+
+/** D15 parts of a party: the adults' and the children's share of the room price (what the PDF splits per adult / per child).
+ *  A child with only one adult is charged as an adult (R6): that 0.5 is the child's part. -> null when no valid split. */
+function tsRoomingParts_(adults, children, nRooms) {
+  var s = tsRoomingSplit_(adults, children, nRooms); if (s.manual) return null;
+  var R = TS_ROOM_RULE, adultPF = 0, childPF = 0;
+  s.rooms.forEach(function (r) {
+    var a = r.adults === 1 ? (r.children > 0 ? R.ADULT_SHARED : R.ADULT_ALONE) : r.adults * R.ADULT_SHARED;
+    adultPF += a; childPF += r.share - a;
+  });
+  return { roomsRequired: s.rooms.length, pricingFactor: s.total, adultPF: Math.round(adultPF * 10) / 10, childPF: Math.round(childPF * 10) / 10, rooms: s.rooms };
+}
+/** Parts for a SAVED quote: D15 marker -> the owner rule; no marker -> the legacy maths it was saved with. */
+function tsRoomingSavedParts_(payload, adults, children, nRooms) {
+  return tsRoomingIsD15_(payload) ? tsRoomingParts_(adults, children, nRooms) : tsRoomingLegacyFactor_(adults, children, nRooms);
+}
+// ROOMING-SHARED-END
+
+// ==== SWAP-PRICE-01 (owner 4 Dec 2026: "a hotel swap uses the same shares as a fresh quote (3rd adult + children)") ====
+// Until now a swap priced the new hotel as master rate x ROOMS x nights, which drops the 3rd-adult and the child shares (3 adults: 1.0 room
+// instead of 1.5). A fresh quote is priced with the D-15 shares (the block above, byte-identical to Rooming.gs) and the engine NEVER reads the
+// Rooms override box. tsSwapShare_ = the share the party pays for ONE night in a room of the master rate.
+// THE ROOMS OVERRIDE BOX (typed rooms): OWNER QUESTION OPEN (S2 proposal 4 Dec: 'refuse'). TS_SWAPPRICE_MANUAL_MODE = what a swap does when the box is filled:
+//   'refuse' = the swap does not run: a red toast says to clear the box or re-run Auto-Build (no silent wrong price);
+//   'ignore' = the AUTOMATIC D-15 split, exactly like a fresh Auto-Build (rows on one page can then disagree when the box was typed after Auto-Build);
+//   'honour' = the D-15 split with exactly the typed number of rooms (a swap then differs from a rebuild; 1A+4C..6C and 6A with 1 room can go DOWN).
+// No valid D-15 split: 'honour' = the page's room count (the typed one if set); 'refuse' / 'ignore' = the page's AUTOMATIC room count (today's maths).
+// Switch: TS_SWAPPRICE_D15_ON = false restores the old swap maths byte for byte (and never refuses).
+var TS_SWAPPRICE_D15_ON = true;
+var TS_SWAPPRICE_MANUAL_MODE = 'refuse';
+function tsSwapManualRooms_() { var e = document.getElementById('roomCountInput'); return Number(e && e.value) || 0; }
+function tsSwapRefused_() {
+    if (!TS_SWAPPRICE_D15_ON || TS_SWAPPRICE_MANUAL_MODE !== 'refuse' || !(tsSwapManualRooms_() > 0)) return false;
+    if (typeof showToast === 'function') showToast('Rooms box is set: clear it or re-run Auto-Build before swapping.', 'error');
+    return true;
+}
+function tsSwapShare_(cfg) {
+    var hon = TS_SWAPPRICE_MANUAL_MODE === 'honour';
+    var f = tsRoomingFactor_(cfg.adults, cfg.children, hon ? tsSwapManualRooms_() : 0);
+    if (f != null && f > 0) return f;
+    return hon ? (cfg.roomsRequired || 1) : Math.max(1, Math.ceil(cfg.adults / 3), Math.ceil((cfg.adults + cfg.children) / 4));
+}
+// ==== SWAP-PRICE-01 END ====
+
 function getPaxCount() {
     return getTravelConfigs().totalPax;
 }
@@ -10903,6 +11049,7 @@ function tsPickNearby_(rows, currentCost, currentStars, n) {
   return cheaper.slice(0, takeC).concat(ups.slice(0, takeU)).sort(function (a, b) { return Number(a.cost) - Number(b.cost); });
 }
 function openHotelSwap(routeId) {
+    if (tsSwapRefused_()) return;   // SWAP-PRICE-01: Rooms box filled + mode 'refuse'
     const item = currentPlan.find(p => p.id === routeId);
     const city = item.city;
     if (!_withCities_([city], () => openHotelSwap(routeId), false, true)) return;   // P0 STARTUP-PERCITY
@@ -10913,7 +11060,7 @@ function openHotelSwap(routeId) {
     const categories = tsCatList_(options);   // owner 16 Nov: "Ultra Luxury" = "Ultra-Luxury"
     const _meals     = TS_SWAP_MEALS_ON ? tsCatList_(options.map(h => ({ category: tsHotelMeal_(h) }))) : [];   // hidden until the meal data exists
     const stars      = [...new Set(options.map(h => h.starRating).filter(Boolean))].sort();
-    { const _c = getTravelConfigs(), _rm = _c.roomsRequired || 1, _pf = _c.pricingFactor || 1;
+    { const _c = getTravelConfigs(), _rm = TS_SWAPPRICE_D15_ON ? tsSwapShare_(_c) : (_c.roomsRequired || 1), _pf = _c.pricingFactor || 1;   // SWAP-PRICE-01: _rm = the SHARE the party pays (D-15), not the room count
       // Batch 1 card 6: the table's hotel cost is per pricing unit (selectHotel converts the master's per-room-night rate);
       // the window compares it with master rates, so convert it back. A stay = rate x nights x rooms (= the table's Total Stay).
       window._currentHotelCost  = (Number(item.hotel?.cost) || 0) * _pf / _rm;
@@ -11051,6 +11198,7 @@ function applyHotelFilters(routeId, city) {
 }
 
 function selectHotel(routeId, hotelIndex, city) {
+    if (tsSwapRefused_()) return;   // SWAP-PRICE-01: Rooms box filled + mode 'refuse'
     const route = currentPlan.find(p => p.id === routeId);
     if (!route) return;
     const cityHotels = (masterData.hotels || []).filter(h => h.city.toLowerCase() === city.toLowerCase());
@@ -11060,7 +11208,7 @@ function selectHotel(routeId, hotelIndex, city) {
     // must be per-night-per-pricing-unit so calculateHotelPrice(cost, nights)
     // returns total stay cost. Without this, the multiplier is applied twice.
     const cfg = getTravelConfigs();
-    const rooms = cfg.roomsRequired || 1;
+    const rooms = TS_SWAPPRICE_D15_ON ? tsSwapShare_(cfg) : (cfg.roomsRequired || 1);   // SWAP-PRICE-01: the D-15 SHARE (3rd adult, children) like a fresh quote, not the room count
     const pf = cfg.pricingFactor || 1;
     const perNightPerUnit = pf > 0 ? (Number(picked.cost) || 0) * rooms / pf : 0;
     route.hotel = Object.assign({}, picked, { cost: perNightPerUnit });
