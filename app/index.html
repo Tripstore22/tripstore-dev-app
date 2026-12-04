@@ -1939,6 +1939,10 @@ input[type="date"]#quickStartDate:focus {
           </button>
         </div>
       </div>
+      <div id="tsMidWrap" class="no-print" style="display:none;margin:0 0 6px;font-size:10px;color:var(--ink4);"><!-- MID-ROUTE CITY picker -->
+        <label for="tsMidAt" style="margin-right:4px;">Add the next stop</label>
+        <select id="tsMidAt" style="font-size:11px;padding:2px 5px;border:1px solid var(--border2);border-radius:5px;max-width:100%;"><option value="end">at the end</option></select>
+      </div>
       <button onclick="addCityToRoute()" class="btn-ghost" style="margin-bottom:8px;">+ Add Stop</button>
       <div id="routeList"></div>
       <div id="swissPassCard" class="hidden" style="margin-top:6px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;font-size:10px;">
@@ -17244,6 +17248,98 @@ async function tsAibOpenInBuilder() {
 
 window.addEventListener('DOMContentLoaded', tsAibSyncVisibility_);
 /* AIB-END */
+</script>
+<script>
+// ── MID-ROUTE CITY (card CARD_YASH_20261204, owner 4 Dec): add a stop BETWEEN two cities ──────────────
+// Example from the card: Brussels between Paris and Amsterdam. Kept apart from D8 (manual city, #263).
+// How:
+//  - A picker above "+ Add Stop" (shown once the route has 2+ cities): "Add the next stop: at the end / between A and B".
+//  - addCityToRoute and renderRouteInputs are WRAPPED, not edited. The page's own add runs first, with all its checks
+//    (city in the list, launch city, nights), and adds at the end as today. Then the new stop moves to the picked place
+//    and the existing date cascade re-chains every check-in from city 1. Nothing else in the route changes.
+//  - "at the end" (the default, and the picker resets to it after each add) = exactly today's behaviour.
+//  - A city that is not live (D8 manual city) is never moved; it is added at the end as D8 does.
+//  - On a quote that is already built: a middle stop moves the dates of every later city, so the page asks first and,
+//    on yes, clears the built plan the same way "remove a city" does today (removeRoute). On no, nothing is added.
+//  - Switch: TS_MIDCITY_OFF = true gives today's page (no picker, no wrapping).
+var TS_MIDCITY_OFF = false;
+
+function tsMidEsc_(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+// Picker options for a route: value 'end', or the index the new stop will take (1 .. n-1).
+function tsMidOptions_(route) {
+  var o = [{ v: 'end', t: 'at the end' }];
+  for (var i = 1; i < (route || []).length; i++) o.push({ v: String(i), t: 'between ' + route[i - 1].city + ' and ' + route[i].city });
+  return o;
+}
+// Move one stop inside the route (in place).
+function tsMidMove_(route, from, to) {
+  var it = route.splice(from, 1)[0];
+  route.splice(to, 0, it);
+  return route;
+}
+function tsMidRefresh_() {
+  var w = document.getElementById('tsMidWrap'), s = document.getElementById('tsMidAt');
+  if (!w || !s) return;
+  var route = (typeof selectedRoute !== 'undefined' && Array.isArray(selectedRoute)) ? selectedRoute : [];
+  var keep = s.value, opts = tsMidOptions_(route);
+  s.innerHTML = opts.map(function (o) { return '<option value="' + o.v + '">' + tsMidEsc_(o.t) + '</option>'; }).join('');
+  s.value = opts.some(function (o) { return o.v === keep; }) ? keep : 'end';
+  w.style.display = route.length >= 2 ? '' : 'none';
+}
+// Is the typed city one the page will add as a live city? (same lookup as addCityToRoute)
+function tsMidIsLiveTyped_() {
+  try {
+    var raw = String((document.getElementById('cityInput') || {}).value || '').trim().toLowerCase();
+    var m = (typeof _cityCheckPool_ === 'function' ? _cityCheckPool_() : []).find(function (c) { return String(c).toLowerCase() === raw; });
+    return !!m && (typeof _isLaunchCity !== 'function' || _isLaunchCity(m));
+  } catch (e) { return false; }
+}
+
+(function () {
+  if (TS_MIDCITY_OFF) return;
+  if (typeof addCityToRoute !== 'function' || typeof renderRouteInputs !== 'function') return;
+  var origAdd = addCityToRoute, origRender = renderRouteInputs;
+
+  renderRouteInputs = function () {
+    var r = origRender.apply(this, arguments);
+    try { tsMidRefresh_(); } catch (e) {}
+    return r;
+  };
+
+  addCityToRoute = function () {
+    var s = document.getElementById('tsMidAt');
+    var n0 = selectedRoute.length;
+    var at = (s && s.value !== 'end' && n0 >= 2) ? parseInt(s.value, 10) : -1;
+    if (!(at >= 1 && at < n0) || !tsMidIsLiveTyped_()) return origAdd.apply(this, arguments);   // today's add, unchanged
+
+    var built = Array.isArray(currentPlan) && currentPlan.length > 0;
+    if (built) {
+      var msg = 'Adding a stop between ' + selectedRoute[at - 1].city + ' and ' + selectedRoute[at].city +
+                ' moves the dates of every later city, so the quote has to be built again. Add it?';
+      if (!window.confirm(msg)) return;   // nothing added, nothing cleared
+    }
+    origAdd.apply(this, arguments);       // all of today's checks; adds at the end
+    if (selectedRoute.length !== n0 + 1) return;   // the page refused the city: nothing to move
+    tsMidMove_(selectedRoute, n0, at);
+    if (s) s.value = 'end';
+    if (built) {                          // same clean-up as removeRoute
+      currentPlan = []; selectedTransfers = []; selectedIntercity = []; window._tsFxMissing = null;
+    }
+    _cascadeRouteDates(0);                // re-chain every check-in; re-renders the route (and the picker)
+    if (built) {
+      renderTables();
+      var btn = document.getElementById('generateQuoteBtn');
+      if (btn) btn.innerHTML = '▶ Generate Quote';
+      if (typeof showToast === 'function') showToast('Stop added. Build the quote again to price the new route.', 'info');
+    }
+  };
+  try { tsMidRefresh_(); } catch (e) {}
+})();
+// ── END MID-ROUTE CITY ──
 </script>
 </body>
 </html>
