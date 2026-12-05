@@ -1800,7 +1800,7 @@ input[type="date"]#quickStartDate:focus {
 <div id="login-screen">
   <div class="login-card">
     <div style="display:flex;justify-content:center;margin-bottom:16px;">
-      <img src="../images/tripstorelogo.png" alt="Trip Store" style="height:44px;" onerror="handleLogoError(this,'div')">
+      <img src="../images/tripstorelogo.png" alt="Trip Store" style="height:44px;" data-ts-brand="logo-login" onerror="handleLogoError(this,'div')">
     </div>
     <div class="login-tabs">
       <button id="tab-login" class="login-tab active" onclick="toggleAuthMode('login')">Login</button>
@@ -1888,7 +1888,7 @@ input[type="date"]#quickStartDate:focus {
     <!-- Brand -->
     <div class="sb-brand">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <img src="../images/tripstorelogo.png" alt="Trip Store" style="height:26px;" onerror="handleLogoError(this,'span')">
+        <img src="../images/tripstorelogo.png" alt="Trip Store" style="height:26px;" data-ts-brand="logo-top" onerror="handleLogoError(this,'span')">
         <button onclick="startNewQuote()" style="font-size:13px;font-weight:800;color:#fff;border:none;background:var(--q-blue);padding:8px 16px;border-radius:7px;cursor:pointer;text-transform:uppercase;font-family:var(--sans);letter-spacing:.3px;box-shadow:0 1px 3px rgba(46,84,184,.3);">+ New Quote</button>
       </div>
       <span id="roleBadge" style="display:none;"></span>
@@ -2761,7 +2761,7 @@ input[type="date"]#quickStartDate:focus {
           </div>
         </div>
         <div class="form-footer">
-          <span class="privacy-note">
+          <span class="privacy-note" data-ts-brand-tail="profile-saved">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 7.5 7 10 4-2.5 7-5.5 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Saved to your TripStore account.
           </span>
@@ -2827,8 +2827,8 @@ input[type="date"]#quickStartDate:focus {
       </aside>
     </div>
     <footer class="page-footer">
-      <span><strong>Trip Store Agent Workspace</strong> · Your agency details stay yours.</span>
-      <span>Changes are saved to your TripStore account.</span>
+      <span><strong data-ts-brand="profile-workspace">Trip Store Agent Workspace</strong> · Your agency details stay yours.</span>
+      <span data-ts-brand="profile-saved2">Changes are saved to your TripStore account.</span>
     </footer>
   </main>
   <div class="toast" id="mp-toast" role="status" aria-live="polite"></div>
@@ -3976,7 +3976,7 @@ loadReport();
 <div id="logoPromptModal" class="modal-overlay hidden">
   <div class="modal-box" style="max-width:460px;">
     <div class="modal-head">
-      <span class="modal-title">Welcome to Trip Store</span>
+      <span class="modal-title" data-ts-brand="modal-welcome">Welcome to Trip Store</span>
       <button onclick="dismissLogoPrompt(false)" class="modal-close">&times;</button>
     </div>
     <div style="padding:24px 22px; background:var(--q-bg); text-align:center;">
@@ -4727,15 +4727,93 @@ function handleQuickQuoteBuild() {
     setTimeout(function() { onAutoBuildQuote(); }, 100); // small delay for tab paint
 }
 
+/* TS_QOTO_BRAND BEGIN (plan D, S6a, 5 Dec 2026): agent screens say Qoto behind ONE switch. OFF (the default) = today's page: every helper below returns at once.
+   Rules: staff roles (every role except AGENT) and B2C keep today's name; the proposal preview stays brand-free; browser-storage keys are never touched;
+   nothing here is read by the billing hash (computeFrontendHash and _buildCurrentPayload are not edited). */
+var TS_QOTO_BRAND_ON = true;   /* S3 5 Dec 2026 (owner 12:35): ON for the /qoto/app/ PREVIEW page only; S6a's patch ships false */
+var TS_BRAND = {
+  'title': 'Qoto | Itinerary Builder',
+  'logo-src': '../images/qotologo.png', 'logo-alt': 'Qoto', 'logo-word': 'Qoto',
+  'eyebrow': 'Travel Proposal · Qoto', 'footer-brand': 'Qoto', 'favicon-src': '../images/qotofavicon.png',
+  'profile-saved': 'Saved to your Qoto account.', 'profile-workspace': 'Qoto Agent Workspace', 'profile-saved2': 'Changes are saved to your Qoto account.',
+  'modal-welcome': 'Welcome to Qoto',
+  'wonlost-admin': 'only someone from the company that made this quote, or a Qoto admin, can change it',
+  'rename-hint': 'To change your agency name, message Qoto on WhatsApp for now.'
+};
+function tsBrandAgentView_() {   // true before login (role not known yet) and for AGENT; false for every staff role
+  var r = String(window.currentRole || '').trim().toUpperCase();
+  return r === '' || r === 'AGENT';
+}
+function tsBrand_(key, today) {   // today's text unless the switch is ON, the viewer is an agent (or not logged in yet) and the key exists
+  return (TS_QOTO_BRAND_ON === true && tsBrandAgentView_() && Object.prototype.hasOwnProperty.call(TS_BRAND, key)) ? TS_BRAND[key] : today;
+}
+function tsBrandPoint_(el) {   // point a logo image at the new file; a missing file falls back to the words through the page's own onerror handler
+  if (!el) return;
+  el.setAttribute('alt', TS_BRAND['logo-alt']);
+  el.setAttribute('src', TS_BRAND['logo-src']);
+}
+function tsBrandApplyPreLogin_() {   // login screen only (nobody is logged in yet)
+  if (TS_QOTO_BRAND_ON !== true || window.__tsLaunched || !tsBrandAgentView_()) return;
+  try {
+    document.title = TS_BRAND['title'];
+    tsBrandFavicon_();
+    tsBrandPoint_(document.querySelector('[data-ts-brand="logo-login"]'));
+  } catch (e) { /* branding never blocks the app */ }
+}
+function tsBrandApplyAgent_() {   // called by launchApp for AGENT only
+  if (TS_QOTO_BRAND_ON !== true || String(window.currentRole || '').trim().toUpperCase() !== 'AGENT') return;
+  try {
+    document.title = TS_BRAND['title'];   // an agency name, once loaded, replaces it
+    tsBrandFavicon_();
+    tsBrandPoint_(document.querySelector('[data-ts-brand="logo-top"]'));
+    var els = document.querySelectorAll('[data-ts-brand]'), i, k, n;
+    for (i = 0; i < els.length; i++) {
+      k = els[i].getAttribute('data-ts-brand');
+      if (k.indexOf('logo-') !== 0 && Object.prototype.hasOwnProperty.call(TS_BRAND, k)) els[i].textContent = TS_BRAND[k];
+    }
+    els = document.querySelectorAll('[data-ts-brand-tail]');
+    for (i = 0; i < els.length; i++) {
+      k = els[i].getAttribute('data-ts-brand-tail'); n = els[i].lastChild;
+      if (n && n.nodeType === 3 && Object.prototype.hasOwnProperty.call(TS_BRAND, k)) n.nodeValue = n.nodeValue.replace(/\S[\s\S]*\S/, TS_BRAND[k]);
+    }
+    /* owner 12:35: an agent's own quote shows the agent's logo and name (applyAgentBranding, which runs right after this); until they load, and when the agent has neither, the proposal says Qoto (by id only, nothing added inside it).
+       Staff roles and B2C never get here (role check above) and keep today's page. */
+    var ey = document.getElementById('bannerEyebrow'); if (ey) ey.textContent = TS_BRAND['eyebrow'];
+    var fb = document.getElementById('footerBrandName'); if (fb) fb.textContent = TS_BRAND['footer-brand'];
+    var ql = document.getElementById('quoteLogo'); if (ql) { ql.setAttribute('src', TS_BRAND['logo-src']); ql.setAttribute('alt', TS_BRAND['logo-alt']); ql.style.display = 'block'; }
+  } catch (e) { /* branding never blocks the app */ }
+}
+function tsBrandFavicon_() {   // owner 12:35: the page has no favicon today; agents and the login screen get the Qoto one (staff roles remove it again at launch)
+  if (TS_QOTO_BRAND_ON !== true) return;
+  try {
+    var l = document.querySelector('link[rel="icon"][data-ts-brand-fav]');
+    if (!l) { l = document.createElement('link'); l.setAttribute('rel', 'icon'); l.setAttribute('type', 'image/png'); l.setAttribute('data-ts-brand-fav', '1'); document.head.appendChild(l); }
+    l.setAttribute('href', TS_BRAND['favicon-src']);
+  } catch (e) { /* branding never blocks the app */ }
+}
+function tsBrandFaviconOff_() {   // staff roles: back to today's page (no favicon link): remove the one the login screen added
+  try { var l = document.querySelector('link[rel="icon"][data-ts-brand-fav]'); if (l && l.parentNode) l.parentNode.removeChild(l); } catch (e) { /* branding never blocks the app */ }
+}
+function tsBrandProposalDefault_() {   // runs after applyAgentBranding (AGENT only): no agent logo and no agency name -> the proposal shows the Qoto logo (owner 12:35: "agent's own quote = agent's logo; else Qoto")
+  if (TS_QOTO_BRAND_ON !== true || String(window.currentRole || '').trim().toUpperCase() !== 'AGENT') return;
+  try {
+    var ql = document.getElementById('quoteLogo'), qf = document.getElementById('quoteLogoFallback');
+    var hasLogo = !!ql && ql.style.display !== 'none' && !!ql.getAttribute('src') && ql.getAttribute('src') !== TS_BRAND['logo-src'];
+    var hasName = !!qf && qf.style.display !== 'none' && String(qf.textContent || '').trim() !== '';
+    if (!hasLogo && !hasName && ql) { ql.setAttribute('src', TS_BRAND['logo-src']); ql.setAttribute('alt', TS_BRAND['logo-alt']); ql.style.display = 'block'; }
+  } catch (e) { /* branding never blocks the app */ }
+}
+/* TS_QOTO_BRAND END */
+
 // =============================================================
 // VEHICLE HELPERS
 // =============================================================
 // Convert ⭐ emoji rating string to solid ★ characters that respect CSS colour
 function handleLogoError(img, type) {
     if (type === 'span') {
-        img.outerHTML = '<span style="font-family:var(--serif);font-size:17px;font-style:italic;color:var(--q-blue);">Trip Store</span>';
+        img.outerHTML = '<span style="font-family:var(--serif);font-size:17px;font-style:italic;color:var(--q-blue);">' + tsBrand_('logo-word', 'Trip Store') + '</span>';
     } else {
-        img.outerHTML = '<div style="font-family:var(--serif);font-size:22px;font-style:italic;color:var(--q-blue);font-weight:600;">Trip Store</div>';
+        img.outerHTML = '<div style="font-family:var(--serif);font-size:22px;font-style:italic;color:var(--q-blue);font-weight:600;">' + tsBrand_('logo-word', 'Trip Store') + '</div>';
     }
 }
 
@@ -5069,7 +5147,8 @@ function launchApp(modeText) {
     switchAdminTab('quickquote'); // Quick Quote is the default landing tab
     loadWalletBalance(); // load agent wallet on login
     if (window.currentRole === 'AGENT') {
-        applyAgentBranding();
+        tsBrandApplyAgent_();   /*QB*/
+        Promise.resolve(applyAgentBranding()).then(function () { tsBrandProposalDefault_(); });   /*QB2*/
     } else {
         // Admin always sees Trip Store branding — reset any pre-set values
         const ql = document.getElementById('quoteLogo');
@@ -5085,6 +5164,7 @@ function launchApp(modeText) {
         const footerContact = document.getElementById('footerContact');
         if (footerContact) footerContact.textContent = '9209200041 · sales@tripstoreholidays.com';   // hardscan-ok: company public contact line (owner ruling 2026-10-02)
         document.title = 'Trip Store | Itinerary';
+        tsBrandFaviconOff_();   /*QB3*/
     }
     showToast(`System Unlocked: ${modeText}`);
 }
@@ -5618,7 +5698,7 @@ async function checkAutoLogin() {
         // If INVALID, stay on login screen — tampered or expired session
     } catch (e) { /* network error — stay on login screen */ }
 }
-window.addEventListener('DOMContentLoaded', checkAutoLogin);
+window.addEventListener('DOMContentLoaded', function () { Promise.resolve(checkAutoLogin()).then(function () { if (!window.__tsLaunched) tsBrandApplyPreLogin_(); }); });   /*QB-REG*/
 window.addEventListener('DOMContentLoaded', fetchLaunchCities);
 window.addEventListener('DOMContentLoaded', function() {
     renderQuickRouteCards();
@@ -6100,7 +6180,7 @@ function tsAskLostReason_() {
 // setQuoteOutcome refusals (Mihir, clasp-dev #14) in words a rep can act on; the code stays in brackets for support
 const TS_OUTCOME_ERR = {
     not_found: 'this quote is not in the quote log yet', duplicate_quote_id: 'this quote id is in the quote log twice',
-    not_allowed: 'only someone from the company that made this quote, or a TripStore admin, can change it', forbidden: 'your login has expired — log in again',
+    get not_allowed() { return tsBrand_('wonlost-admin', 'only someone from the company that made this quote, or a TripStore admin, can change it'); }, forbidden: 'your login has expired — log in again',
     busy: 'the sheet is busy — try again in a moment', bad_outcome: 'the server did not accept this status',
     missing_quote_id: 'the quote id was missing', header_mismatch: 'the quote log could not be updated',
     no_quote_log: 'the quote log could not be updated', no_audit_tab: 'the quote log could not be updated', audit_failed: 'the quote log could not be updated', audit_header_mismatch: 'the quote log could not be updated'
@@ -16534,7 +16614,7 @@ function tsMpRenameLock_() {   // agency name read-only while TS_MP_RENAME_ON is
   var n = tsMpEl_('agencyName'); if (!n) return;
   n.readOnly = !TS_MP_RENAME_ON; n.setAttribute('aria-readonly', String(!TS_MP_RENAME_ON));
   var h = document.getElementById('mp-agencyNameHint');
-  if (!TS_MP_RENAME_ON && !h) { h = document.createElement('small'); h.id = 'mp-agencyNameHint'; h.className = 'mp-hint'; h.style.cssText = 'display:block;margin-top:5px;font-size:12px;line-height:1.4;color:#6b7280;'; h.textContent = TS_MP_RENAME_HINT; n.insertAdjacentElement('afterend', h); }
+  if (!TS_MP_RENAME_ON && !h) { h = document.createElement('small'); h.id = 'mp-agencyNameHint'; h.className = 'mp-hint'; h.style.cssText = 'display:block;margin-top:5px;font-size:12px;line-height:1.4;color:#6b7280;'; h.textContent = tsBrand_('rename-hint', TS_MP_RENAME_HINT); n.insertAdjacentElement('afterend', h); }
   if (h) h.style.display = TS_MP_RENAME_ON ? 'none' : 'block';
   n.style.background = TS_MP_RENAME_ON ? '' : '#f3f4f6'; n.style.cursor = TS_MP_RENAME_ON ? '' : 'default';
 }
