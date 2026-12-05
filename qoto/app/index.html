@@ -321,7 +321,7 @@ html{height:100%;overflow:hidden;}body{height:100%;font-family:var(--sans);backg
 
 /* PROPOSAL BANNER */
 .proposal-banner{
-  background:linear-gradient(to right,#2a1609 0%,#5c2d1a 40%,#a04525 75%,#c86030 100%);
+  background:linear-gradient(to right,var(--q-navy) 0%,var(--q-text2) 40%,var(--q-blue-dark) 75%,var(--q-blue) 100%);
   padding:0;
   display:grid;grid-template-columns:1fr clamp(180px, 25%, 280px);align-items:stretch;
   position:relative;overflow:hidden;
@@ -351,7 +351,7 @@ html{height:100%;overflow:hidden;}body{height:100%;font-family:var(--sans);backg
   z-index:2;display:flex;padding:0;
 }
 .pb-right-panel{
-  background:var(--cream);
+  background:var(--q-bg);
   display:flex;align-items:center;justify-content:center;
   padding:13px 18px;flex:1;min-height:0;width:100%;
 }
@@ -380,7 +380,7 @@ html{height:100%;overflow:hidden;}body{height:100%;font-family:var(--sans);backg
   padding:3px 10px;border-radius:20px;white-space:nowrap;
 }
 .pdf-footer{
-  background:linear-gradient(to right,#2a1609 0%,#5c2d1a 40%,#a04525 75%,#c86030 100%);
+  background:linear-gradient(to right,var(--q-navy) 0%,var(--q-text2) 40%,var(--q-blue-dark) 75%,var(--q-blue) 100%);
   padding:9px 24px;display:flex;align-items:center;
   justify-content:space-between;margin-top:4px;
 }
@@ -393,32 +393,32 @@ html{height:100%;overflow:hidden;}body{height:100%;font-family:var(--sans);backg
   vertical-align:middle;
 }
 .summary-label{
-  background:var(--terra-bg) !important;
-  color:var(--terra) !important;
+  background:var(--q-blue-soft) !important;
+  color:var(--q-blue) !important;
   font-weight:700;text-transform:uppercase;
   font-size:9px;letter-spacing:.07em;width:22%;
 }
-.summary-value{font-weight:600;color:var(--ink);font-size:12px;}
-.summary-total-row td{background:var(--terra-bg);}
-.summary-grand{font-size:15px;font-weight:800;color:var(--terra);}
+.summary-value{font-weight:600;color:var(--q-navy);font-size:12px;}
+.summary-total-row td{background:var(--q-blue-soft);}
+.summary-grand{font-size:15px;font-weight:800;color:var(--q-blue);}
 
 /* SECTION HEADINGS */
 .ts-sec-head{
   display:flex;align-items:center;gap:10px;
   padding:9px 16px;
-  background:var(--cream2);
+  background:var(--q-sand);
   border-top:1px solid var(--border);
-  border-bottom:2px solid var(--terra-b);
+  border-bottom:2px solid rgba(46,84,184,.2);
   margin-top:4px;
 }
 .ts-sec-num{
-  background:var(--terra);color:#fff;
+  background:var(--q-blue);color:#fff;
   font-size:9px;font-weight:900;padding:3px 8px;
   border-radius:4px;letter-spacing:.5px;flex-shrink:0;
 }
 .ts-sec-title{
   font-size:11px;font-weight:800;
-  text-transform:uppercase;color:var(--ink2);
+  text-transform:uppercase;color:var(--q-text2);
   letter-spacing:.08em;
 }
 
@@ -427,8 +427,8 @@ html{height:100%;overflow:hidden;}body{height:100%;font-family:var(--sans);backg
 .trip-table th{
   padding:8px 12px;text-align:left;
   font-size:10px;text-transform:uppercase;
-  letter-spacing:.08em;color:var(--ink3);font-weight:700;
-  background:var(--cream2) !important;
+  letter-spacing:.08em;color:var(--q-muted);font-weight:700;
+  background:var(--q-sand) !important;
   border:1px solid var(--border) !important;
 }
 .trip-table td{
@@ -439,7 +439,7 @@ html{height:100%;overflow:hidden;}body{height:100%;font-family:var(--sans);backg
   white-space:normal;overflow:visible;
   font-size:13px;
 }
-.trip-table tbody tr:hover td{background:var(--cream);}
+.trip-table tbody tr:hover td{background:var(--q-bg);}
 
 /* MY ITINERARIES — the #118 design approved by Sumit (10 Oct), ported into the app tab (12 Oct). Values copied from
    the approved design file (PR #118, sha256 7483d53a…); classes prefixed mi- so they
@@ -2144,7 +2144,7 @@ input[type="date"]#quickStartDate:focus {
           <div class="pb-right-panel">
             <img id="quoteLogo" src="../images/tripstorelogo.png" alt="Agency Logo" onerror="this.style.display='none'">
             <!-- Fallback agency-name text — shown when no logo URL is set (applyAgentBranding toggles) -->
-            <div id="quoteLogoFallback" style="display:none;font-family:var(--serif);font-size:18px;font-style:italic;color:#1c1812;text-align:center;line-height:1.25;padding:0 8px;"></div>
+            <div id="quoteLogoFallback" style="display:none;font-family:var(--serif);font-size:18px;font-style:italic;color:var(--q-navy);text-align:center;line-height:1.25;padding:0 8px;"></div>
           </div>
         </div>
       </div>
@@ -2152,25 +2152,25 @@ input[type="date"]#quickStartDate:focus {
       <!-- SUMMARY TABLE -->
       <div id="resSummaryGrid" style="display:grid;grid-template-columns:1fr 1.4fr 1fr 1.2fr;border:1px solid var(--border);border-top:none;">
         <div style="padding:12px 16px;border-right:1px solid var(--border);">
-          <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--terra);margin-bottom:5px;">Name of Pax</div>
-          <div id="resPaxName" style="font-size:13px;font-weight:700;color:var(--ink);">---</div>
-          <div id="resPaxCount" style="font-size:9px;color:var(--ink4);margin-top:2px;">2 Adult(s)</div>
+          <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--q-blue);margin-bottom:5px;">Name of Pax</div>
+          <div id="resPaxName" style="font-size:13px;font-weight:700;color:var(--q-navy);">---</div>
+          <div id="resPaxCount" style="font-size:9px;color:var(--q-muted);margin-top:2px;">2 Adult(s)</div>
         </div>
         <div style="padding:12px 16px;border-right:1px solid var(--border);">
-          <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--terra);margin-bottom:5px;">Destination</div>
-          <div id="resDest" style="font-size:11px;font-weight:600;color:var(--ink);line-height:1.4;">---</div>
+          <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--q-blue);margin-bottom:5px;">Destination</div>
+          <div id="resDest" style="font-size:11px;font-weight:600;color:var(--q-navy);line-height:1.4;">---</div>
         </div>
         <div style="padding:12px 16px;border-right:1px solid var(--border);">
-          <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--terra);margin-bottom:5px;">Per Adult Cost</div>
-          <div style="font-size:16px;font-weight:800;color:var(--terra);"><span id="perAdultTotal">₹0</span></div>
+          <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--q-blue);margin-bottom:5px;">Per Adult Cost</div>
+          <div style="font-size:16px;font-weight:800;color:var(--q-blue);"><span id="perAdultTotal">₹0</span></div>
         </div>
         <div id="perChildCostCell" style="display:none;padding:12px 16px;border-right:1px solid var(--border);">
-          <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--terra);margin-bottom:5px;">Per Child Cost</div>
-          <div style="font-size:16px;font-weight:800;color:var(--terra);"><span id="perChildTotal">₹0</span></div>
+          <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--q-blue);margin-bottom:5px;">Per Child Cost</div>
+          <div style="font-size:16px;font-weight:800;color:var(--q-blue);"><span id="perChildTotal">₹0</span></div>
         </div>
-        <div style="padding:12px 16px;background:var(--terra-bg);">
-          <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--terra);margin-bottom:5px;">Grand Total</div>
-          <div style="font-size:18px;font-weight:900;color:var(--terra);"><span id="resGrandTotal">₹0</span></div>
+        <div style="padding:12px 16px;background:var(--q-blue-soft);">
+          <div style="font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--q-blue);margin-bottom:5px;">Grand Total</div>
+          <div style="font-size:18px;font-weight:900;color:var(--q-blue);"><span id="resGrandTotal">₹0</span></div>
           <div style="font-size:9px;font-weight:700;color:var(--red);font-style:italic;margin-top:2px;">+ TCS extra</div>
         </div>
       </div>
@@ -2272,14 +2272,14 @@ input[type="date"]#quickStartDate:focus {
       <!-- EXPORT + PDF MODE -->
       <div class="export-area no-print">
         <div class="pdf-mode-btns" style="display:none;">
-          <span style="font-size:10px;font-weight:700;color:var(--ink4);text-transform:uppercase;">PDF Mode:</span>
-          <button id="btnPdfAgent" onclick="setPdfMode('agent')" style="background:var(--ink2);color:#fff;height:28px;padding:0 14px;border-radius:6px;font-size:11px;font-weight:700;border:none;cursor:pointer;font-family:var(--sans);">Agent</button>
-          <button id="btnPdfClient" onclick="setPdfMode('client')" style="background:var(--white);color:var(--ink3);height:28px;padding:0 14px;border-radius:6px;font-size:11px;font-weight:700;border:1px solid var(--border2);cursor:pointer;font-family:var(--sans);">Client</button>
+          <span style="font-size:10px;font-weight:700;color:var(--q-muted);text-transform:uppercase;">PDF Mode:</span>
+          <button id="btnPdfAgent" onclick="setPdfMode('agent')" style="background:var(--q-text2);color:#fff;height:28px;padding:0 14px;border-radius:6px;font-size:11px;font-weight:700;border:none;cursor:pointer;font-family:var(--sans);">Agent</button>
+          <button id="btnPdfClient" onclick="setPdfMode('client')" style="background:var(--white);color:var(--q-muted);height:28px;padding:0 14px;border-radius:6px;font-size:11px;font-weight:700;border:1px solid var(--border2);cursor:pointer;font-family:var(--sans);">Client</button>
         </div>
         <div class="export-btns">
           <!-- v16 LEGACY — Print (hidden, code retained) -->
-          <button onclick="triggerExport('print',this)" data-flag="legacy-print" style="display:none;background:var(--ink2);color:#fff;padding:10px 20px;border-radius:8px;font-weight:700;font-size:13px;text-transform:uppercase;border:none;cursor:pointer;font-family:var(--sans);">🖨 Print</button>
-          <button onclick="downloadAdobePDF(this)" style="background:#ea580c;color:#fff;padding:10px 20px;border-radius:8px;font-weight:700;font-size:13px;text-transform:uppercase;border:none;cursor:pointer;font-family:var(--sans);">📄 Download PDF</button>
+          <button onclick="triggerExport('print',this)" data-flag="legacy-print" style="display:none;background:var(--q-text2);color:#fff;padding:10px 20px;border-radius:8px;font-weight:700;font-size:13px;text-transform:uppercase;border:none;cursor:pointer;font-family:var(--sans);">🖨 Print</button>
+          <button onclick="downloadAdobePDF(this)" style="background:var(--q-blue);color:#fff;padding:10px 20px;border-radius:8px;font-weight:700;font-size:13px;text-transform:uppercase;border:none;cursor:pointer;font-family:var(--sans);">📄 Download PDF</button>
           <!-- v16 — Excel hidden by SHOW_EXCEL flag -->
           <button onclick="triggerExport('excel',this)" data-flag="excel" style="display:none;background:var(--sage);color:#fff;padding:10px 20px;border-radius:8px;font-weight:700;font-size:13px;text-transform:uppercase;border:none;cursor:pointer;font-family:var(--sans);">📊 Excel</button>
           <!-- v16 — WhatsApp placeholder, hidden by SHOW_WHATSAPP flag -->
@@ -2289,22 +2289,22 @@ input[type="date"]#quickStartDate:focus {
 
       <!-- PROFITABILITY (internal) -->
       <div id="profitability-section" class="no-print" style="padding:14px 16px;border-top:1px dashed var(--border2);">
-        <div style="font-size:9px;font-weight:700;color:var(--ink4);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">Profitability Analysis — Internal</div>
+        <div style="font-size:9px;font-weight:700;color:var(--q-muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;">Profitability Analysis — Internal</div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;">
-          <div style="background:var(--terra-bg);border:1px solid var(--terra-b);border-radius:7px;padding:8px 10px;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--terra);margin-bottom:2px;">Hotel Net</div><div id="netH" style="font-size:13px;font-weight:700;color:var(--ink);">₹0</div></div>
-          <div style="background:var(--terra-bg);border:1px solid var(--terra-b);border-radius:7px;padding:8px 10px;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--terra);margin-bottom:2px;">Sights Net</div><div id="netS" style="font-size:13px;font-weight:700;color:var(--ink);">₹0</div></div>
-          <div style="background:var(--terra-bg);border:1px solid var(--terra-b);border-radius:7px;padding:8px 10px;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--terra);margin-bottom:2px;">Transfers Net</div><div id="netT" style="font-size:13px;font-weight:700;color:var(--ink);">₹0</div></div>
-          <div style="background:var(--terra-bg);border:1px solid var(--terra-b);border-radius:7px;padding:8px 10px;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--terra);margin-bottom:2px;">Rail Net</div><div id="netR" style="font-size:13px;font-weight:700;color:var(--ink);">₹0</div></div>
-          <div style="background:var(--cream2);border:1px solid var(--border2);border-radius:7px;padding:8px 10px;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--ink4);margin-bottom:2px;">Markup (actual)</div><div id="valM" style="font-size:13px;font-weight:700;color:var(--ink);">₹0</div></div>
-          <div style="background:var(--cream2);border:1px solid var(--border2);border-radius:7px;padding:8px 10px;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--ink4);margin-bottom:2px;">GST (actual)</div><div id="valG" style="font-size:13px;font-weight:700;color:var(--ink);">₹0</div></div>
-          <div style="background:var(--sage-bg);border:1px solid var(--sage-b);border-radius:7px;padding:8px 10px;grid-column:span 2;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--sage);margin-bottom:2px;">Utilisation</div><div id="valUtil" style="font-size:13px;font-weight:700;color:var(--ink);">0%</div></div>
+          <div style="background:var(--q-blue-soft);border:1px solid rgba(46,84,184,.2);border-radius:7px;padding:8px 10px;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--q-blue);margin-bottom:2px;">Hotel Net</div><div id="netH" style="font-size:13px;font-weight:700;color:var(--q-navy);">₹0</div></div>
+          <div style="background:var(--q-blue-soft);border:1px solid rgba(46,84,184,.2);border-radius:7px;padding:8px 10px;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--q-blue);margin-bottom:2px;">Sights Net</div><div id="netS" style="font-size:13px;font-weight:700;color:var(--q-navy);">₹0</div></div>
+          <div style="background:var(--q-blue-soft);border:1px solid rgba(46,84,184,.2);border-radius:7px;padding:8px 10px;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--q-blue);margin-bottom:2px;">Transfers Net</div><div id="netT" style="font-size:13px;font-weight:700;color:var(--q-navy);">₹0</div></div>
+          <div style="background:var(--q-blue-soft);border:1px solid rgba(46,84,184,.2);border-radius:7px;padding:8px 10px;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--q-blue);margin-bottom:2px;">Rail Net</div><div id="netR" style="font-size:13px;font-weight:700;color:var(--q-navy);">₹0</div></div>
+          <div style="background:var(--q-sand);border:1px solid var(--border2);border-radius:7px;padding:8px 10px;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--q-muted);margin-bottom:2px;">Markup (actual)</div><div id="valM" style="font-size:13px;font-weight:700;color:var(--q-navy);">₹0</div></div>
+          <div style="background:var(--q-sand);border:1px solid var(--border2);border-radius:7px;padding:8px 10px;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--q-muted);margin-bottom:2px;">GST (actual)</div><div id="valG" style="font-size:13px;font-weight:700;color:var(--q-navy);">₹0</div></div>
+          <div style="background:var(--sage-bg);border:1px solid var(--sage-b);border-radius:7px;padding:8px 10px;grid-column:span 2;"><div style="font-size:8px;font-weight:700;text-transform:uppercase;color:var(--sage);margin-bottom:2px;">Utilisation</div><div id="valUtil" style="font-size:13px;font-weight:700;color:var(--q-navy);">0%</div></div>
         </div>
       </div>
 
       <!-- Agent footer bar — agency on left, contact details on right (matches PDF) -->
       <!-- Initial colours = terracotta-darkest (#2a1609) so cream never flashes before applyHeaderColourToPreview runs. -->
       <div class="pdf-footer-bar" id="agentFooterBar"
-           style="display:flex;align-items:center;justify-content:space-between;background:#2a1609;border-top:1px solid rgba(255,255,255,0.15);padding:8px 20px;font-family:var(--sans);">
+           style="display:flex;align-items:center;justify-content:space-between;background:var(--q-navy);border-top:1px solid rgba(255,255,255,0.15);padding:8px 20px;font-family:var(--sans);">
         <span id="footerBrandName" style="font-weight:700;color:#ffffff;font-size:11px;">Trip Store Holidays</span>
         <span id="footerContact" style="color:rgba(255,255,255,0.85);font-size:10px;text-align:right;"></span>
       </div>
@@ -2532,7 +2532,7 @@ input[type="date"]#quickStartDate:focus {
 .ts-mp .preview-heading p{margin: 4px 0 0; color: var(--muted); font-size: 11px;}
 .ts-mp .live-tag{display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 1px solid #cdebd6; border-radius: 999px; color: #187445; background: #effaf2; font-size: 10px; font-weight: 800; white-space: nowrap;}
 .ts-mp .live-tag::before{width: 6px; height: 6px; border-radius: 50%; background: #22a06b; content: "";}
-.ts-mp .proposal-sheet{position: relative;display: flex;flex: 1 1 auto;flex-direction: column;min-height: 270px;margin: 0 14px;overflow: hidden;border: 1px solid var(--brand-border);border-radius: 11px;background: linear-gradient(180deg, var(--brand-soft), #fff 42%);box-shadow: 0 5px 15px rgba(39,35,31,.08);}
+.ts-mp .proposal-sheet{position: relative;display: flex;flex: 1 1 auto;flex-direction: column;min-height: 270px;margin: 0 14px;overflow: hidden;border: 1px solid var(--brand-border);border-radius: 11px;background: linear-gradient(180deg, var(--brand-soft), #fff 42%);box-shadow: 0 5px 15px rgba(15,27,61,.08);}
 .ts-mp .proposal-band{display: flex;align-items: center;gap: 10px;min-height: 69px;padding: 12px 14px;color: var(--brand-text);background: linear-gradient(108deg, var(--brand-start), var(--brand-color));border-bottom: 1px solid var(--brand-border);transition: background .2s ease;}
 .ts-mp .proposal-logo{width: 42px;height: 42px;flex: 0 0 42px;display: grid;place-items: center;overflow: hidden;border: 1px solid var(--brand-border);border-radius: 10px;color: var(--brand-ink);background: var(--brand-tint);font: 700 18px var(--serif);}
 .ts-mp .proposal-logo img{width: 100%; height: 100%; object-fit: contain;}
@@ -4740,9 +4740,8 @@ var TS_BRAND = {
   'wonlost-admin': 'only someone from the company that made this quote, or a Qoto admin, can change it',
   'rename-hint': 'To change your agency name, message Qoto on WhatsApp for now.'
 };
-function tsBrandAgentView_() {   // true before login (role not known yet) and for AGENT; false for every staff role
-  var r = String(window.currentRole || '').trim().toUpperCase();
-  return r === '' || r === 'AGENT';
+function tsBrandAgentView_() {   // S3 5 Dec 2026 (owner 15:09, "Qoto frame, other quote" ruling): the FRAME (logo, tab title, tab icon, profile / welcome words) is Qoto for EVERY role and before login; only the QUOTE is role-based:
+  return true;   // eyebrow, quote logo and footer name are set by tsBrandApplyAgent_ (AGENT only); every other role keeps the quote exactly as the page sets it
 }
 function tsBrand_(key, today) {   // today's text unless the switch is ON, the viewer is an agent (or not logged in yet) and the key exists
   return (TS_QOTO_BRAND_ON === true && tsBrandAgentView_() && Object.prototype.hasOwnProperty.call(TS_BRAND, key)) ? TS_BRAND[key] : today;
@@ -4777,13 +4776,13 @@ function tsBrandApplyAgent_() {   // called by launchApp for AGENT only
       if (n && n.nodeType === 3 && Object.prototype.hasOwnProperty.call(TS_BRAND, k)) n.nodeValue = n.nodeValue.replace(/\S[\s\S]*\S/, TS_BRAND[k]);
     }
     /* owner 12:35: an agent's own quote shows the agent's logo and name (applyAgentBranding, which runs right after this); until they load, and when the agent has neither, the proposal says Qoto (by id only, nothing added inside it).
-       Staff roles and B2C never get here (role check above) and keep today's page. */
+       Staff roles and B2C never get here (role check above) and keep today's quote: the page's own eyebrow, quote logo, footer name and company line. */
     var ey = document.getElementById('bannerEyebrow'); if (ey) ey.textContent = TS_BRAND['eyebrow'];
     var fb = document.getElementById('footerBrandName'); if (fb) fb.textContent = TS_BRAND['footer-brand'];
     var ql = document.getElementById('quoteLogo'); if (ql) { ql.setAttribute('src', TS_BRAND['logo-src']); ql.setAttribute('alt', TS_BRAND['logo-alt']); ql.style.display = 'block'; }
   } catch (e) { /* branding never blocks the app */ }
 }
-function tsBrandFavicon_() {   // owner 12:35: the page has no favicon today; agents and the login screen get the Qoto one (staff roles remove it again at launch)
+function tsBrandFavicon_() {   // owner 12:35: the page has no favicon today; every role and the login screen get the Qoto one (owner 15:09: the frame is Qoto for everyone, so nothing removes it again)
   if (TS_QOTO_BRAND_ON !== true) return;
   try {
     var l = document.querySelector('link[rel="icon"][data-ts-brand-fav]');
@@ -4791,8 +4790,23 @@ function tsBrandFavicon_() {   // owner 12:35: the page has no favicon today; ag
     l.setAttribute('href', TS_BRAND['favicon-src']);
   } catch (e) { /* branding never blocks the app */ }
 }
-function tsBrandFaviconOff_() {   // staff roles: back to today's page (no favicon link): remove the one the login screen added
-  try { var l = document.querySelector('link[rel="icon"][data-ts-brand-fav]'); if (l && l.parentNode) l.parentNode.removeChild(l); } catch (e) { /* branding never blocks the app */ }
+function tsBrandApplyFrame_() {   // called by launchApp for every NON-agent role (agents get the same from tsBrandApplyAgent_): the FRAME is Qoto; the quote is NOT touched (eyebrow, quote logo, footer name and company line stay as the page sets them for staff)
+  if (TS_QOTO_BRAND_ON !== true) return;
+  try {
+    document.title = TS_BRAND['title'];
+    tsBrandFavicon_();
+    tsBrandPoint_(document.querySelector('[data-ts-brand="logo-top"]'));
+    var els = document.querySelectorAll('[data-ts-brand]'), i, k, n;
+    for (i = 0; i < els.length; i++) {
+      k = els[i].getAttribute('data-ts-brand');
+      if (k.indexOf('logo-') !== 0 && Object.prototype.hasOwnProperty.call(TS_BRAND, k)) els[i].textContent = TS_BRAND[k];
+    }
+    els = document.querySelectorAll('[data-ts-brand-tail]');
+    for (i = 0; i < els.length; i++) {
+      k = els[i].getAttribute('data-ts-brand-tail'); n = els[i].lastChild;
+      if (n && n.nodeType === 3 && Object.prototype.hasOwnProperty.call(TS_BRAND, k)) n.nodeValue = n.nodeValue.replace(/\S[\s\S]*\S/, TS_BRAND[k]);
+    }
+  } catch (e) { /* branding never blocks the app */ }
 }
 function tsBrandProposalDefault_() {   // runs after applyAgentBranding (AGENT only): no agent logo and no agency name -> the proposal shows the Qoto logo (owner 12:35: "agent's own quote = agent's logo; else Qoto")
   if (TS_QOTO_BRAND_ON !== true || String(window.currentRole || '').trim().toUpperCase() !== 'AGENT') return;
@@ -5164,7 +5178,7 @@ function launchApp(modeText) {
         const footerContact = document.getElementById('footerContact');
         if (footerContact) footerContact.textContent = '9209200041 · sales@tripstoreholidays.com';   // hardscan-ok: company public contact line (owner ruling 2026-10-02)
         document.title = 'Trip Store | Itinerary';
-        tsBrandFaviconOff_();   /*QB3*/
+        tsBrandApplyFrame_();   /*QB3*/
     }
     showToast(`System Unlocked: ${modeText}`);
 }
@@ -5179,7 +5193,7 @@ function handleLogout() {
 // ── AGENT PROFILE ─────────────────────────────────────────────
 // Header-colour palette — keys MUST match HEADER_COLOURS in PDFGenerator.gs
 const HEADER_COLOURS = {
-  'terracotta': { label: 'Terracotta',    stops: ['#2a1609','#5c2d1a','#a04525','#c86030'], badge: '#b85c38' },
+  'terracotta': { label: 'Qoto Blue',    stops: ['#0F1B3D','#28324A','#1B2F6B','#2E54B8'], badge: '#2E54B8' },
   'orange':     { label: 'Orange',        stops: ['#1a0d00','#5c2e00','#c25c00','#f07000'], badge: '#c25c00' },
   'red':        { label: 'Red',           stops: ['#1a0000','#580000','#a00000','#cc1a1a'], badge: '#a00000' },
   'pink':       { label: 'Pink',          stops: ['#1a0010','#550030','#9e1060','#c42080'], badge: '#9e1060' },
@@ -7438,7 +7452,7 @@ function tsRenderSelfDrive_() {
     let h = '';
     if (window._tsSdOldEngine) h += `<div class="sd-oldengine no-print" style="margin:6px 0 8px;padding:7px 10px;border:1px solid #fde68a;background:#fffbeb;border-radius:8px;font-size:12px;color:#92400e;">ⓘ The engine on DEV does not do a car type per car or late-night arrival yet — every car above uses the trip's car type and starts as usual.</div>`;
     (sd.crossings || []).forEach(x => {
-        h += `<div class="sd-cross" style="margin:6px 0;padding:7px 10px;border-left:3px solid ${x.priced ? 'var(--sage)' : 'var(--terra)'};background:${x.priced ? 'var(--sage-bg)' : 'var(--terra-bg)'};border-radius:0 8px 8px 0;font-size:12px;color:var(--ink2);">
+        h += `<div class="sd-cross" style="margin:6px 0;padding:7px 10px;border-left:3px solid ${x.priced ? 'var(--sage)' : 'var(--q-blue)'};background:${x.priced ? 'var(--sage-bg)' : 'var(--q-blue-soft)'};border-radius:0 8px 8px 0;font-size:12px;color:var(--q-text2);">
             ${x.mode === 'FERRY' ? '⛴️' : '✈️'} ${_sdEsc_(x.text || ((x.mode === 'FERRY' ? 'Ferry ' : 'Domestic flight ') + x.fromCity + ' → ' + x.toCity + ' — rep to add fare.'))}</div>`;
     });
     (sd.fallbacks || []).forEach(f => {
@@ -7632,11 +7646,11 @@ function tsRenderUpgrades_() {
     const shown = tsUpgradesShown_(list);   // owner 2 Nov: max 3, 1 per city, no "+X more"
     if (!shown.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
     const inr = n => Math.round(Number(n)).toLocaleString('en-IN');
-    const rows = shown.map(u => `<div class="opt-upg-row" style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:4px 0;border-top:1px solid var(--border2);font-size:12px;color:var(--ink2);">
-            <span><b>${_upEsc_(u.city)}</b> · ${_upEsc_(u.name)}${TS_UPG_KIND[u.kind] ? ` <span style="font-size:10px;color:var(--ink4);">(${_upEsc_(TS_UPG_KIND[u.kind])})</span>` : ''}${Number(u.more) > 0 ? ` <span style="font-size:10px;color:var(--ink4);">+${_upEsc_(Number(u.more))} more</span>` : ''}</span>
-            <span style="white-space:nowrap;font-weight:700;color:var(--terra);">${_upPriced_(u) ? 'Optional upgrade — ₹' + inr(u.priceInr) : 'Optional upgrade — price manually'}</span></div>`).join('');
-    box.innerHTML = `<div style="margin:10px 0;padding:10px 12px;border:1px dashed var(--border2);border-radius:8px;background:#fffdf8;">
-        <div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px;">Optional upgrades <span style="font-weight:600;color:var(--ink4);">— not in the total</span></div>${rows}</div>`;
+    const rows = shown.map(u => `<div class="opt-upg-row" style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:4px 0;border-top:1px solid var(--border2);font-size:12px;color:var(--q-text2);">
+            <span><b>${_upEsc_(u.city)}</b> · ${_upEsc_(u.name)}${TS_UPG_KIND[u.kind] ? ` <span style="font-size:10px;color:var(--q-muted);">(${_upEsc_(TS_UPG_KIND[u.kind])})</span>` : ''}${Number(u.more) > 0 ? ` <span style="font-size:10px;color:var(--q-muted);">+${_upEsc_(Number(u.more))} more</span>` : ''}</span>
+            <span style="white-space:nowrap;font-weight:700;color:var(--q-blue);">${_upPriced_(u) ? 'Optional upgrade — ₹' + inr(u.priceInr) : 'Optional upgrade — price manually'}</span></div>`).join('');
+    box.innerHTML = `<div style="margin:10px 0;padding:10px 12px;border:1px dashed var(--border2);border-radius:8px;background:var(--q-bg);">
+        <div style="font-size:12px;font-weight:700;color:var(--q-navy);margin-bottom:4px;">Optional upgrades <span style="font-weight:600;color:var(--q-muted);">— not in the total</span></div>${rows}</div>`;
     box.style.display = 'block';
 }
 
@@ -9049,7 +9063,7 @@ function renderTables() {
             <td class="p-2 border whitespace-nowrap"><span class="city-tag">${item.city}</span></td>
             <td class="p-2 border text-center font-bold" style="font-size:13px;">${formatDate(item.cin)}</td>
             <td class="p-2 border text-center font-bold" style="font-size:13px;">${formatDate(item.cout)}</td>
-            <td class="text-center p-2 border"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--cream3);font-size:13px;font-weight:800;color:var(--ink2);">${_nights}</span></td>
+            <td class="text-center p-2 border"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--q-line);font-size:13px;font-weight:800;color:var(--q-text2);">${_nights}</span></td>
             <td class="p-2 border" style="min-width:120px;">
                 <textarea onchange="(currentPlan[${planIdx}].hotel||(currentPlan[${planIdx}].hotel={})).name = this.value; if (tsSyncEndLegsToPlan_() && typeof renderTables === 'function') renderTables();"
                     class="pdf-input w-full bg-transparent outline-none uppercase font-bold resize-none overflow-hidden"
@@ -9061,20 +9075,20 @@ function renderTables() {
             <td class="p-2 border" style="min-width:80px;">
                 <textarea onchange="(currentPlan[${planIdx}].hotel||(currentPlan[${planIdx}].hotel={})).meals = this.value"
                     class="pdf-input w-full bg-transparent outline-none resize-none overflow-hidden"
-                    style="font-size:11px;color:#7c5f3a;font-weight:600;"
+                    style="font-size:11px;color:var(--q-blue-dark);font-weight:600;"
                     rows="1" placeholder="Meals">${mealsLine}</textarea>
                 <textarea onchange="var _hh=currentPlan[${planIdx}].hotel||(currentPlan[${planIdx}].hotel={}); _hh.roomType = this.value; _hh.type = this.value"
                     class="pdf-input w-full bg-transparent outline-none resize-none overflow-hidden"
-                    style="font-size:11px;color:var(--ink4);"
+                    style="font-size:11px;color:var(--q-muted);"
                     rows="1">${roomLine}</textarea>
             </td>
             <td class="price-col p-2 border bg-slate-50/30" style="width:110px;min-width:110px;">
                 <div class="flex items-center justify-center">
-                    <span style="font-weight:bold;font-size:13px;color:var(--terra);flex-shrink:0;margin-right:2px;">₹</span>
+                    <span style="font-weight:bold;font-size:13px;color:var(--q-blue);flex-shrink:0;margin-right:2px;">₹</span>
                     ${_isPriceMissing_(hotelCostTotal) ? _priceMissingBadge_() : ''}<input type="number" value="${_isPriceMissing_(hotelCostTotal) ? '' : hotelCostTotal}" placeholder="${_isPriceMissing_(hotelCostTotal) ? 'MISSING' : ''}" oninput="_pmSync_(this)"
                         onchange="(currentPlan[${planIdx}].hotel||(currentPlan[${planIdx}].hotel={})).cost = Number(this.value)/(${_nights}*${config.pricingFactor}); calculateBudgetInvestment();"
                         class="pdf-input text-right bg-transparent outline-none font-bold"
-                        style="width:70px;border:none;flex-shrink:0;font-size:13px;color:var(--terra);">
+                        style="width:70px;border:none;flex-shrink:0;font-size:13px;color:var(--q-blue);">
                 </div>
             </td>
             <td class="no-print p-2 border text-center w-16">
@@ -9121,7 +9135,7 @@ function renderTables() {
                     <span style="font-size:15px;">⚠️</span>
                     <span style="font-size:12px;font-weight:700;color:#B42318;">${item.city} → ${_nextCity}: not included — price manually</span>
                     <button type="button" onclick="tsPriceMissingLeg('${encodeURIComponent(item.city)}','${encodeURIComponent(_nextCity)}','${item.cout || ''}')"
-                        style="margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:#B5532C;border:0;border-radius:4px;padding:2px 8px;cursor:pointer;">Price this leg</button>
+                        style="margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:var(--q-blue);border:0;border-radius:4px;padding:2px 8px;cursor:pointer;">Price this leg</button>
                 </div>`;
                 }
             }
@@ -9172,7 +9186,7 @@ function renderTables() {
             };
             const m         = _ENH_LABELS[String(_enhItem.category || '').trim().toLowerCase()] || ['WHILE THERE', 'Not included'];
             const label     = paid ? 'UPGRADE' : m[0];
-            const labelCol  = paid ? '#B5502A' : '#A8724E';
+            const labelCol  = paid ? '#1B2F6B' : 'var(--q-blue-dark)';
             // BRIEF 2 / D-02-38: an unpriced (₹0) suggestion is labelled, never a bare ₹0 line.
             const rightTxt  = paid
                 ? `<span class="no-print" style="cursor:pointer;">add &middot; ₹${Math.round(_enhItem.cost)}</span>`
@@ -9180,10 +9194,10 @@ function renderTables() {
             // Layout (owner 12 Oct): line 1 small = LABEL · right-hand text, no letter-spacing;
             // line 2 = Title — Sell_Line, full width, smaller than the tour rows. Sell_Line renders
             // VERBATIM — never fragmented, shortened or re-cased. margin-top stays 0 (see row style).
-            return `<div class="enh-foot" style="border:1px solid #EAE2D6;border-top:none;border-radius:0 0 8px 8px;background:#FCF9F4;padding:7px 12px 8px 41px;margin:0 0 2px 0;">`
-                 + `<div style="font:700 9.5px Nunito,sans-serif;color:${labelCol};letter-spacing:0;">${_enhEsc(label)} <span style="font-weight:600;color:#A8724E;">&middot; ${rightTxt}</span></div>`
-                 + `<div style="font:400 11.5px/1.45 Nunito,sans-serif;color:#8A8078;margin-top:2px;">`
-                 + `<span style="color:#4A4238;font-weight:600;">${_enhEsc(_enhItem.title)}</span>`
+            return `<div class="enh-foot" style="border:1px solid var(--q-line);border-top:none;border-radius:0 0 8px 8px;background:var(--q-bg);padding:7px 12px 8px 41px;margin:0 0 2px 0;">`
+                 + `<div style="font:700 9.5px Nunito,sans-serif;color:${labelCol};letter-spacing:0;">${_enhEsc(label)} <span style="font-weight:600;color:var(--q-blue-dark);">&middot; ${rightTxt}</span></div>`
+                 + `<div style="font:400 11.5px/1.45 Nunito,sans-serif;color:var(--q-muted);margin-top:2px;">`
+                 + `<span style="color:var(--q-text2);font-weight:600;">${_enhEsc(_enhItem.title)}</span>`
                  + `${_enhItem.narrative ? ' &mdash; ' + _enhEsc(_enhItem.narrative) : ''}</div></div>`;
         };
 
@@ -9192,7 +9206,7 @@ function renderTables() {
                 // This row owns the footer -> square off its bottom so the two read as one
                 // card. Every other row keeps its existing .act-row radius untouched.
                 const _ownsEnh   = (_actIdx === _enhAttachIdx);
-                const _rowStyle  = _ownsEnh ? ' style="border-radius:8px 8px 0 0;border-bottom-color:#F4EDE3;margin-bottom:0;"' : '';
+                const _rowStyle  = _ownsEnh ? ' style="border-radius:8px 8px 0 0;border-bottom-color:var(--q-line);margin-bottom:0;"' : '';
                 const _rowFooter = _ownsEnh ? _enhFooterHtml() : '';
                 const sTotal = Math.round(s.price * config.totalPax);
                 const sMiss  = _isPriceMissing_(s.price, s._swissPassPriced);   // BRIEF 2: ₹0 = MISSING
@@ -9212,15 +9226,15 @@ function renderTables() {
                             rows="1">${s.info}</textarea>
                         ${passBadge}${cat}${dur}
                     </div>
-                    <div class="price-col flex items-center whitespace-nowrap ml-2 justify-end" style="color:var(--terra);font-weight:800;font-size:13px;">
+                    <div class="price-col flex items-center whitespace-nowrap ml-2 justify-end" style="color:var(--q-blue);font-weight:800;font-size:13px;">
                         ₹${sMiss ? _priceMissingBadge_() : ''}<input type="number" value="${sMiss ? '' : sTotal}" placeholder="${sMiss ? 'MISSING' : ''}" oninput="_pmSync_(this)"
                             onchange="currentPlan[${planIdx}].sights[${sIdx}].price = Number(this.value)/${config.totalPax}; calculateBudgetInvestment();"
-                            class="pdf-input text-right bg-transparent outline-none font-bold" style="width:70px;color:var(--terra);border:none;font-size:13px;">
+                            class="pdf-input text-right bg-transparent outline-none font-bold" style="width:70px;color:var(--q-blue);border:none;font-size:13px;">
                     </div>
                     <button onclick="openSightSwap(${item.id},'${s.instanceId}',${d})" class="no-print flex-shrink-0"
                         style="width:22px;height:22px;background:#f0f4ff;border:1px solid #c7d8f0;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:#4a7ab8;" title="Swap activity">⇌</button>
                     <button onclick="deleteSightFromDay(${planIdx},'${s.instanceId}')"
-                        class="no-print flex-shrink-0" style="color:var(--ink4);background:none;border:none;cursor:pointer;font-size:13px;line-height:1;" title="Remove tour">×</button>
+                        class="no-print flex-shrink-0" style="color:var(--q-muted);background:none;border:none;cursor:pointer;font-size:13px;line-height:1;" title="Remove tour">×</button>
                 </div>${_rowFooter}`;
             }).join('');
             // Editable day note (replaces "Free Day / Transfer" static text)
@@ -9254,7 +9268,7 @@ function renderTables() {
                     <span class="day-city-badge" style="margin-top:0;">${item.city}</span>
                    </td>`
                 : `<td class="day-row p-2 border" style="vertical-align:top;padding-top:8px;width:11%;">
-                    <span style="font-family:var(--serif);font-size:13px;font-weight:700;color:var(--ink);display:block;white-space:nowrap;">${formatDate(curDate)}</span>
+                    <span style="font-family:var(--serif);font-size:13px;font-weight:700;color:var(--q-navy);display:block;white-space:nowrap;">${formatDate(curDate)}</span>
                     <span class="day-city-badge">${item.city}</span>
                    </td>`;
             sHtml += `
@@ -9280,36 +9294,36 @@ function renderTables() {
             const dLabel = tsSharedTransferDetails_(t);
             return `
             <tr>
-                <td class="p-2 border" style="font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;">${formatDate(t.date)}</td>
+                <td class="p-2 border" style="font-size:13px;font-weight:700;color:var(--q-navy);white-space:nowrap;">${formatDate(t.date)}</td>
                 <td class="p-2 border">
                     <textarea onchange="editTransfer(${idx}, 'from', this.value)"
                         class="pdf-input w-full bg-transparent outline-none font-bold resize-none overflow-hidden"
-                        style="font-size:13px;border:none;color:var(--ink);"
+                        style="font-size:13px;border:none;color:var(--q-navy);"
                         rows="1">${t.from || ''}</textarea>
                 </td>
                 <td class="p-2 border">
                     <textarea onchange="editTransfer(${idx}, 'to', this.value)"
                         class="pdf-input w-full bg-transparent outline-none font-bold resize-none overflow-hidden"
-                        style="font-size:13px;border:none;color:var(--ink);"
+                        style="font-size:13px;border:none;color:var(--q-navy);"
                         rows="1">${t.to || ''}</textarea>
                 </td>
                 <td class="p-2 border">
                     <textarea onchange="editTransfer(${idx}, 'details', this.value)"
                         class="pdf-input w-full bg-transparent outline-none resize-none overflow-hidden"
-                        style="font-size:12px;border:none;color:var(--ink4);font-style:italic;white-space:pre-wrap;word-break:break-word;"
+                        style="font-size:12px;border:none;color:var(--q-muted);font-style:italic;white-space:pre-wrap;word-break:break-word;"
                         placeholder="Economy Sedan or Van" rows="2">${dLabel}</textarea>
                 </td>
-                <td class="price-col no-print p-2 border" style="font-weight:700;color:var(--ink);">
+                <td class="price-col no-print p-2 border" style="font-weight:700;color:var(--q-navy);">
                     <div class="flex items-center justify-end whitespace-nowrap">
-                        <span style="font-size:12px;margin-right:2px;color:var(--terra);">₹</span>
+                        <span style="font-size:12px;margin-right:2px;color:var(--q-blue);">₹</span>
                         ${_isPriceMissing_(vCost) ? _priceMissingBadge_() : ''}<input type="number" value="${_isPriceMissing_(vCost) ? '' : vCost}" placeholder="${_isPriceMissing_(vCost) ? 'MISSING' : ''}" oninput="_pmSync_(this)"
                             onchange="editTransfer(${idx}, 'avgPrice', this.value)"
                             class="pdf-input text-right bg-transparent outline-none font-bold"
-                            style="width:60px;border:none;font-size:13px;color:var(--terra);">
+                            style="width:60px;border:none;font-size:13px;color:var(--q-blue);">
                     </div>
                 </td>
                 <td class="p-2 border text-center no-print" style="white-space:nowrap;">
-                    <button onclick="deleteTransferLeg(${idx})" style="color:var(--ink4);background:none;border:none;cursor:pointer;font-size:13px;margin-right:4px;" title="Remove">×</button>
+                    <button onclick="deleteTransferLeg(${idx})" style="color:var(--q-muted);background:none;border:none;cursor:pointer;font-size:13px;margin-right:4px;" title="Remove">×</button>
                     <button onclick="openTransferSwap('${t.legId}')" class="tbl-action-btn">Swap</button>
                 </td>
             </tr>`;
@@ -9352,36 +9366,36 @@ function renderTables() {
             const priceDisplay = covered
                 ? `<span class="text-green-700 font-bold text-[9px]">₹0 <span class="font-normal">(Pass)</span></span>`
                 : `<div class="flex items-center justify-end whitespace-nowrap">
-                     <span class="mr-1" style="font-size:12px;color:var(--terra);">₹</span>
+                     <span class="mr-1" style="font-size:12px;color:var(--q-blue);">₹</span>
                      ${_isPriceMissing_(icTotal) ? _priceMissingBadge_() : ''}<input type="number" value="${_isPriceMissing_(icTotal) ? '' : icTotal}" placeholder="${_isPriceMissing_(icTotal) ? 'MISSING' : ''}" oninput="_pmSync_(this); tsPpHintSync_(this.value, this.parentElement.nextElementSibling)"
                          onchange="editIntercity(${idx}, 'price', this.value)" title="Total price for all travellers"
                          class="pdf-input w-20 text-right outline-none font-bold"
-                         style="border:none;background:transparent;font-size:13px;color:var(--terra);">
+                         style="border:none;background:transparent;font-size:13px;color:var(--q-blue);">
                    </div>
                    <div class="ts-pp-hint" style="${tsPpHintText_(icTotal, config.totalPax) ? '' : 'display:none;'}font-size:10px;font-weight:600;color:#475569;text-align:right;white-space:nowrap;margin-top:2px;">${tsPpHintText_(icTotal, config.totalPax)}</div>`;
             return `
             <tr>
-                <td class="p-2 border" style="font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;">${formatDate(tsSharedLegDate_(ic, currentPlan))}</td>
+                <td class="p-2 border" style="font-size:13px;font-weight:700;color:var(--q-navy);white-space:nowrap;">${formatDate(tsSharedLegDate_(ic, currentPlan))}</td>
                 <td class="p-2 border">
                     <input type="text" value="${ic.mode}" onchange="editIntercity(${idx}, 'mode', this.value)"
-                        style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;background:var(--terra-bg);color:var(--terra);border:none;padding:2px 10px;border-radius:4px;outline:none;display:inline-block;width:auto;max-width:100px;text-align:center;cursor:pointer;">
+                        style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;background:var(--q-blue-soft);color:var(--q-blue);border:none;padding:2px 10px;border-radius:4px;outline:none;display:inline-block;width:auto;max-width:100px;text-align:center;cursor:pointer;">
                 </td>
                 <td class="p-2 border">
                     <textarea rows="1" onchange="editIntercity(${idx}, 'fromTo', this.value)"
                         class="pdf-input w-full outline-none font-bold resize-none overflow-hidden"
-                        style="font-size:13px;border:none;background:transparent;color:var(--ink);">${ic.fromTo}</textarea>
+                        style="font-size:13px;border:none;background:transparent;color:var(--q-navy);">${ic.fromTo}</textarea>
                 </td>
-                <td class="p-2 border">${tsFlightDetail_(ic) ? `<div style="font-size:12px;font-weight:700;color:var(--ink);margin-bottom:2px;">${tsFlightDetail_(ic)}</div>` : ''}${_clsMapped
-                    ? `<span style="font-size:12px;color:var(--ink4);font-style:italic;">${_clsLabel}</span>`
+                <td class="p-2 border">${tsFlightDetail_(ic) ? `<div style="font-size:12px;font-weight:700;color:var(--q-navy);margin-bottom:2px;">${tsFlightDetail_(ic)}</div>` : ''}${_clsMapped
+                    ? `<span style="font-size:12px;color:var(--q-muted);font-style:italic;">${_clsLabel}</span>`
                     : `<textarea rows="1" placeholder="Scheduled" onchange="editIntercity(${idx}, 'notes', this.value)"
                         class="pdf-input w-full outline-none resize-none overflow-hidden"
-                        style="font-size:12px;border:none;background:transparent;color:var(--ink4);font-style:italic;">${ic.notes || ''}</textarea>`}
+                        style="font-size:12px;border:none;background:transparent;color:var(--q-muted);font-style:italic;">${ic.notes || ''}</textarea>`}
                 </td>
-                <td class="price-col no-print p-2 border" style="font-weight:700;color:var(--ink);">
+                <td class="price-col no-print p-2 border" style="font-weight:700;color:var(--q-navy);">
                     ${priceDisplay}
                 </td>
                 <td class="p-2 border text-center no-print" style="white-space:nowrap;">
-                    <button onclick="selectedIntercity.splice(${idx},1); renderTables();" style="color:var(--ink4);background:none;border:none;cursor:pointer;font-size:13px;margin-right:4px;" title="Remove">×</button>
+                    <button onclick="selectedIntercity.splice(${idx},1); renderTables();" style="color:var(--q-muted);background:none;border:none;cursor:pointer;font-size:13px;margin-right:4px;" title="Remove">×</button>
                     <button onclick="openIntercitySwap('${ic.legId}')" class="tbl-action-btn">Swap</button>
                 </td>
             </tr>`;
@@ -9527,9 +9541,9 @@ function calculateBudgetInvestment() {
         const _near = Number(utilPct) >= 90;
         const _utilColor = _over ? 'var(--red)' : _near ? '#c8990a' : 'var(--sage)';
         document.getElementById('breakdownTotalLine').innerHTML =
-            `<span style="color:var(--ink4);">Client Budget:</span> <b style="color:var(--ink);">${fmt(clientTotal)}</b> &nbsp;|&nbsp; <span style="color:var(--ink4);">Grand Total:</span> <b style="color:var(--terra);">${fmt(grandTotal)}</b>`;
+            `<span style="color:var(--q-muted);">Client Budget:</span> <b style="color:var(--q-navy);">${fmt(clientTotal)}</b> &nbsp;|&nbsp; <span style="color:var(--q-muted);">Grand Total:</span> <b style="color:var(--q-blue);">${fmt(grandTotal)}</b>`;
         document.getElementById('breakdownUtilLine').innerHTML =
-            `Utilisation: <span style="font-size:12px;font-weight:800;color:${_utilColor};">${utilPct}%</span> <span style="font-size:8px;color:var(--ink4);">${_over ? '(over budget)' : _near ? '(near limit)' : '(on track)'}</span>`;
+            `Utilisation: <span style="font-size:12px;font-weight:800;color:${_utilColor};">${utilPct}%</span> <span style="font-size:8px;color:var(--q-muted);">${_over ? '(over budget)' : _near ? '(near limit)' : '(on track)'}</span>`;
         bar.classList.remove('hidden');
         const utilEl = document.getElementById('valUtil');
         if (utilEl) utilEl.innerText = utilPct + '%';
@@ -11167,11 +11181,11 @@ function _buildSightAddBtn(routeId, nights, info) {
     const k = _sprKey(info);
     let opts = '<option value="">Day...</option>';
     for (let i = 0; i <= nights; i++) opts += '<option value="' + i + '">Day ' + (i + 1) + '</option>';
-    return '<span style="display:inline-flex;align-items:stretch;border-radius:6px;overflow:hidden;border:1.5px solid #b85c38;flex-shrink:0;">'
+    return '<span style="display:inline-flex;align-items:stretch;border-radius:6px;overflow:hidden;border:1.5px solid var(--q-blue);flex-shrink:0;">'
         + '<button onclick="addActivityToDay(' + routeId + ',0,window._spr[\'' + k + '\'])" '
-        + 'style="background:#b85c38;color:#fff;font-size:10px;font-weight:700;padding:5px 10px;border:none;cursor:pointer;white-space:nowrap;line-height:1;">+ Add</button>'
+        + 'style="background:var(--q-blue);color:#fff;font-size:10px;font-weight:700;padding:5px 10px;border:none;cursor:pointer;white-space:nowrap;line-height:1;">+ Add</button>'
         + '<select onchange="addActivityToDay(' + routeId + ',Number(this.value),window._spr[\'' + k + '\']);this.value=\'\'" '
-        + 'style="background:#b85c38;color:#fff;font-size:10px;border:none;border-left:1px solid rgba(255,255,255,.3);padding:4px 2px;outline:none;cursor:pointer;">'
+        + 'style="background:var(--q-blue);color:#fff;font-size:10px;border:none;border-left:1px solid rgba(255,255,255,.3);padding:4px 2px;outline:none;cursor:pointer;">'
         + opts + '</select></span>';
 }
 
@@ -11182,14 +11196,14 @@ function _buildSightRow(s, routeId, nights, paxCount, highlight) {
     const catHtml = s.category ? '<span class="act-cat">' + s.category + '</span>' : '';
     const durHtml = s.duration ? '<span class="act-dur">' + s.duration + '</span>' : '';
     const bg = highlight
-        ? 'background:#fff8f4;border-left:3px solid #b85c38;'
-        : 'background:#faf7f2;border-left:3px solid transparent;';
-    return '<div style="' + bg + 'border-bottom:1px solid #ede8e0;padding:9px 12px;display:flex;align-items:center;gap:10px;">'
+        ? 'background:var(--q-blue-soft);border-left:3px solid var(--q-blue);'
+        : 'background:var(--q-bg);border-left:3px solid transparent;';
+    return '<div style="' + bg + 'border-bottom:1px solid var(--q-line);padding:9px 12px;display:flex;align-items:center;gap:10px;">'
         + '<div style="flex:1;min-width:0;">'
-        + '<div style="font-size:12px;font-weight:600;color:#2c1810;line-height:1.4;">' + s.info + '</div>'
+        + '<div style="font-size:12px;font-weight:600;color:var(--q-navy);line-height:1.4;">' + s.info + '</div>'
         + '<div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;align-items:center;">'
         + catHtml + durHtml
-        + '<span style="font-size:11px;font-weight:700;color:#b85c38;">' + fmtP + '</span>'
+        + '<span style="font-size:11px;font-weight:700;color:var(--q-blue);">' + fmtP + '</span>'
         + '</div></div>'
         + _buildSightAddBtn(routeId, nights, s.info)
         + '</div>';
@@ -11531,17 +11545,17 @@ function _buildAddRow(s, planIdx, dayIdx, paxCount, highlight) {
     const catH  = s.category ? '<span class="act-cat">' + s.category + '</span>' : '';
     const durH  = s.duration ? '<span class="act-dur">' + s.duration + '</span>' : '';
     const bg    = highlight
-        ? 'background:#fff8f4;border-left:3px solid #b85c38;'
-        : 'background:#faf7f2;border-left:3px solid transparent;';
-    return '<div style="' + bg + 'border-bottom:1px solid #ede8e0;padding:9px 12px;display:flex;align-items:center;gap:10px;">'
+        ? 'background:var(--q-blue-soft);border-left:3px solid var(--q-blue);'
+        : 'background:var(--q-bg);border-left:3px solid transparent;';
+    return '<div style="' + bg + 'border-bottom:1px solid var(--q-line);padding:9px 12px;display:flex;align-items:center;gap:10px;">'
         + '<div style="flex:1;min-width:0;">'
-        + '<div style="font-size:12px;font-weight:600;color:#2c1810;line-height:1.4;">' + s.info + '</div>'
+        + '<div style="font-size:12px;font-weight:600;color:var(--q-navy);line-height:1.4;">' + s.info + '</div>'
         + '<div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;align-items:center;">'
         + catH + durH
-        + '<span style="font-size:11px;font-weight:700;color:#b85c38;">' + fmtP + '</span>'
+        + '<span style="font-size:11px;font-weight:700;color:var(--q-blue);">' + fmtP + '</span>'
         + '</div></div>'
         + '<button onclick="confirmAddTour(' + planIdx + ',' + dayIdx + ',window._spr[\'' + k + '\'])" '
-        + 'style="background:#b85c38;color:#fff;font-size:10px;font-weight:700;padding:6px 14px;border:none;border-radius:6px;cursor:pointer;white-space:nowrap;flex-shrink:0;">+ Add</button>'
+        + 'style="background:var(--q-blue);color:#fff;font-size:10px;font-weight:700;padding:6px 14px;border:none;border-radius:6px;cursor:pointer;white-space:nowrap;flex-shrink:0;">+ Add</button>'
         + '</div>';
 }
 

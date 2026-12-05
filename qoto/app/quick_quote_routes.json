@@ -5,10 +5,10 @@
   "quoted": "popularity = archive past quotes (brain/CORPUS_CANONICAL_v2.4) + TripStore saved quotes, for the same set of cities (order ignored); 1 = curated route with no exact history"
  },
  "counts": {
-  "routes_total": 39,
-  "single_country_routes": 24,
+  "routes_total": 46,
+  "single_country_routes": 31,
   "multi_country_routes": 15,
-  "countries_covered": 27
+  "countries_covered": 28
  },
  "note": "Owner 13 Oct 19:44: no single-city routes; proper names like LIVE; top 10 mixed across destinations. Nights editable in the builder.",
  "routes": [
@@ -547,6 +547,192 @@
     {
      "city": "Melbourne",
      "nights": 3
+    }
+   ],
+   "booked": null,
+   "quoted": 3
+  },
+  {
+   "id": 40,
+   "country": "New Zealand",
+   "country_code": "NZ",
+   "name": "New Zealand Classic",
+   "cities": [
+    {
+     "city": "Auckland",
+     "nights": 2
+    },
+    {
+     "city": "Rotorua",
+     "nights": 2
+    },
+    {
+     "city": "Queenstown",
+     "nights": 4
+    },
+    {
+     "city": "Christchurch",
+     "nights": 1
+    }
+   ],
+   "booked": null,
+   "quoted": 11
+  },
+  {
+   "id": 1045,
+   "country": "New Zealand",
+   "country_code": "NZ",
+   "name": "New Zealand Highlights",
+   "cities": [
+    {
+     "city": "Auckland",
+     "nights": 2
+    },
+    {
+     "city": "Rotorua",
+     "nights": 2
+    },
+    {
+     "city": "Queenstown",
+     "nights": 4
+    }
+   ],
+   "booked": null,
+   "quoted": 8
+  },
+  {
+   "id": 1046,
+   "country": "New Zealand",
+   "country_code": "NZ",
+   "name": "North Island Discovery",
+   "cities": [
+    {
+     "city": "Auckland",
+     "nights": 3
+    },
+    {
+     "city": "Rotorua",
+     "nights": 2
+    },
+    {
+     "city": "Wellington",
+     "nights": 2
+    }
+   ],
+   "booked": null,
+   "quoted": 1
+  },
+  {
+   "id": 1047,
+   "country": "New Zealand",
+   "country_code": "NZ",
+   "name": "South Island Drive",
+   "cities": [
+    {
+     "city": "Christchurch",
+     "nights": 1
+    },
+    {
+     "city": "Franz Josef",
+     "nights": 1
+    },
+    {
+     "city": "Wanaka",
+     "nights": 1
+    },
+    {
+     "city": "Queenstown",
+     "nights": 4
+    }
+   ],
+   "booked": null,
+   "quoted": 1
+  },
+  {
+   "id": 1048,
+   "country": "New Zealand",
+   "country_code": "NZ",
+   "name": "Grand New Zealand",
+   "cities": [
+    {
+     "city": "Auckland",
+     "nights": 3
+    },
+    {
+     "city": "Rotorua",
+     "nights": 2
+    },
+    {
+     "city": "Queenstown",
+     "nights": 4
+    },
+    {
+     "city": "Wanaka",
+     "nights": 1
+    },
+    {
+     "city": "Franz Josef",
+     "nights": 1
+    },
+    {
+     "city": "Christchurch",
+     "nights": 1
+    }
+   ],
+   "booked": null,
+   "quoted": 4
+  },
+  {
+   "id": 1049,
+   "country": "New Zealand",
+   "country_code": "NZ",
+   "name": "New Zealand Honeymoon",
+   "cities": [
+    {
+     "city": "Auckland",
+     "nights": 2
+    },
+    {
+     "city": "Queenstown",
+     "nights": 4
+    },
+    {
+     "city": "Lake Tekapo",
+     "nights": 2
+    },
+    {
+     "city": "Christchurch",
+     "nights": 1
+    }
+   ],
+   "booked": null,
+   "quoted": 1
+  },
+  {
+   "id": 1050,
+   "country": "New Zealand",
+   "country_code": "NZ",
+   "name": "Auckland and the South Island",
+   "cities": [
+    {
+     "city": "Auckland",
+     "nights": 2
+    },
+    {
+     "city": "Christchurch",
+     "nights": 1
+    },
+    {
+     "city": "Franz Josef",
+     "nights": 1
+    },
+    {
+     "city": "Wanaka",
+     "nights": 1
+    },
+    {
+     "city": "Queenstown",
+     "nights": 4
     }
    ],
    "booked": null,
