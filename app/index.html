@@ -4638,7 +4638,7 @@ function qq2Render() {
     const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
     show('qq2Tabs', true); show('qq3SearchBox', true);
     document.querySelectorAll('#qq2Tabs [data-qq2-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-qq2-tab') === qq2Tab));
-    const countries = qq2Countries(qq2Routes);
+    const countries = qq2CountriesAll(qq2Routes);   // QUICK FILTER (owner A, 8 Dec): every country we serve, also those without a card yet (picking one shows the Ask message)
     const combinedAll = qq2Routes.filter(r => r.countries.length > 1);
     const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
     setText('qq3BadgeAll', qq2Routes.length); setText('qq3BadgeCountries', qq2CountriesAll(qq2Routes).length); setText('qq3BadgeCombined', combinedAll.length);
@@ -4691,7 +4691,10 @@ function qq2Render() {
     }
     // All Routes: every route in count order, then the quick filter and the search
     const list = qq2Routes.filter(r => (qq3Pick === 'all' || (qq3Pick === 'combined' ? r.countries.length > 1 : r.countries.some(c => c.name === qq3Pick))) && qq3Matches(r, q)).sort(_qq2ByQuoted);
-    grid.innerHTML = `<div class="qq3-meta"><strong>All routes (${list.length})</strong></div>` + cards(list, false);
+    const noCard = qq3Pick !== 'all' && qq3Pick !== 'combined' && !qq2Routes.some(r => r.countries.some(c => c.name === qq3Pick)) && countries.some(c => c.name === qq3Pick);   // a country we serve with no card: an invitation, not an empty list
+    grid.innerHTML = noCard
+        ? `<div class="qq3-meta"><strong>${_qq2Esc(qq3Pick)} itineraries (0)</strong></div>` + empty('We do not have a ready-made trip for ' + _qq2Esc(qq3Pick) + ' yet. <b>Ask us for this trip</b> and we will build it for you.')
+        : `<div class="qq3-meta"><strong>All routes (${list.length})</strong></div>` + cards(list, false);
 }
 
 async function loadQuickQuoteRoutes() {
@@ -17144,8 +17147,8 @@ function tsMpTeamLock_(d) {
   };
   var form = tsMpEl_('profileForm'), b = document.getElementById('mp-teamBanner');
   if (team && !b && form) { b = document.createElement('div'); b.id = 'mp-teamBanner'; b.setAttribute('role', 'note'); b.style.cssText = 'margin:0 0 16px;padding:12px 14px;border:1px solid #e5d9c8;border-radius:10px;background:#fbf6ec;font-size:13px;line-height:1.5;color:#3b3a36;'; form.insertBefore(b, form.firstChild); }
-  if (b) { b.style.display = team ? 'block' : 'none'; if (team) b.textContent = 'You are part of an agency team. Your logo, agency name, tagline, website, colour and quote defaults are set by your agency owner' + by + '. Your contact phone is your own number (no one else on TripStore can use it) and your e-mail starts as your agency owner\u2019s: both are yours to change.'; }
-  hint('contactPhone', tsMpEl_('contactPhone'), team ? 'Your own mobile number. It must be different from everyone else\u2019s on TripStore.' : '');   // UNIQUE NUMBER
+  if (b) { b.style.display = team ? 'block' : 'none'; if (team) b.textContent = 'You are part of an agency team. Your logo, agency name, tagline, website, colour and quote defaults are set by your agency owner' + by + '. Your contact phone is your own number (no one else can use it) and your e-mail starts as your agency owner\u2019s: both are yours to change.'; }
+  hint('contactPhone', tsMpEl_('contactPhone'), team ? 'Your own mobile number. It must be different from everyone else\u2019s.' : '');   // UNIQUE NUMBER
   [['agencyName', 'agencyName'], ['agencyTagline', 'agencyTagline'], ['website', 'website']].forEach(function (p) {
     var e = tsMpEl_(p[1]); if (!e) return; var on = has(p[0]);
     if (on) { e.readOnly = true; e.setAttribute('aria-readonly', 'true'); e.style.background = '#f3f4f6'; e.style.cursor = 'default'; }
@@ -18481,7 +18484,7 @@ function tsAgClick_(e) {
 // UNIQUE NUMBER (owner 8 Dec 2026): a team member has their OWN mobile number and no two TripStore users share one. The format rule below is the SERVER's rule too (_agMobileFormatOk_ in AgencyTeam.gs):
 // an Indian mobile (10 digits starting 6 to 9, with 91 or 0 in front if typed) or a + and the country code (10 to 15 digits in all). Uniqueness is checked only by the server, against every other user.
 var TS_AG_MOBILE_BAD = 'Enter your own mobile number: 10 digits starting with 6, 7, 8 or 9, or a + followed by your country code and number.';
-var TS_AG_MOBILE_TAKEN = 'This mobile number is already used by another TripStore user. Please use your own mobile number.';
+var TS_AG_MOBILE_TAKEN = 'This mobile number is already used by another account. Please use your own mobile number.';
 function tsAgMobileOk_(raw) {
     var t = String(raw == null ? '' : raw).trim();
     if (!t || /[^0-9+()\- ]/.test(t) || t.slice(1).indexOf('+') >= 0) return false;
@@ -18505,7 +18508,7 @@ function tsAgJoinShell_() {
         + '<div class="jb"><div class="jperks"><div><span class="ic">✦</span><b>Free forever</b><small>no charge for quotes or PDFs</small></div><div><span class="ic">◷</span><b>15 quotes a day</b><small>your own, not shared</small></div><div><span class="ic">❖</span><b>Your agency’s logo</b><small>on every PDF you send</small></div></div>'
         + '<div class="jerr" id="tsag-jErr"></div>'
         + '<div class="jf"><label for="tsag-jName">Your full name</label><input id="tsag-jName" autocomplete="name"></div>'
-        + '<div class="j2"><div class="jf"><label for="tsag-jMob">Your own mobile number</label><input id="tsag-jMob" inputmode="tel" autocomplete="tel" placeholder="98765 43210"><small id="tsag-jMobHint" style="display:block;margin-top:4px;font-size:11px;line-height:1.35;color:#8a7d6d">Your own number, not your agency’s. No one else on TripStore can use it.</small></div><div class="jf"><label for="tsag-jMail">Email</label><input id="tsag-jMail" type="email" autocomplete="email"></div></div>'
+        + '<div class="j2"><div class="jf"><label for="tsag-jMob">Your own mobile number</label><input id="tsag-jMob" inputmode="tel" autocomplete="tel" placeholder="98765 43210"><small id="tsag-jMobHint" style="display:block;margin-top:4px;font-size:11px;line-height:1.35;color:#8a7d6d">Your own number, not your agency’s. No one else can use it.</small></div><div class="jf"><label for="tsag-jMail">Email</label><input id="tsag-jMail" type="email" autocomplete="email"></div></div>'
         + '<div class="j2"><div class="jf"><label for="tsag-jLogin">Login ID</label><input id="tsag-jLogin" autocomplete="username"></div><div class="jf"><label for="tsag-jPw">Password</label><input id="tsag-jPw" type="password" autocomplete="new-password"></div></div>'
         + '<button class="btn jbtn jgo" id="tsag-jGo">Join and start quoting</button><p class="jfoot">No approval wait: the link is your agency’s approval. It works once, for 7 days.</p></div></div></section>'
         + '<section class="scr" id="tsag-scrExpired" aria-label="Invite link not valid"><div class="jc"><div class="jc-top"><div class="jring"><span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5"/><path d="M10 2.5h4"/><path d="M12 2.5v3.5"/><path d="M18.4 6.6l1.3-1.3"/></svg></span></div>'
