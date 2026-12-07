@@ -1700,6 +1700,7 @@ thead{display:table-header-group;}
 #tab-quickquote .qq3-flagbox .qq3-flag-chip{width:100%;height:72px;font-size:22px;}
 #tab-quickquote .qq3-country-name{margin:0;font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink);}
 #tab-quickquote .qq3-country > div:not(.qq3-flagbox){max-width:100%;}
+#tab-quickquote .qq3-route-ask{background:var(--white);border-style:dashed;}
 #tab-quickquote .qq3-country-cities{display:block;margin-top:9px;padding:0 4px;font-size:11px;line-height:1.4;font-weight:500;color:var(--ink3);text-align:center;}
 #tab-quickquote .qq3-route-count{display:inline-block;font-size:12px;font-weight:750;color:var(--terra);background:var(--terra-bg);padding:4px 11px;border-radius:10px;border:1px solid var(--terra-b);margin-top:10px;}
 #tab-quickquote .qq3-empty{padding:40px;text-align:center;background:var(--white);border:1px dashed var(--border2);border-radius:8px;color:var(--ink3);}
@@ -4663,7 +4664,8 @@ function qq2Render() {
 
     if (qq2Country !== null) {
         const list = qq2CountryRoutes(qq2Routes, qq2Country).filter(r => qq3Matches(r, q));
-        grid.innerHTML = `<div class="qq3-meta"><div><button type="button" class="qq3-back" onclick="qq2SetTab('countries')">← Back to all countries</button><strong>${_qq2Esc(qq2Country)} itineraries (${list.length})</strong></div></div>` + cards(list, false);
+        grid.innerHTML = `<div class="qq3-meta"><div><button type="button" class="qq3-back" onclick="qq2SetTab('countries')">← Back to all countries</button><strong>${_qq2Esc(qq2Country)} itineraries (${list.length})</strong></div></div>` +
+            (qq2CountryRoutes(qq2Routes, qq2Country).length ? cards(list, false) : empty('We do not have a ready-made trip for ' + _qq2Esc(qq2Country) + ' yet. <b>Ask us for this trip</b> and we will build it for you.'));   // a country we serve with no card: an invitation, not an empty list
         return;
     }
     if (qq2Tab === 'quoted') {
@@ -4678,7 +4680,7 @@ function qq2Render() {
                 const n = qq2Routes.filter(r => r.countries.some(x => x.name === c.name)).length;
                 return `<button type="button" class="qq3-country" data-country="${_qq2Esc(c.name)}" onclick="qq2OpenCountry(this.dataset.country)">
                   <div class="qq3-flagbox">${qq2Flag(c.code, c.name, true)}</div>
-                  <div><h3 class="qq3-country-name">${_qq2Esc(c.name)}</h3><span class="qq3-route-count">${n === 0 ? 'No routes yet' : n + ' ' + (n === 1 ? 'Route' : 'Routes')}</span>${qq2CitiesLine(c.name)}</div>
+                  <div><h3 class="qq3-country-name">${_qq2Esc(c.name)}</h3><span class="qq3-route-count${n === 0 ? ' qq3-route-ask' : ''}">${n === 0 ? 'Ask us for this trip' : n + ' ' + (n === 1 ? 'Route' : 'Routes')}</span>${qq2CitiesLine(c.name)}</div>
                 </button>`; }).join('')}</div>` : empty('No matching countries.'));
         return;
     }
