@@ -18304,6 +18304,8 @@ if (TS_TEAM_ON) tsAgJoinBoot_();   // F3: switch OFF = a #join= link is ignored:
 //   loadQuoteDashboard    -> its one getQuoteLog request is sent as getMyQuoteLog (the agent's own rows, exact username);
 //   applyRoleVisibility   -> after the page's own table, the two buttons stay shown for this agent.
 // For ADMIN and every other role each wrapper calls the page's own function unchanged (today's company-wide admin reads). No payload key is added.
+// ITEM 7 (S3, 7 Dec 2026): the page's dashboard modules draw staff-only tiles, sheet names, internal notes and the product name. For an agent the frame's document is rebuilt from an
+// allow-list by adScrub (below, fail closed); ADMIN never reaches it. If the builder is missing the dashboard is not offered (S.reason = 'no_scrub'). Counters: window.__tsAd.scrub.
 const TS_AGDASH_ON = true;
 window.__tsAd = { on: TS_AGDASH_ON, probed: false, served: false, hooked: false, user: '', reason: '', calls: [], delayMs: 900 };
 (function () {
@@ -18351,9 +18353,229 @@ window.__tsAd = { on: TS_AGDASH_ON, probed: false, served: false, hooked: false,
     return _tsBizBusy;
   }
 
-  function hook() {   // installed only after the server said yes; for everyone else these stay the page's own functions
-    if (S.hooked) return; S.hooked = true;
+  // ===== ITEM 7 BEGIN (S3, 7 Dec 2026; dispatch MARKER-D07DEC-S1-OWNER-1406-TWO-DAY-SAFETY-SCOPE) =====
+  // THE AGENT EDITION OF THE BUSINESS AND QUOTE DOCUMENTS. The page's dashboard modules (C6*) were written for staff. Drawn for an agent they show staff-only tiles, internal sheet
+  // names, internal notes and the word TripStore: in the text, in the tool-tips, and in the json the click-drawer reads. The server already sends an agent ONLY their own rows
+  // (AgentDash.gs), so this is a presentation fix, done here, on the document string, for agents only; the C6 modules are untouched and ADMIN never reaches this code.
+  // HOW: (1) a keyed number stays only if its key is in AD_KEEP (an ALLOW-LIST: a staff tile added later stays hidden from agents until someone allows it here); every other keyed
+  // number goes, with its row / card / group when that becomes empty. (2) the staff health and to-do sections, the "Source:" lines, the footer and every css comment go.
+  // (3) the json the drawer reads keeps only allowed keys, with the plain-words definitions below; the drawer's own staff strings are reworded. (4) FAIL CLOSED: a final check on the
+  // WHOLE document string (text, attributes, json, script, css, comments); if any forbidden word is left, or anything throws, or nothing is left to show, the agent gets the
+  // "not available" page and never the raw document.
+  var AD_KEEP = {
+    // Business view
+    app_quotes: 'Quotes you saved in this period. The same trip saved again counts once.',
+    won: 'Quotes you saved in this period and marked Won.',
+    open_value: 'Total price of the quotes you saved in this period that are still Pending.',
+    pending_7d: 'Your Pending quotes saved 8 to 30 days ago. Age is counted from the day you saved the quote.',
+    app_pdfs: 'PDFs delivered to you in this period. A PDF that was blocked or refused is not counted.',
+    band_target: 'Quotes saved in this period whose price landed at 95–99% of the budget.',
+    band_near: 'Quotes saved in this period whose price landed at 90–94% of the budget.',
+    band_under: 'Quotes saved in this period whose price landed under 90% of the budget.',
+    band_over: 'Quotes saved in this period whose price landed over 100% of the budget.',
+    band_no_budget: 'Quotes saved in this period with no budget set.',
+    zero_lines: 'Quotes with a ₹0 line for hotels, sightseeing or transfers, or for trains on a trip with more than one city. A ₹0 transfer can be a real choice, for example self-drive.',
+    price_on_request: 'Quotes saved in this period with at least one "Price on request" line.',
+    light_days: 'Quotes saved in this period with a day that has no tour.',
+    nights_1to5nights: 'Quotes saved in this period for a trip of 1–5 nights.',
+    nights_6to9nights: 'Quotes saved in this period for a trip of 6–9 nights.',
+    nights_10to14nights: 'Quotes saved in this period for a trip of 10–14 nights.',
+    nights_15plusnights: 'Quotes saved in this period for a trip of 15 nights or more.',
+    lead_under3months: 'Quotes saved in this period where the trip is less than 3 months after the month you saved the quote.',
+    lead_3to4months: 'Quotes saved in this period where the trip is 3–4 months after the month you saved the quote.',
+    lead_5monthsplus: 'Quotes saved in this period where the trip is 5 months or more after the month you saved the quote.',
+    bpp_under15l: 'Quotes saved in this period with a budget under ₹1.5L per person. The budget is for the whole trip, divided by the number of travellers.',
+    bpp_15lto25l: 'Quotes saved in this period with a budget of ₹1.5L–2.5L per person. The budget is for the whole trip, divided by the number of travellers.',
+    bpp_25lto4l: 'Quotes saved in this period with a budget of ₹2.5L–4L per person. The budget is for the whole trip, divided by the number of travellers.',
+    bpp_4landmore: 'Quotes saved in this period with a budget of ₹4L or more per person. The budget is for the whole trip, divided by the number of travellers.',
+    bpp_none: 'Quotes saved in this period with no budget entered.',
+    pax_couple: 'Quotes saved in this period for 2 adults and no children.',
+    pax_family: 'Quotes saved in this period with 1 or more children.',
+    pax_group: 'Quotes saved in this period for 3 or more adults and no children.',
+    pax_solo: 'Quotes saved in this period for 1 adult and no children.',
+    v2_outcome: 'Quotes you saved in this period, by outcome (Won / Lost / Pending). The list shows the quotes marked Won or Lost.',
+    v2_book_rate: 'Quotes marked Won, divided by the quotes you saved in this period. Stays at 0% until you mark quotes Won.',
+    v2_booked_value: 'Total price of the quotes you marked Won, among the quotes you saved in this period.',
+    v2_pend_0to7days: 'Every Pending quote you have, as of today and not only this period, saved 0–7 days ago. Age is counted from the day you saved the quote.',
+    v2_pend_8to30days: 'Every Pending quote you have, as of today and not only this period, saved 8–30 days ago. Age is counted from the day you saved the quote.',
+    v2_pend_31to90days: 'Every Pending quote you have, as of today and not only this period, saved 31–90 days ago. Age is counted from the day you saved the quote.',
+    v2_pend_over90days: 'Every Pending quote you have, as of today and not only this period, saved more than 90 days ago. Age is counted from the day you saved the quote.',
+    // Quote view
+    q_week: 'Your priced quotes saved in this period.',
+    q_over_all: 'Your quotes priced above the budget.',
+    q_cat_superior: 'Quotes saved in this period whose main hotel level is Superior.',
+    q_cat_luxury: 'Quotes saved in this period whose main hotel level is Luxury.',
+    q_cat_standard: 'Quotes saved in this period whose main hotel level is Standard.',
+    q_cat_other: 'Quotes saved in this period whose main hotel level is something else (boutique, heritage, or not recorded).',
+    q_nights_1to5nights: 'Quotes saved in this period for a trip of 1–5 nights.',
+    q_nights_6to9nights: 'Quotes saved in this period for a trip of 6–9 nights.',
+    q_nights_10to14nights: 'Quotes saved in this period for a trip of 10–14 nights.',
+    q_nights_15plusnights: 'Quotes saved in this period for a trip of 15 nights or more.'
+  };
+  // keys that only exist once there is data (one per city / travel month / markup level): allowed by explicit PREFIX, each with its own definition; every other unknown key stays hidden
+  var AD_KEEP_FAMILY = [
+    ['city_', 'Quotes saved in this period that include this city.'],
+    ['month_', 'Quotes saved in this period for a trip in this month.'],
+    ['q_markup_', 'Quotes saved in this period at this markup.'],
+    ['q_over_', 'Quotes priced above the budget that include this city.']
+  ];
+  var AD_SRC = 'your saved quotes';
+  var AD_NEUTRAL_FOOT = 'Your own quotes only. Click any number for the list behind it.';
+  // the final check: any of these left anywhere in the document string = the agent gets the "not available" page
+  var AD_REFUSE = [
+    ['a sheet name', /Quote_Log|Agent_Wallet|PDF_DELIVERY_LOG|Saved_Itineraries|Agency_Invites|Bot_(?:Chat|Quote)_Log|Bot_Health|BUILD_REPORT|WALLET_AUDIT|AUDIT_LOG|\bUsers\b/],
+    ['the product name', /Trip\s?Store|tripstore/i],
+    ['a team member', /\b(?:Sumit|Mihir|Pranav|Yash|Yasser|Shreyash|Mansi|Devika)\b/],
+    ['an internal reference', /\(#\d{2,4}\)|\bCC\b/],
+    ['a placeholder', /data coming|\bneeds?:|couldn.t load|cannot read yet|Not readable/i],
+    ['a staff or bot word', /\bstaff\b|\bbots?\b|WhatsApp|\bB2C\b|Hand-?offs?|\bnightly\b|\bbackups?\b|\bbackend\b/i],
+    ['a column or function name', /Logged At|Agent Name|Markup Amount|Budget Flag|Budget Entered|Total PAX|Total Nights|Travel Month|get(?:Dashboard|SavedQuote|AllAgents|WalletSummary|PdfLog|My)|no_owner_column/],
+    ['an engine word', /\bengine\b|Mission Control|\bowner\b/i]
+  ];
+  function adRefuse(s) {   // -> '' when clean, else the first label that matched
+    for (var i = 0; i < AD_REFUSE.length; i++) if (AD_REFUSE[i][1].test(s)) return AD_REFUSE[i][0];
+    return '';
+  }
+  function adLeft(s) {   // what the final check found, with a little context (for the page's own counters and for tests; never shown to the agent)
+    var out = [];
+    for (var i = 0; i < AD_REFUSE.length; i++) {
+      var g = new RegExp(AD_REFUSE[i][1].source, AD_REFUSE[i][1].flags.replace('g', '') + 'g'), m, n = 0;
+      while ((m = g.exec(s)) && n < 4) { out.push(AD_REFUSE[i][0] + ': ' + s.slice(Math.max(0, m.index - 45), m.index + m[0].length + 45).replace(/\s+/g, ' ')); n++; if (m[0].length === 0) g.lastIndex++; }
+    }
+    return out.slice(0, 14);
+  }
+  function adHas(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function adDef(k) {   // the plain-words definition of an allowed key, or null when the key is not allowed
+    k = String(k);
+    if (adHas(AD_KEEP, k)) return AD_KEEP[k];
+    for (var i = 0; i < AD_KEEP_FAMILY.length; i++) if (k.length > AD_KEEP_FAMILY[i][0].length && k.indexOf(AD_KEEP_FAMILY[i][0]) === 0) return AD_KEEP_FAMILY[i][1];
+    return null;
+  }
+  function adEach(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function adText(n, t) { if (n) n.textContent = t; }
+  function adDrawerWords(t) {   // the ONLY change an agent's document may make to a script: the click-drawer's staff wording (verified again at the end)
+    return String(t).split("m.src || 'backend'").join("m.src || '" + AD_SRC + "'").split('Not readable in the app yet.').join('Not available.')
+      .split('Needs: ').join('').split('What the copy does show: ').join('').split('Part missing: ').join('');
+  }
+  function adScrub(html, view) {   // -> { ok, why, html, kept, removed }; never throws
+    var res = { ok: false, why: '', html: '', kept: 0, removed: 0, left: [] };
+    try {
+      var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+      var root = doc.body;
+      if (!root || !doc.documentElement || !doc.querySelector('[data-c6]')) throw new Error('no numbers in the document');
+      var jn = doc.getElementById('c6-data');
+      if (!jn) throw new Error('no data block');
+      var J = JSON.parse(jn.textContent), M = J.m || {};
+      var missingKey = {};   // decided ONCE from the original data: a tile that cannot load is hidden, never shown as "couldn't load"
+      Object.keys(M).forEach(function (k) { if (M[k] && M[k].missing) missingKey[k] = 1; });
+      var show = function (k) { return adDef(k) !== null && !adHas(missingKey, k); };   // allowed AND it has a number
+      var scripts0 = [];   // the original text of every script that runs: nothing may change it except adDrawerWords (checked at the end)
+      adEach(doc.querySelectorAll('script'), function (s) { if ((s.getAttribute('type') || '') !== 'application/json') scripts0.push([s, s.textContent]); });
+      var tt = doc.querySelector('title'); if (tt) tt.textContent = tt.textContent.replace(/^\s*Trip\s?Store\s*[·|-]\s*/i, '');   // the frame's own title carried the product name
+      var cw = doc.createTreeWalker(doc, NodeFilter.SHOW_COMMENT), cm = [], cn;
+      while ((cn = cw.nextNode())) cm.push(cn);
+      cm.forEach(function (c) { if (c.parentNode) c.parentNode.removeChild(c); });
+      var UNIT ='article.kpi, .mrow, .fstep, .v2-tile, .v2-bar, .lt, .hp';              // the smallest box that holds one number
+      var CARDS = '.v2-card, .qq-card-crisp, .sec, .grp, .col, .v2-tiles, .v2-bars, .funnel';   // boxes that go when their last number has gone
+      // (2) staff-only places, by place
+      adEach(doc.querySelectorAll('.health, .later, .v2b3, .v2q3, .v2-source'), function (n) { if (n.isConnected) { n.remove(); res.removed++; } });
+      adEach(doc.querySelectorAll('.foot'), function (n) { adText(n, AD_NEUTRAL_FOOT); });
+      adEach(doc.querySelectorAll('p'), function (p) { if (/^\s*Live from the backend/i.test(p.textContent)) adText(p, AD_NEUTRAL_FOOT); });
+      // (1) the allow-list
+      adEach(doc.querySelectorAll('[data-c6]'), function (e) {
+        if (!e.isConnected || show(e.getAttribute('data-c6'))) return;
+        var u = e.closest(UNIT) || e, a = u.parentNode;
+        u.remove(); res.removed++;
+        while (a && a !== root && a.matches) {
+          if (!a.matches(CARDS)) { a = a.parentNode; continue; }
+          if (a.querySelector('[data-c6]')) break;
+          var up = a.parentNode; a.remove(); res.removed++; a = up;
+        }
+      });
+      // separators left behind in the "none in N days" list
+      adEach(doc.querySelectorAll('.zero'), function (z) {
+        if (!z.querySelector('.lt')) { z.remove(); return; }
+        var prevSep = true, kids = Array.prototype.slice.call(z.children);
+        kids.forEach(function (c) { if (c.tagName === 'I') { if (prevSep) c.remove(); prevSep = true; } else if (c.classList.contains('lt')) prevSep = false; });
+        var last = z.lastElementChild; if (last && last.tagName === 'I') last.remove();
+      });
+      // "Source: <sheet> ..." tails and sheet names left in the text that stays
+      var tw = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT), tn, tl = [];
+      while ((tn = tw.nextNode())) tl.push(tn);
+      tl.forEach(function (t) {
+        if (t.parentNode && /^(SCRIPT|STYLE)$/i.test(t.parentNode.nodeName)) return;   // code and css are not prose
+        var v = t.nodeValue, i = v.search(/Source:/);
+        if (i >= 0) v = v.slice(0, i).replace(/\s+$/, '');
+        v = v.replace(/\s+in Quote_Log\b/g, '').replace(/\s*·\s*Quote_Log\b/g, '');
+        if (v !== t.nodeValue) t.nodeValue = v;
+      });
+      adEach(doc.querySelectorAll('p'), function (p) { if (!p.children.length && !/\S/.test(p.textContent)) p.remove(); });
+      // (2b) wording that named staff things, in what is left
+      adEach(doc.querySelectorAll('.v2-how'), function (p) {   // keep the "Marker:" how-to; the "Open: ..." question to the team goes
+        var ob = Array.prototype.filter.call(p.querySelectorAll('b'), function (b) { return /^\s*Open:/i.test(b.textContent); })[0];
+        if (ob) { while (ob.nextSibling) ob.parentNode.removeChild(ob.nextSibling); ob.remove(); }
+      });
+      adEach(doc.querySelectorAll('.v2-card'), function (c) {   // the "Speed" card keeps only the pending-by-age bars: it is now about waiting quotes
+        if (!c.querySelector('[data-c6="v2_pend_0to7days"]')) return;
+        adText(c.querySelector('.ht'), 'Waiting quotes');
+        adText(c.querySelector('.v2-intro'), 'How long your pending quotes have been open.');
+        adText(c.querySelector('.v2-sub small'), '(every pending quote, as of today)');
+      });
+      adEach(doc.querySelectorAll('.v2-ht small'), function (s) { if (/money earned|speed|where quot/i.test(s.textContent)) adText(s, 'won / lost · waiting quotes'); });
+      adEach(doc.querySelectorAll('#h-money .ht small'), function (s) { adText(s, 'PDFs'); });
+      // (3) tool-tips and the attributes that carried definitions
+      adEach(doc.querySelectorAll('*'), function (n) { ['data-f', 'data-src', 'title'].forEach(function (a) { if (n.hasAttribute(a)) n.removeAttribute(a); }); });
+      // (3b) the json the click-drawer reads
+      Object.keys(M).forEach(function (k) {
+        if (!show(k)) { delete M[k]; return; }
+        var e = M[k]; e.f = adDef(k); e.src = AD_SRC;
+        delete e.missing; delete e.fact; delete e.missing_part; delete e.state;
+      });
+      Object.keys(J.lists || {}).forEach(function (k) { if (!show(k)) delete J.lists[k]; });
+      Object.keys(J.listsW || {}).forEach(function (w) { Object.keys(J.listsW[w] || {}).forEach(function (k) { if (!show(k)) delete J.listsW[w][k]; }); });
+      Object.keys(J).forEach(function (k) { if (k !== 'm' && k !== 'lists' && k !== 'listsW') delete J[k]; });   // anything else the data block may carry in future is not let through
+      jn.textContent = JSON.stringify(J).replace(/</g, '\\u003c');
+      // (3c) the drawer's own strings and every css comment
+      adEach(doc.querySelectorAll('script'), function (s) {
+        if ((s.getAttribute('type') || '') === 'application/json') return;
+        s.textContent = adDrawerWords(s.textContent);
+      });
+      adEach(doc.querySelectorAll('style'), function (s) { s.textContent = s.textContent.replace(/\/\*[\s\S]*?\*\//g, ''); });
+      // (3d) the grids were drawn for more tiles than an agent has
+      var lay = doc.createElement('style'); lay.id = 'ts-ad-layout';
+      lay.textContent = '.kpi-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important}.cols{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))!important}'
+        + '.cols>.col{justify-content:flex-start!important}.v2screen,.qscreen{min-height:0!important}.v2screen .v2-grid{flex:none!important}.v2-spread{flex:none!important;justify-content:flex-start!important}';
+      (doc.head || root).appendChild(lay);
+      // (4) fail closed
+      scripts0.forEach(function (x) { if (x[0].textContent !== adDrawerWords(x[1])) throw new Error('a script was changed by the scrub'); });
+      var out ='<!doctype html>' + doc.documentElement.outerHTML;
+      var bad = adRefuse(out);
+      if (bad) { res.why = 'refused: ' + bad; res.left = adLeft(out); return res; }
+      res.kept = doc.querySelectorAll('[data-c6]').length;
+      if (!res.kept) { res.why = 'nothing left to show'; return res; }
+      res.html = out; res.ok = true;
+      return res;
+    } catch (e) { res.why = 'error: ' + String(e && e.message || e).slice(0, 120); res.ok = false; res.html = ''; return res; }
+  }
+  // ===== ITEM 7 END =====
+
+  function hook() {   // installed only after the server said yes; for everyone else these stay the page's own functions. Returns false and installs nothing when the documents cannot be scrubbed.
+    if (S.hooked) return true;
+    var html0 = window._tsBizHtml_;
+    if (typeof html0 !== 'function') return false;   // item 7: without the page's document builder there is nothing to scrub, so an agent is not offered the dashboard at all
+    S.hooked = true;
     var biz0 = window.loadBusinessDashboard, show0 = window.tsBizShow, quote0 = window.loadQuoteDashboard, vis0 = window.applyRoleVisibility;
+    window._tsBizHtml_ = function (view, d) {   // item 7: every document an agent's frame is given passes adScrub; ADMIN never gets here (hook runs only for an agent), and d.agentScope marks the agent's own read
+      var c = S.scrub || (S.scrub = { n: 0, blocked: 0, last: '' });
+      var place = function (why, left) { c.blocked++; c.last = why; c.left = left || []; return typeof _tsBizPlaceHtml_ === 'function' ? _tsBizPlaceHtml_('Your numbers are not available right now', 'Press Refresh to try again.') : ''; };
+      if (!(d && d.agentScope)) {
+        if (!active()) return html0.apply(this, arguments);   // not an agent session: the page's own document, unchanged
+        c.n++; return place("data held in an agent session is not the agent's own read");   // stale or foreign data (an earlier user's numbers) is never drawn for an agent
+      }
+      var r = adScrub(html0.apply(this, arguments), view);
+      c.n++;
+      return r.ok ? r.html : place(r.why, r.left);
+    };
     if (typeof biz0 === 'function') window.loadBusinessDashboard = function (force) { return active() ? agentBusiness(force) : biz0.apply(this, arguments); };
     if (typeof show0 === 'function') window.tsBizShow = function (view) { if (active() && view === 'data') view = 'business'; return show0.call(this, view); };
     if (typeof quote0 === 'function') window.loadQuoteDashboard = function () {
@@ -18366,6 +18588,7 @@ window.__tsAd = { on: TS_AGDASH_ON, probed: false, served: false, hooked: false,
       try { return quote0.apply(this, arguments); } finally { window.fetch = f0; }
     };
     if (typeof vis0 === 'function') window.applyRoleVisibility = function () { var r = vis0.apply(this, arguments); try { if (active()) showButtons(); } catch (e) { /* never blocks the role table */ } return r; };
+    return true;
   }
 
   async function probe() {
@@ -18374,7 +18597,7 @@ window.__tsAd = { on: TS_AGDASH_ON, probed: false, served: false, hooked: false,
     S.probed = true;
     S.calls.push('probe');
     var r = await _tsBizGet_('getMyDashboard&probe=1');
-    if (r && r.ok === true && r.enabled === true) { S.served = true; S.user = String(window.currentUsername || ''); S.reason = ''; hook(); showButtons(); }
+    if (r && r.ok === true && r.enabled === true) { if (!hook()) { S.reason = 'no_scrub'; return; } S.served = true; S.user = String(window.currentUsername || ''); S.reason = ''; showButtons(); }
     else S.reason = String((r && r.error) || 'bad_answer');   // feature_off, agents_only, unknown_action (older server), timeout: nothing is shown
   }
   function afterLaunch() { try { if (!isAgent()) { S.reason = 'role'; return; } setTimeout(function () { probe().catch(function () { S.reason = 'no_reply'; }); }, S.delayMs); } catch (e) { /* never blocks the app start */ } }
