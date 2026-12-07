@@ -730,6 +730,25 @@ textarea.pdf-input{
 .modal-box.ts-modal-hotel #modalContent > div:first-child > div:first-child{font-size:11.5px !important;}
 .modal-box.ts-modal-hotel #modalSearch, .modal-box.ts-modal-hotel #minPriceInput, .modal-box.ts-modal-hotel #maxPriceInput{font-size:12.5px !important;}
 .modal-box.ts-modal-hotel #hotelCountBadge{font-size:10.5px !important;}
+/* D8 manual city (#22): tag, route note, ask window */
+.ts-mc-tag{display:inline-block;margin-top:3px;font:800 8.5px/1.4 var(--sans,'Nunito Sans',sans-serif);letter-spacing:.07em;color:#8a4426;background:#f8ece5;border:1px solid #ecd3c5;border-radius:10px;padding:1px 7px;white-space:nowrap}
+.ts-mc-note{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:9.5px;color:#6b5546;background:#fbf4ee;border:1px dashed #e6cdbf;border-radius:7px;padding:7px 9px}
+.ts-mc-note .ts-mc-tag{margin-top:0}
+.ts-mc-byhand{font:700 10px var(--sans,'Nunito Sans',sans-serif);color:#8a4426}
+.ts-mc-ovl{position:fixed;inset:0;z-index:10050;background:rgba(35,27,19,.42);display:flex;align-items:center;justify-content:center;padding:16px}
+.ts-mc-box{width:100%;max-width:440px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(35,27,19,.25)}
+.ts-mc-head{padding:16px 20px 10px;border-top:3px solid #a85a38;background:linear-gradient(180deg,#f8ebe3,#fff)}
+.ts-mc-kick{font:800 10px var(--sans,'Nunito Sans',sans-serif);letter-spacing:.14em;text-transform:uppercase;color:#9a4f30}
+.ts-mc-head h3{margin:4px 0 0;font:700 19px var(--serif,'Playfair Display',Georgia,serif);color:#231b13}
+.ts-mc-body{padding:4px 20px 6px;font-size:13px;color:#3d3629;line-height:1.5}
+.ts-mc-body ul{margin:6px 0 0;padding-left:18px;color:#5b4f42;font-size:12.5px}
+.ts-mc-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid #f1ebe1;margin-top:8px}
+.ts-mc-btn{font:700 13px var(--sans,'Nunito Sans',sans-serif);border-radius:10px;padding:9px 14px;border:1px solid #e3d9cb;background:#fff;color:#2a221a;cursor:pointer}
+.ts-mc-go{background:#b85c38;border-color:#b85c38;color:#fff}
+.ts-mc-phone-price{display:none}
+@media (max-width: 768px){ .ts-mc-phone-price{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;padding:5px 8px;border:1px dashed #e6cdbf;border-radius:7px;background:#fbf4ee}
+  .ts-mc-pp-lab{font:700 11px var(--sans,'Nunito Sans',sans-serif);color:#8a4426;white-space:nowrap}
+  .ts-mc-phone-price input{flex:1 1 100%;width:auto;min-width:0;box-sizing:border-box;font:700 14px var(--sans,'Nunito Sans',sans-serif);color:var(--terra);border:1px solid #ecd3c5;border-radius:6px;padding:4px 6px;background:#fff} }
 /* Hotel swap window redesign (owner APPROVED 16 Nov, #207): compact pill filter bar, 2 single-line rows per hotel */
 .modal-box.ts-modal-hotel .modal-footer{display:none;}
 .modal-box.ts-modal-hotel .modal-head{padding-top:10px;padding-bottom:10px;}
@@ -2101,7 +2120,7 @@ input[type="date"]#quickStartDate:focus {
     <div class="sb-sec">
       <div class="sb-lbl">Cloud Storage</div>
       <div id="tsCloudSearchRow" style="display:flex;gap:6px;margin-bottom:6px;">
-        <input type="text" id="searchInput" class="ts-input" style="flex:1;" placeholder="Search Pax Name">
+        <input type="text" id="searchInput" class="ts-input" style="flex:1;" placeholder="Pax Name or quote no. (Q-…)">
         <button onclick="searchItinerary(document.getElementById('searchInput').value)" id="btnSearch" style="background:var(--sky);color:#fff;padding:0 12px;border-radius:7px;font-size:10px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;font-family:var(--sans);">Load</button>
       </div>
       <button onclick="saveItinerary()" id="btnSave" class="btn-sage">Save Itinerary</button>
@@ -5759,6 +5778,7 @@ function startNewQuote() {
     window._tsFxMissing = null;   // C4
     selectedIntercity = [];
     _loadedFromName   = null;
+    window._tsOpenQid = null; window._tsOpenQidName = null;   // WAOPEN (#278)
     window._lastQuoteId = null; // v18: new quote — drop captured quoteId
     _waTrackSeq++; _waRenderChip('', '');   // Phase 1: a new quote has no WhatsApp status
     window._pregenPdf   = null;
@@ -5899,7 +5919,7 @@ function _cityDataReady_(cities) {
 }
 
 function _routeCities_() {
-    return [...(selectedRoute || []).map(r => r.city), ...(currentPlan || []).map(p => p.city)];
+    return [...(selectedRoute || []).filter(r => !r.manualCity).map(r => r.city), ...(currentPlan || []).filter(p => !p.manualCity).map(p => p.city)];   // D8: a manual city has no catalogue data
 }
 
 // One GET with today's retries (same delays and per-attempt timeout as the startup load).
@@ -6085,6 +6105,7 @@ async function _ensureData_(cities, needTransport) {
 // For the synchronous screens: true = the data is loaded, carry on. false = it is being loaded;
 // `again` runs once it is, and the caller should return now. A failure says what could not load.
 function _withCities_(cities, again, quiet, needTransport) {
+    cities = (cities || []).filter(function (c) { return !tsIsManualCity_(c); });   // D8: a manual city has no catalogue to load
     if (_dataReady_(cities, needTransport)) return true;
     const names = [...new Set((cities || []).filter(c => _cityKey_(c)))];
     const what = names.length ? 'hotels and tours for ' + names.join(', ') : 'transfers and trains';
@@ -6192,9 +6213,20 @@ async function searchItinerary(query) {
     btn.innerText = "...";
     showToast("Searching Cloud...");
     try {
-        const res  = await fetch(`${API_URL}?action=search&name=${encodeURIComponent(query)}&username=${encodeURIComponent(window.currentUsername||'')}&role=${encodeURIComponent(window.currentRole||'USER')}`);
-        const text = await res.text();
-        if (text === "Not Found") return showToast("No record found", "error");
+        // WAOPEN (#278): a quote number (Q-…) opens that quote by its ID; anything else = today's search by name.
+        const _tsQid = tsWaQidOf_(query);
+        let text;
+        if (_tsQid) {
+            const _bq = await (await fetch(`${API_URL}?action=getByQuoteId&quoteId=${encodeURIComponent(_tsQid)}`)).json();
+            if (!_bq || _bq.found !== true) return showToast("No quote with that number", "error");
+            query = _bq.paxName; text = _bq.payload;
+            window._tsOpenQid = _bq.bot === true ? _bq.quoteId : null; window._tsOpenQidName = _bq.bot === true ? _bq.paxName : null;
+        } else {
+            const res  = await fetch(`${API_URL}?action=search&name=${encodeURIComponent(query)}&username=${encodeURIComponent(window.currentUsername||'')}&role=${encodeURIComponent(window.currentRole||'USER')}`);
+            text = await res.text();
+            if (text === "Not Found") return showToast("No record found", "error");
+            window._tsOpenQid = null; window._tsOpenQidName = null;
+        }
         const data = JSON.parse(text);
         window._tsSdBuiltParams = null; window._tsSdResult = null; window._tsSdBroken = false; window._tsSdEngineOff = false; window._tsSdReopened = false; window._tsOptUpgrades = null; tsSdWanted = null;   // SD-LEAK (28 Oct): no car carried from the quote on screen
         document.getElementById('paxNameInput').value        = query;
@@ -6262,6 +6294,19 @@ async function searchItinerary(query) {
     } catch (e) { showToast("Error loading itinerary", "error"); }
     finally { btn.innerText = "LOAD"; }
 }
+
+// ── WAOPEN (card #278, owner approved 21 Nov): WhatsApp quotes open by quote ID; a staff save updates the bot row in place ──
+// window._tsOpenQid / _tsOpenQidName: set only when a B2C bot quote (owner wa1) is opened by its quote ID; cleared by any
+// other load and by New Quote. They travel BESIDE the payload (openQuoteId), never inside it: the billing hash is unchanged.
+window._tsOpenQid = null; window._tsOpenQidName = null;
+function tsWaQidOf_(q) { var s = String(q == null ? '' : q).trim(); return /^Q-\d{6,}$/i.test(s) ? s.toUpperCase() : ''; }
+function tsWaIsWa_(r) { return !!(r && (r.bot === true || String(r.channel || '').toUpperCase() === 'WHATSAPP')); }
+function tsWaChip_(r) { return tsWaIsWa_(r) ? '<span class="mi-wa-chip" title="This quote came from WhatsApp">WhatsApp</span>' : ''; }
+/** What Open / PDF on a card pass to the loader: the quote ID for a B2C bot quote (its name may repeat), else the name as today. */
+function tsWaOpenArg_(r) { return (r && r.bot === true && tsWaQidOf_(r.quoteId)) ? tsWaQidOf_(r.quoteId) : String(r.paxName || ''); }
+/** The save name: the bot quote's own saved name while it is open, else today's name. */
+function tsWaSaveName_(built) { return (window._tsOpenQid && window._tsOpenQidName) ? window._tsOpenQidName : built; }
+(function () { try { var st = document.createElement('style'); st.textContent = '.mi-wa-chip{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;font-size:10px;font-weight:700;letter-spacing:.2px;background:#e7f6ec;color:#1d6b3a;border:1px solid #b9e2c6;vertical-align:1px}'; document.head.appendChild(st); } catch (e) {} })();
 
 // Opens a saved itinerary into the builder tab and switches to it
 async function loadAndOpen(name) {
@@ -6509,9 +6554,9 @@ async function loadSavedList() {
             const itinStatus = tsOutcomeOf_(r);   // WON/LOST (#184): Quote_Log Outcome, not the browser
             const _qid = tsQuoteIdOf_(r), _wlNote = tsOutcomeNote_(r);
             const label = { pending: 'Pending', won: 'Booked', lost: 'Lost' };
-            const arg = r.paxName.replace(/'/g,"\\'");
+            const arg = tsWaOpenArg_(r).replace(/'/g,"\\'");   // WAOPEN (#278): a B2C bot quote opens by its quote ID
             return `<article class="mi-card" data-name="${_miEsc(r.paxName.toLowerCase())}" data-cities="${_miEsc(String(r.cities || '').toLowerCase())}" data-agent="${_miEsc(String(r.savedBy || '').toLowerCase())}" data-status="${_miEsc(itinStatus)}">
-              <div class="mi-identity"><h3 class="mi-name">${_miEsc(base)}${verBadge}${latestBadge}</h3><p class="mi-meta">Saved ${savedDate}</p></div>
+              <div class="mi-identity"><h3 class="mi-name">${_miEsc(base)}${verBadge}${latestBadge}</h3><p class="mi-meta">Saved ${savedDate}${tsWaChip_(r)}</p></div>
               <div class="mi-agent-cell"><span class="mi-flabel">Agent</span><span class="mi-fval">${r.savedBy ? _miEsc(r.savedBy) : '—'}</span></div>
               <div class="mi-traveler-cell"><span class="mi-flabel">Traveler</span><span class="mi-fval mi-traveler">${r.fullName ? _miEsc(r.fullName) : '—'}</span></div>
               <div class="mi-trip-cell"><span class="mi-flabel">Trip details</span>
@@ -6895,6 +6940,89 @@ function cityInputKeydown(e) {
     }
 }
 
+// ==== D8 MANUAL CITY (#22, owner YES 16 Nov; card CARD_29OCT_yash D8) ====
+// A city that isn't live (or isn't in the catalogue) can join a quote that is already built, as a "manual city":
+// no catalogue prices, so its hotel, tours and transfers are added by hand. The rest of the quote is not rebuilt.
+// Only when the live-city list has loaded (otherwise today's messages stand) and only after a quote is built.
+var TS_MC_TAG_ = 'PRICED MANUALLY';
+function tsIsManualCity_(name) {
+    var k = String(name || '').trim().toLowerCase();
+    return !!k && (typeof selectedRoute !== 'undefined' ? selectedRoute || [] : []).some(function (r) { return r && r.manualCity && String(r.city || '').trim().toLowerCase() === k; });
+}
+function tsManualCityName_(raw, matched) {
+    if (matched) return matched;
+    return String(raw || '').trim().replace(/\s+/g, ' ').replace(/(^|[\s-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+}
+function tsManualCityTag_() {
+    return '<div class="ts-mc-tag" title="Not a live city: hotel, tours and transfers are priced by hand">' + TS_MC_TAG_ + '</div>';
+}
+function tsManualCityRouteNote_() {
+    return '<div class="ts-mc-note"><span class="ts-mc-tag">' + TS_MC_TAG_ + '</span> Not a live city. Add its hotel, tours and transfers by hand in the quote.</div>';
+}
+function tsAskManualCity_(name) {
+    var old = document.getElementById('tsMcAsk'); if (old) old.remove();
+    var e = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
+    var w = document.createElement('div');
+    w.id = 'tsMcAsk'; w.className = 'ts-mc-ovl';
+    w.innerHTML = '<div class="ts-mc-box" role="dialog" aria-modal="true" aria-labelledby="tsMcT">'
+        + '<div class="ts-mc-head"><div class="ts-mc-kick">Not a live destination</div><h3 id="tsMcT">Add ' + e(name) + ' as a manual city?</h3></div>'
+        + '<div class="ts-mc-body"><p>' + e(name) + ' isn\u2019t live yet, so nothing is priced for it. It joins this quote after the last city, '
+        + 'labelled <b>priced manually</b>.</p><ul><li>You add its hotel, tours and transfers by hand.</li>'
+        + '<li>The rest of the quote stays as it is.</li><li>A line left without a price is never shown as \u20b90.</li></ul></div>'
+        + '<div class="ts-mc-foot"><button type="button" class="ts-mc-btn" data-mc="no">Cancel</button>'
+        + '<button type="button" class="ts-mc-btn ts-mc-go" data-mc="yes">Add as manual city</button></div></div>';
+    function close() { w.remove(); document.removeEventListener('keydown', onKey); }
+    function onKey(ev) { if (ev.key === 'Escape') close(); }
+    w.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-mc]');
+        if (ev.target === w || (b && b.dataset.mc === 'no')) return close();
+        if (b && b.dataset.mc === 'yes') { close(); window._tsMcConfirmed = name; addCityToRoute(); }
+    });
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(w);
+    var go = w.querySelector('.ts-mc-go'); if (go) go.focus();
+}
+// The manual city joins the BUILT quote (currentPlan) at the end, with no hotel and no tours: the agent types them.
+// Arrival and departure transfers are refreshed the same way as after a hotel swap (selectHotel): the trip now ends in
+// the manual city, so its departure has no catalogue price and shows MISSING (never ₹0). Train legs are not rebuilt:
+// the missing leg into the manual city shows today's red "price manually" line.
+function tsAddManualCityToPlan_(r) {
+    if (!r || !Array.isArray(currentPlan) || currentPlan.some(function (p) { return p.id === r.id; })) return;
+    currentPlan.push({ id: r.id, city: r.city, cin: r.cin, cout: r.cout, nights: r.nights, hotel: null, sights: [], isHotelManual: true, manualCity: true });
+    try { optimizeTransfers(Number((document.getElementById('sightBudget') || {}).value) || 0, getPaxCount()); } catch (e) { console.warn('[manual city] transfers', e); }
+    renderTables();
+    showToast(r.city + ' added as a manual city: add its hotel, tours and transfers by hand.', 'success');
+}
+// Auto-Build: put the manual cities back into the engine's plan in route order, as the consultant typed them (new ones empty).
+function tsMergeManualCities_(plan, keep) {
+    var byId = {}; (keep || []).forEach(function (p) { byId[p.id] = p; });
+    var rest = (plan || []).slice(), out = [];
+    selectedRoute.forEach(function (r) {
+        if (r.manualCity) {
+            var k = byId[r.id] || { id: r.id, city: r.city, hotel: null, sights: [], isHotelManual: true, manualCity: true };
+            out.push(Object.assign({}, k, { cin: r.cin, cout: r.cout, nights: r.nights, manualCity: true, isHotelManual: true }));
+        } else {
+            var i = rest.findIndex(function (p) { return p.id === r.id; });
+            if (i >= 0) out.push(rest.splice(i, 1)[0]);
+        }
+    });
+    return out.concat(rest);
+}
+// When the trip now ends in a manual city, the engine's departure (from the last live city) is not the client's departure.
+function tsMcFixDeparture_(transfers, plan) {
+    var last = (plan || [])[(plan || []).length - 1];
+    if (!last || !last.manualCity) return transfers;
+    var isDep = function (t) { return t && (t.leg === 'departure' || /^departure[-_]/i.test(String(t.legId || ''))); };
+    var out = (transfers || []).filter(function (t) { return !isDep(t) || t.isManual; });
+    if (!out.some(function (t) { return isDep(t) && String(t.city || '').toLowerCase() === String(last.city).toLowerCase(); })) {
+        out.push({ legId: 'departure-' + last.id, leg: 'departure', date: last.cout, city: last.city,
+            from: (last.hotel && last.hotel.name) || 'Hotel', to: last.city + ' Airport', details: '',
+            vehiclePrice: null, avgPrice: null, priceMissing: true, isManual: false });
+    }
+    return out;
+}
+// ==== D8 MANUAL CITY END ====
+
 function addCityToRoute() {
     const rawCity  = document.getElementById('cityInput').value.trim();
     const checkin  = document.getElementById('checkinInput').value;
@@ -6908,18 +7036,25 @@ function addCityToRoute() {
 
     // Exact-match validation — case-insensitive lookup against master city list
     const matched = _cityCheckPool_().find(c => c.toLowerCase() === rawCity.toLowerCase());
-    if (!matched) {
-        showToast(masterCities.length
-            ? `"${rawCity}" not found — please select a city from the list`
-            : 'City list failed to load — please reload the page', 'error');
-        return;
+    // D8 manual city: a city that isn't live (or isn't in the catalogue) can join a BUILT quote, priced by hand.
+    let _mcAdd = false;
+    if (!matched || !_isLaunchCity(matched)) {
+        const _mcName = tsManualCityName_(rawCity, matched);
+        if (!LAUNCH_CITIES_AUTHORITATIVE) {   // the live list didn't load: today's messages, never a manual city
+            showToast(!matched
+                ? (masterCities.length ? `"${rawCity}" not found — please select a city from the list` : 'City list failed to load — please reload the page')
+                : getComingSoonMessage(matched), 'error');
+            return;
+        }
+        if (isFirst || !(Array.isArray(currentPlan) && currentPlan.length)) {
+            showToast(`"${_mcName}" isn’t a live destination. Build the quote with live cities first, then add ${_mcName} as a manual city.`, 'error');
+            return;
+        }
+        if (window._tsMcConfirmed !== _mcName) { tsAskManualCity_(_mcName); return; }
+        window._tsMcConfirmed = null;
+        _mcAdd = true;
     }
-    // ── 2026-04-23 Launch whitelist gate ──
-    if (!_isLaunchCity(matched)) {
-        showToast(getComingSoonMessage(matched), 'error');
-        return;
-    }
-    const city = matched; // use canonical casing from master
+    const city = _mcAdd ? tsManualCityName_(rawCity, matched) : matched; // use canonical casing from master
 
     // Nights: from the form dates when both are given; otherwise carry the previous
     // stop's nights (subsequent quick-add) as a sensible default.
@@ -6933,12 +7068,13 @@ function addCityToRoute() {
         // Blank cin/cout → _cascadeRouteDates fills the check-in from the previous stop's
         // checkout (its blank-guard leaves any already-set date untouched). Append at the
         // end (no sort — the cascade orders dates contiguously).
-        selectedRoute.push({ id: Date.now(), city, cin: '', cout: '', nights });
+        selectedRoute.push(_mcAdd ? { id: Date.now(), city, cin: '', cout: '', nights, manualCity: true } : { id: Date.now(), city, cin: '', cout: '', nights });
     }
     document.getElementById('cityInput').value = '';
     closeCityDropdown();
-    fetchCityIntelligence(city);
+    if (!_mcAdd) fetchCityIntelligence(city);
     _cascadeRouteDates(0); // fire cascade on add so the new stop's dates chain (its tail re-renders)
+    if (_mcAdd) tsAddManualCityToPlan_(selectedRoute[selectedRoute.length - 1]);   // D8: joins the built quote, nothing rebuilt
 }
 
 // Cascade check-in/out forward from the changed city after a start-date or nights edit.
@@ -6964,7 +7100,7 @@ function _cascadeRouteDates(changedIndex) {
 }
 
 function renderRouteInputs() {
-    _ensureData_(selectedRoute.map(r => r.city), true).catch(() => {});   // P0 STARTUP-PERCITY + DATA-CACHE-01 option 1: the route's cities, transfers and trains (one bundle when all are needed)
+    _ensureData_(selectedRoute.filter(r => !r.manualCity).map(r => r.city), true).catch(() => {});   // P0 STARTUP-PERCITY + DATA-CACHE-01 option 1: the route's cities, transfers and trains (one bundle when all are needed); D8: a manual city has no catalogue data
     document.getElementById('routeList').innerHTML = selectedRoute.map((r, i) => {
         const fmt = d => d ? new Date(d).toLocaleDateString('en-GB', {day:'2-digit', month:'short'}) : '';
         const dates = (r.cin && r.cout) ? fmt(r.cin) + ' – ' + fmt(r.cout) : '';
@@ -6973,7 +7109,7 @@ function renderRouteInputs() {
         // (Quick Quote build, saved-itinerary open, revert) — fetchCityIntelligence
         // re-renders on return; the !== undefined guard there stops any re-fetch loop.
         const key = r.city.toLowerCase();
-        if (cityIntelligenceCache[key] === undefined) {
+        if (!r.manualCity && cityIntelligenceCache[key] === undefined) {   // D8: no archive fetch for a manual city
             fetchCityIntelligence(r.city);  // async, re-renders on return
         }
         const intel = cityIntelligenceCache[key] || null;
@@ -6987,7 +7123,7 @@ function renderRouteInputs() {
         const _pill = (label, val) => (val !== '' && val !== null && val !== undefined && val !== 0)
             ? `<span style="font-size:8px;background:var(--white);border:1px solid var(--border2);border-radius:10px;padding:2px 8px;color:var(--ink3);white-space:nowrap;">${label}: <b>${val}</b></span>`
             : '';
-        const banner = (intel && intel.found && (_iq > 0 || intel.tourCount > 0))
+        const banner = r.manualCity ? tsManualCityRouteNote_() : (intel && intel.found && (_iq > 0 || intel.tourCount > 0))
             ? `<div style="background:var(--cream2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;margin-top:8px;">
                  <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:${intel.nextCity ? '6px' : '0'};">
                    ${_iq > 0 ? `<span style="font-size:8px;background:var(--terra-bg);border:1px solid var(--terra-b);border-radius:10px;padding:2px 8px;color:var(--terra);white-space:nowrap;">📊 <b>${_fmtQ}</b> quotes</span>` : ''}
@@ -7647,6 +7783,8 @@ function tsCarDayText_(kind, city, nextCity, dayDate, dflt) {
     if (!sd || !Array.isArray(sd.segments) || !sd.segments.length) return dflt;
     const iso = _cdIso_(dayDate);
     if (!iso) return dflt;
+    const _coStay = (Array.isArray(currentPlan) ? currentPlan : []).find(p => p && p.city === city && String(p.cout || '').slice(0, 10) === iso);   // MEAL-LINE
+    const _co = tsCheckOutWords_(_coStay && _coStay.hotel ? _coStay.hotel.meals : '');
     const d10 = x => String(x || '').slice(0, 10);
     const c = _cdN_(city), n = _cdN_(nextCity);
     const segs = sd.segments;
@@ -7677,17 +7815,17 @@ function tsCarDayText_(kind, city, nextCity, dayDate, dflt) {
         if (driveFrom) {
             const t = (typeof tsFmtDuration_ === 'function' && driveFrom.hours != null && isFinite(Number(driveFrom.hours))) ? tsFmtDuration_(Number(driveFrom.hours)) : '';
             // AU + NZ test trips 31 Oct (NZ-A, NZ-C): the car is picked up in this city the morning the client leaves — say so
-            if (pick) return `After breakfast check out, pick up your car at ${E(_cdPlace_(pick, 'pick', city))} and drive to ${E(nextCity || driveFrom.to)}${t ? ' (≈' + E(t) + ')' : ''}`;
-            return `After breakfast check out and drive to ${E(nextCity || driveFrom.to)}${t ? ' (≈' + E(t) + ')' : ''}`;
+            if (pick) return `${_co}, pick up your car at ${E(_cdPlace_(pick, 'pick', city))} and drive to ${E(nextCity || driveFrom.to)}${t ? ' (≈' + E(t) + ')' : ''}`;
+            return `${_co} and drive to ${E(nextCity || driveFrom.to)}${t ? ' (≈' + E(t) + ')' : ''}`;
         }
-        if (drop) return `After breakfast check out and drop off your car at ${E(_cdPlace_(drop, 'drop', city))}`;
+        if (drop) return `${_co} and drop off your car at ${E(_cdPlace_(drop, 'drop', city))}`;
         return dflt;
     }
     if (kind === 'last') {
         // #188 AU test 29 Oct: a car dropped in the city still leaves the transfer to the airport (kept in section 03) — say so
         const _airDrop = drop && (String(drop.dropPoint || '') === 'Airport' || /airport/i.test(String(drop.dropPlace || '')));
-        if (drop && !_airDrop) return `After breakfast check out, drop off your car at ${E(_cdPlace_(drop, 'drop', city))} and transfer to the airport, tour ends`;
-        if (drop) return `After breakfast check out and drop off your car at ${E(_cdPlace_(drop, 'drop', city))}, tour ends`;
+        if (drop && !_airDrop) return `${_co}, drop off your car at ${E(_cdPlace_(drop, 'drop', city))} and transfer to the airport, tour ends`;
+        if (drop) return `${_co} and drop off your car at ${E(_cdPlace_(drop, 'drop', city))}, tour ends`;
         return dflt;
     }
     return dflt;
@@ -8201,7 +8339,7 @@ function addToursWithBudget(extraBudgetTotal) {
 
         for (const tour of candidates) {
             const linePerPax = Number(tour.price) || 0;
-            const lineTotal  = linePerPax * totalPax;
+            const lineTotal  = tsTourCost_(tour, totalPax);
             if (lineTotal <= 0) continue;
             if (lineTotal > cityRemaining) continue;
             const day = pickDay();
@@ -8209,6 +8347,7 @@ function addToursWithBudget(extraBudgetTotal) {
             cityBlock.sights.push({
                 info:             tour.info,
                 price:            linePerPax,
+                ...(tour.price_basis ? { price_basis: tour.price_basis } : {}),   // price basis (packet item 1)
                 category:         tour.category || '',
                 duration:         tour.duration || '',
                 tags:             tour.tags || '',
@@ -8330,7 +8469,7 @@ function runOptimizer(reoptimizeHotels = false, reoptimizeSights = false, skipRo
     currentPlan.forEach(route => {
         if (route.hotel && route.isHotelManual) spentHotelBudget += calculateHotelPrice(Number(route.hotel.cost), route.nights);
         else systemHotelCitiesCount++;
-        if (route.sights) route.sights.forEach(s => { if (s.isManual) spentSightBudget += Number(s.price) * paxCount; });
+        if (route.sights) route.sights.forEach(s => { if (s.isManual) spentSightBudget += tsTourCost_(s, paxCount); });
     });
     // FIX: first run — currentPlan is empty so systemHotelCitiesCount=0 → hCapPerSystemCity=0 → cheapest hotel picked.
     // Use total route count so budget divides correctly on first Generate Quote click.
@@ -8493,7 +8632,7 @@ function runOptimizer(reoptimizeHotels = false, reoptimizeSights = false, skipRo
             let usedAttrTags    = new Set(finalSights.flatMap(s => getAttractionTags(s)));
             let usedAttrBigrams = new Set(finalSights.flatMap(s => getAttractionBigrams(s.info)));
             let usedSigWordSets = finalSights.map(s => getSigWords(s.info));
-            let totalSpent      = finalSights.reduce((sum, s) => sum + Number(s.price) * paxCount, 0);
+            let totalSpent      = finalSights.reduce((sum, s) => sum + tsTourCost_(s, paxCount), 0);
 
             // Time-of-day slot: 1 = morning, 2 = afternoon, 3 = evening/night.
             // Used to prevent two same-slot tours on the same day (e.g. two morning walks).
@@ -8558,7 +8697,7 @@ function runOptimizer(reoptimizeHotels = false, reoptimizeSights = false, skipRo
                     if (overlap >= 4) { _log('sigword:'+hits.join(',')); return false; }
                 }
                 if (dayHours + getTourHours(s) > maxHours) { _log('hours:'+dayHours+'+'+getTourHours(s)+'>'+maxHours); return false; }
-                if (!ignoreBudget && totalSightBudget > 0 && (totalSpent + Number(s.price) * paxCount) > totalSightBudget) { _log('budget:'+totalSpent+'+'+(Number(s.price)*paxCount)+'>'+totalSightBudget); return false; }
+                if (!ignoreBudget && totalSightBudget > 0 && (totalSpent + tsTourCost_(s, paxCount)) > totalSightBudget) { _log('budget:'+totalSpent+'+'+(Number(s.price)*paxCount)+'>'+totalSightBudget); return false; }
                 return true;
             };
 
@@ -8568,8 +8707,8 @@ function runOptimizer(reoptimizeHotels = false, reoptimizeSights = false, skipRo
                 getAttractionTags(s).forEach(t => usedAttrTags.add(t));
                 getAttractionBigrams(s.info).forEach(b => usedAttrBigrams.add(b));
                 usedSigWordSets.push(getSigWords(s.info));
-                totalSpent += Number(s.price) * paxCount;
-                _globalSightSpent += Number(s.price) * paxCount;
+                totalSpent += tsTourCost_(s, paxCount);
+                _globalSightSpent += tsTourCost_(s, paxCount);
             };
 
             // Pick best-rated tour matching a type filter for the slot phase
@@ -8716,7 +8855,7 @@ function runOptimizer(reoptimizeHotels = false, reoptimizeSights = false, skipRo
         let spent = 0;
         const usedNames = new Set();
         currentPlan.forEach(r => (r.sights || []).forEach(s => {
-            spent += Number(s.price) * paxCount;
+            spent += tsTourCost_(s, paxCount);
             usedNames.add(s.info);
         }));
         const budgetCap = sBudgetTotal;
@@ -9059,7 +9198,18 @@ function tsSplitFromTo_(s) {
 }
 // fix 4: the day-by-day line on a city change. rows = the rows section 03 shows (priced + 'Price on request');
 // a row counts when it is in that city, on that day (yyyy-mm-dd), and of that kind (into the city / hotel to airport).
-function tsDayXferLine_(kind, city, iso, rows) {
+// MEAL-LINE (owner 21 Nov, CC on #207): the check-out morning says "After breakfast" only when the stay being checked out of includes
+// breakfast (that city's hotel meal plan). Room Only, No Meal, blank or unknown say "Check out". Off-switch MEALLINE: tsMealLineOff_ (one per side).
+function tsHasBreakfast_(meals) {
+  var m = String(meals == null ? '' : meals).toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!m || /\b(room only|no meals?|without breakfast|no breakfast|breakfast (?:is )?not included|excl(?:\.|uding)? breakfast)\b/.test(m)) return false;
+  return /\b(breakfast|b ?& ?b|bb|half board|full board|all[- ]inclusive|hb|fb|ai)\b/.test(m);
+}
+function tsCheckOutWords_(meals) {
+  var off = (typeof tsMealLineOff_ === 'function') && tsMealLineOff_();
+  return (off || tsHasBreakfast_(meals)) ? 'After breakfast check out' : 'Check out';
+}
+function tsDayXferLine_(kind, city, iso, rows, meals) {
   var n = function (x) { return String(x == null ? '' : x).trim().toLowerCase(); };
   var K = kind === 'arrive' ? { arrival: 1, flight_arrival: 1 } : { departure: 1, flight_departure: 1 };
   var day = String(iso == null ? '' : iso).slice(0, 10);
@@ -9067,9 +9217,13 @@ function tsDayXferLine_(kind, city, iso, rows) {
     return !!t && K[t.leg] === 1 && n(t.city) === n(city) && String(t.date == null ? '' : t.date).slice(0, 10) === day;
   });
   if (kind === 'arrive') return hit ? 'Arrive in ' + city + ', take a transfer to your hotel' : 'Arrive in ' + city + ' and check in to your hotel';
-  return hit ? 'After breakfast check out and transfer to the airport' : 'After breakfast check out and proceed to your next city';
+  return hit ? tsCheckOutWords_(meals) + ' and transfer to the airport' : tsCheckOutWords_(meals) + ' and proceed to your next city';
 }
 // ==== TS-DAY-LINES v1 END ====
+// MEAL-LINE switch, page side: true = today's wording ("After breakfast" on every check-out). Flip together with the PDF's
+// PACKET_SWITCH_OFF word MEALLINE, so screen and PDF always say the same thing.
+const TS_MEALLINE_OFF = false;
+function tsMealLineOff_() { return TS_MEALLINE_OFF === true; }
 // Page only (owner 11 Nov): the rows section 03 shows; the leg icon (fix a); the price gate of "Add Train / Ferry / Bus" (fix 2).
 function tsDayXferRows_() {
   return (typeof selectedTransfers !== 'undefined' && Array.isArray(selectedTransfers) ? selectedTransfers : [])
@@ -9210,7 +9364,7 @@ function renderTables() {
 
         hHtml += `
         <tr class="border-b">
-            <td class="p-2 border whitespace-nowrap"><span class="city-tag">${item.city}</span></td>
+            <td class="p-2 border whitespace-nowrap"><span class="city-tag">${item.city}</span>${item.manualCity ? tsManualCityTag_() : ''}</td>
             <td class="p-2 border text-center font-bold" style="font-size:13px;">${formatDate(item.cin)}</td>
             <td class="p-2 border text-center font-bold" style="font-size:13px;">${formatDate(item.cout)}</td>
             <td class="text-center p-2 border"><span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--cream3);font-size:13px;font-weight:800;color:var(--ink2);">${_nights}</span></td>
@@ -9218,7 +9372,7 @@ function renderTables() {
                 <textarea onchange="(currentPlan[${planIdx}].hotel||(currentPlan[${planIdx}].hotel={})).name = this.value; if (tsSyncEndLegsToPlan_() && typeof renderTables === 'function') renderTables();"
                     class="pdf-input w-full bg-transparent outline-none uppercase font-bold resize-none overflow-hidden"
                     style="font-size:13px;"
-                    rows="1">${_h.name || ''}</textarea>
+                    rows="1"${item.manualCity ? ' placeholder="Type the hotel name"' : ''}>${_h.name || ''}</textarea>${item.manualCity ? tsMcPhonePrice_(planIdx, hotelCostTotal, _nights, config.pricingFactor) : ''}
                 <div style="font-size:10px;color:#64748b;font-style:italic;line-height:1.2;margin-top:1px;">or similar</div>
                 ${starLine}
             </td>
@@ -9226,7 +9380,7 @@ function renderTables() {
                 <textarea onchange="(currentPlan[${planIdx}].hotel||(currentPlan[${planIdx}].hotel={})).meals = this.value"
                     class="pdf-input w-full bg-transparent outline-none resize-none overflow-hidden"
                     style="font-size:11px;color:#7c5f3a;font-weight:600;"
-                    rows="1" placeholder="Meals">${mealsLine}</textarea>
+                    rows="1" placeholder="${item.manualCity ? 'Type the meal plan' : 'Meals'}">${mealsLine}</textarea>
                 ${roomWrapOpen}<textarea onchange="var _hh=currentPlan[${planIdx}].hotel||(currentPlan[${planIdx}].hotel={}); _hh.roomType = this.value; _hh.type = this.value"
                     class="pdf-input w-full bg-transparent outline-none resize-none overflow-hidden"
                     style="${roomTaStyle}"
@@ -9236,13 +9390,13 @@ function renderTables() {
                 <div class="flex items-center justify-center">
                     <span style="font-weight:bold;font-size:13px;color:var(--terra);flex-shrink:0;margin-right:2px;">₹</span>
                     ${_isPriceMissing_(hotelCostTotal) ? _priceMissingBadge_() : ''}<input type="number" value="${_isPriceMissing_(hotelCostTotal) ? '' : hotelCostTotal}" placeholder="${_isPriceMissing_(hotelCostTotal) ? 'MISSING' : ''}" oninput="_pmSync_(this)"
-                        onchange="(currentPlan[${planIdx}].hotel||(currentPlan[${planIdx}].hotel={})).cost = Number(this.value)/(${_nights}*${config.pricingFactor}); calculateBudgetInvestment();"
+                        onchange="(currentPlan[${planIdx}].hotel||(currentPlan[${planIdx}].hotel={})).cost = tsMcHandPrice_(this, ${item.manualCity ? 1 : 0})/(${_nights}*${config.pricingFactor}); calculateBudgetInvestment();"
                         class="pdf-input text-right bg-transparent outline-none font-bold"
                         style="width:70px;border:none;flex-shrink:0;font-size:13px;color:var(--terra);">
                 </div>
             </td>
             <td class="no-print p-2 border text-center w-16">
-                <button onclick="openHotelSwap(${item.id})" class="tbl-action-btn">Swap</button>
+                ${item.manualCity ? '<span class="ts-mc-byhand" title="Manual city: type the hotel and its total price in this row">by hand</span>' : `<button onclick="openHotelSwap(${item.id})" class="tbl-action-btn">Swap</button>`}
             </td>
         </tr>`;
 
@@ -9265,7 +9419,7 @@ function renderTables() {
                 topLines += `<div class="day-note-arrive">${tsCarDayText_('arrive', item.city, null, curDate, tsDayXferLine_('arrive', item.city, item.cin, tsDayXferRows_()))}</div>`;   // #231 fix 4 + #188
             }
             if (isCheckoutToNext) {
-                bottomLines += `<div class="day-note-depart">${tsCarDayText_('leave', item.city, currentPlan[planIdx + 1].city, curDate, tsDayXferLine_('leave', item.city, item.cout, tsDayXferRows_()))}</div>`;   // #231 fix 4 + #188
+                bottomLines += `<div class="day-note-depart">${tsCarDayText_('leave', item.city, currentPlan[planIdx + 1].city, curDate, tsDayXferLine_('leave', item.city, item.cout, tsDayXferRows_(), (item.hotel || {}).meals))}</div>`;   // #231 fix 4 + #188
                 // Build train connector inline (same-day event, not a separate row)
                 const _nextCity = currentPlan[planIdx + 1].city;
                 // P0 missing leg: the shared TS_LEG_MATCH rule (same as the PDF), never a silent 'Travel from'
@@ -9290,7 +9444,7 @@ function renderTables() {
                 }
             }
             if (isLastDayOfTrip) {
-                bottomLines += `<div class="day-note-depart">${tsCarDayText_('last', item.city, null, curDate, 'After breakfast check out and transfer to the airport, tour ends')}</div>`;   // #188
+                bottomLines += `<div class="day-note-depart">${tsCarDayText_('last', item.city, null, curDate, tsCheckOutWords_((item.hotel || {}).meals) + ' and transfer to the airport, tour ends')}</div>`;   // #188
             }
 
             const _catEmoji = c => tsActivityIcon_(c);   // Batch 1 card 5: the shared tour icon (= the client PDF)
@@ -9358,7 +9512,7 @@ function renderTables() {
                 const _ownsEnh   = (_actIdx === _enhAttachIdx);
                 const _rowStyle  = _ownsEnh ? ' style="border-radius:8px 8px 0 0;border-bottom-color:#F4EDE3;margin-bottom:0;"' : '';
                 const _rowFooter = _ownsEnh ? _enhFooterHtml() : '';
-                const sTotal = Math.round(s.price * config.totalPax);
+                const sTotal = Math.round(tsTourCost_(s, config.totalPax));
                 const sMiss  = _isPriceMissing_(s.price, s._swissPassPriced);   // BRIEF 2: ₹0 = MISSING
                 const cat    = s.category ? `<span class="act-cat">${s.category}</span>` : '';
                 const dur    = s.duration ? `<span class="act-dur">${s.duration}</span>` : '';
@@ -9374,11 +9528,11 @@ function renderTables() {
                             class="pdf-input bg-transparent outline-none font-medium resize-none overflow-hidden"
                             style="flex:1;min-width:80px;font-size:13px;"
                             rows="1">${s.info}</textarea>
-                        ${passBadge}${cat}${dur}
+                        ${passBadge}${cat}${dur}${tsGroupNote_(s)}
                     </div>
                     <div class="price-col flex items-center whitespace-nowrap ml-2 justify-end" style="color:var(--terra);font-weight:800;font-size:13px;">
                         ₹${sMiss ? _priceMissingBadge_() : ''}<input type="number" value="${sMiss ? '' : sTotal}" placeholder="${sMiss ? 'MISSING' : ''}" oninput="_pmSync_(this)"
-                            onchange="currentPlan[${planIdx}].sights[${sIdx}].price = Number(this.value)/${config.totalPax}; calculateBudgetInvestment();"
+                            onchange="currentPlan[${planIdx}].sights[${sIdx}].price = Number(this.value) / (tsTourPriceOnce_(currentPlan[${planIdx}].sights[${sIdx}]) ? 1 : ${config.totalPax}); calculateBudgetInvestment();"
                             class="pdf-input text-right bg-transparent outline-none font-bold" style="width:70px;color:var(--terra);border:none;font-size:13px;">
                     </div>
                     <button onclick="openSightSwap(${item.id},'${s.instanceId}',${d})" class="no-print flex-shrink-0"
@@ -9607,6 +9761,31 @@ function renderTables() {
 // =============================================================
 // BUDGET CALCULATION
 // =============================================================
+// ==== TS-PRICE-BASIS v1 (packet item 1, 21 Nov) — byte-identical twin: page + PDFGenerator.gs ====
+// A tour row priced for the whole group or vehicle (Price_Basis PRIVATE_OR_VEHICLE / PER_GROUP / PER_VEHICLE / PER_UNIT) costs its
+// price ONCE. PER_PERSON, blank and NEEDS_EYES_UNCLEAR (until CC rules on #276: a quote is never low) cost price x people, as today.
+// Off-switch PRICEBASIS (tsPriceBasisOff_, one per side): every tour x people, as today.
+function tsTourPriceOnce_(s) {
+  if (typeof tsPriceBasisOff_ === 'function' && tsPriceBasisOff_()) return false;
+  var b = String((s && s.price_basis) || '').trim().toUpperCase();
+  return b === 'PRIVATE_OR_VEHICLE' || b === 'PER_GROUP' || b === 'PER_VEHICLE' || b === 'PER_UNIT';
+}
+function tsTourCost_(s, pax) {
+  return tsTourPriceOnce_(s) ? Number(s.price) : Number(s.price) * pax;
+}
+// ==== TS-PRICE-BASIS v1 END ====
+// PRICEBASIS switch, page side: true = every tour x people, as today. Flip together with the word PRICEBASIS in
+// PACKET_SWITCH_OFF (engine + PDF), so the screen, the engine and the PDF always agree.
+const TS_PRICEBASIS_OFF = false;
+function tsPriceBasisOff_() { return TS_PRICEBASIS_OFF === true; }
+// Group-price note (Mihir + Pranav, 21 Nov): display only, page only, never on the client PDF and hidden when printing. A tour priced
+// once for the group says so, so a rep checks before quoting a big group on one vehicle's price. No limit, no block, the price is
+// as the rule gives it. Under the same switch: tsTourPriceOnce_ is false when PRICEBASIS is off. When CC's Viator export gives the
+// maximum group size, this note can show it.
+const TS_GROUP_NOTE = 'Group price \u2013 max group size not confirmed yet';
+function tsGroupNote_(s) {
+  return tsTourPriceOnce_(s) ? '<span class="ts-group-note no-print" style="font-size:10px;font-weight:700;color:#8a5a00;background:#fff4d6;border:1px solid #f0d48a;border-radius:9px;padding:1px 7px;white-space:nowrap;" title="One price covers the whole group or vehicle. The maximum group size is not confirmed yet.">' + TS_GROUP_NOTE + '</span>' : '';
+}
 function calculateBudgetInvestment() {
     try { renderPriceGapBanner(); } catch (e) { console.warn('[priceGapBanner]', e); }   // BRIEF 2 — every price edit + every renderTables lands here
     const config = getTravelConfigs();
@@ -9616,7 +9795,7 @@ function calculateBudgetInvestment() {
     let hNet = 0, sNet = 0;
     currentPlan.forEach(p => {
         hNet += calculateHotelPrice(Number(p.hotel?.cost) || 0, p.nights);
-        sNet += (p.sights || []).reduce((sum, s) => sum + Number(s.price) * totalPax, 0);
+        sNet += (p.sights || []).reduce((sum, s) => sum + tsTourCost_(s, totalPax), 0);
     });
 
     const tNet  = selectedTransfers.reduce((sum, t) => sum + (Number(t.vehiclePrice || t.avgPrice) || 0), 0);
@@ -9904,7 +10083,7 @@ function _priceGapFlags_(plan, transfers, intercity, totalPax) {
     });
     var miss = [];
     plan.forEach(function (c) {
-        if (c.hotel && _isPriceMissing_(c.hotel.cost)) miss.push('Hotel · ' + (c.city || ''));
+        if ((c.hotel || c.manualCity) && _isPriceMissing_((c.hotel || {}).cost)) miss.push('Hotel · ' + (c.city || '') + (c.manualCity ? ' (manual city)' : ''));   // D8
         (c.sights || []).forEach(function (s) { if (_isPriceMissing_(s.price, s._swissPassPriced)) miss.push(String(s.info || 'Tour')); });
     });
     transfers.forEach(function (t) { if (!(tPrice(t) > 0)) miss.push('Transfer · ' + (t.city || '')); });
@@ -10503,7 +10682,7 @@ async function onAutoBuildQuote() {
     const origLabel = btn.innerHTML;
     btn.innerHTML = '<span class="animate-spin inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full"></span> Building…';
     _calcBuildStart_(); tsSdBuildStart_();   // NZ-SD bug 1: the previous quote's car rows come off the screen now  // CARD 6: the previous quote's "Client sees on PDF" total comes off the screen now
-    try { await _ensureData_(selectedRoute.map(r => r.city), true); }   // P0 STARTUP-PERCITY
+    try { await _ensureData_(selectedRoute.filter(r => !r.manualCity).map(r => r.city), true); }   // P0 STARTUP-PERCITY; D8: no catalogue data for a manual city
     catch (e) { btn.disabled = false; btn.innerHTML = origLabel; _calcBuildEnd_(); tsSdBuildEnd_();
                 showToast('Could not load hotels and tours for this route — please try again', 'error'); return; }
 
@@ -10513,7 +10692,7 @@ async function onAutoBuildQuote() {
     const monthStr = firstCin ? new Date(firstCin).toLocaleString('en-US', { month: 'long' }) : '';
 
     const params = {
-        cities: selectedRoute.map(function(r) {
+        cities: selectedRoute.filter(function (r) { return !r.manualCity; }).map(function(r) {   // D8: manual cities are not sent to the engine
             return { city: r.city, nights: r.nights, cin: r.cin, cout: r.cout, id: r.id };
         }),
         adults: cfg.adults,
@@ -10542,7 +10721,8 @@ async function onAutoBuildQuote() {
             return;
         }
 
-        const transformed = transformEngineResult(data, selectedRoute, cfg);
+        const _tsMcKeep = (currentPlan || []).filter(function (p) { return p && p.manualCity; });   // D8: kept as typed
+        const transformed = transformEngineResult(data, selectedRoute.filter(function (r) { return !r.manualCity; }), cfg);
 
         // Back-fill legacy hidden budget fields. hotelBudget/sightBudget carry CLIENT-SIDE totals
         // (gross of markup + GST). Utilisation in calculateBudgetInvestment = grandTotal / (hotelBudget + sightBudget).
@@ -10558,6 +10738,7 @@ async function onAutoBuildQuote() {
         }
 
         currentPlan       = transformed.currentPlan;
+        if (selectedRoute.some(function (r) { return r.manualCity; })) { currentPlan = tsMergeManualCities_(currentPlan, _tsMcKeep); transformed.selectedTransfers = tsMcFixDeparture_(transformed.selectedTransfers, currentPlan); }   // D8
         selectedTransfers = transformed.selectedTransfers;
         window._tsXferVehOpts = tsSwapOptsByLeg_(data.transferVehicleOptions, selectedTransfers);   // SWAP-VEHICLES (clasp-dev #36)
         window._tsFxMissing = transformed.flightTransferMissing || null;   // C4 D-05NOV-FLIGHT-TRANSFERS
@@ -11290,8 +11471,8 @@ function openSightSwap(routeId, swapInstanceId, swapDay) {
 
 function renderSightModalWrapper(route, paxCount) {
     const allCitySights = (masterData.sights || []).filter(s => tourMatchesCity(s, route.city));
-    const cityMaxPrice  = allCitySights.length > 0 ? Math.max(...allCitySights.map(s => Number(s.price) * paxCount)) : 50000;
-    const cityMinPrice  = allCitySights.length > 0 ? Math.min(...allCitySights.map(s => Number(s.price) * paxCount)) : 0;
+    const cityMaxPrice  = allCitySights.length > 0 ? Math.max(...allCitySights.map(s => tsTourCost_(s, paxCount))) : 50000;
+    const cityMinPrice  = allCitySights.length > 0 ? Math.min(...allCitySights.map(s => tsTourCost_(s, paxCount))) : 0;
     const categories    = [...new Set(allCitySights.map(s => s.category).filter(Boolean))].sort();
     document.getElementById('modalContent').innerHTML = `
         <div id="sightControls" style="background:#faf7f2;border-bottom:1px solid #e8ddd0;" class="flex-shrink-0">
@@ -11386,7 +11567,7 @@ function _buildSightAddBtn(routeId, nights, info) {
 
 // Build a single available-tour row (called at module level — no closure dependency)
 function _buildSightRow(s, routeId, nights, paxCount, highlight) {
-    const price = Math.round(Number(s.price) * paxCount);
+    const price = Math.round(tsTourCost_(s, paxCount));
     const fmtP  = '\u20b9' + price.toLocaleString('en-IN');
     const catHtml = s.category ? '<span class="act-cat">' + s.category + '</span>' : '';
     const durHtml = s.duration ? '<span class="act-dur">' + s.duration + '</span>' : '';
@@ -11397,7 +11578,7 @@ function _buildSightRow(s, routeId, nights, paxCount, highlight) {
         + '<div style="flex:1;min-width:0;">'
         + '<div style="font-size:12px;font-weight:600;color:#2c1810;line-height:1.4;">' + s.info + '</div>'
         + '<div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;align-items:center;">'
-        + catHtml + durHtml
+        + catHtml + durHtml + tsGroupNote_(s)
         + '<span style="font-size:11px;font-weight:700;color:#b85c38;">' + fmtP + '</span>'
         + '</div></div>'
         + _buildSightAddBtn(routeId, nights, s.info)
@@ -11416,7 +11597,7 @@ function filterSightsInModal(routeId) {
     const alreadyPicked = new Set((route.sights || []).map(s => s.info));
 
     const filtered = allCitySights.filter(s => {
-        const tp = Number(s.price) * paxCount;
+        const tp = tsTourCost_(s, paxCount);
         return !alreadyPicked.has(s.info)
             && s.info.toLowerCase().includes(searchTerm)
             && tp >= minPrice && tp <= maxPrice
@@ -11611,8 +11792,8 @@ function openAddTourDirect(planIdx, dayIdx, city, dateStr) {
 
     const allCitySights = (masterData.sights || []).filter(s => tourMatchesCity(s, city));
     const paxCount      = getPaxCount();
-    const cityMax = allCitySights.length > 0 ? Math.max(...allCitySights.map(s => Number(s.price) * paxCount)) : 50000;
-    const cityMin = allCitySights.length > 0 ? Math.min(...allCitySights.map(s => Number(s.price) * paxCount)) : 0;
+    const cityMax = allCitySights.length > 0 ? Math.max(...allCitySights.map(s => tsTourCost_(s, paxCount))) : 50000;
+    const cityMin = allCitySights.length > 0 ? Math.min(...allCitySights.map(s => tsTourCost_(s, paxCount))) : 0;
     const cats    = [...new Set(allCitySights.map(s => s.category).filter(Boolean))].sort();
 
     let catPills = '<button onclick="selectAddTourCat(this,\'\')" class="cat-pill warm-pill active">All</button>';
@@ -11666,7 +11847,7 @@ function renderAddTourList() {
     const alreadyPicked = new Set((currentPlan[planIdx]?.sights || []).map(s => s.info));
 
     const filtered = allCitySights.filter(s => {
-        const tp = Number(s.price) * paxCount;
+        const tp = tsTourCost_(s, paxCount);
         return !alreadyPicked.has(s.info)
             && s.info.toLowerCase().includes(q)
             && tp >= minP && tp <= maxP
@@ -11735,7 +11916,7 @@ function renderAddTourList() {
 // Single-click "+ Add" button for the Add Tour modal (day is already known)
 function _buildAddRow(s, planIdx, dayIdx, paxCount, highlight) {
     const k     = _sprKey(s.info);
-    const price = Math.round(Number(s.price) * paxCount);
+    const price = Math.round(tsTourCost_(s, paxCount));
     const fmtP  = '\u20b9' + price.toLocaleString('en-IN');
     const catH  = s.category ? '<span class="act-cat">' + s.category + '</span>' : '';
     const durH  = s.duration ? '<span class="act-dur">' + s.duration + '</span>' : '';
@@ -11746,7 +11927,7 @@ function _buildAddRow(s, planIdx, dayIdx, paxCount, highlight) {
         + '<div style="flex:1;min-width:0;">'
         + '<div style="font-size:12px;font-weight:600;color:#2c1810;line-height:1.4;">' + s.info + '</div>'
         + '<div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap;align-items:center;">'
-        + catH + durH
+        + catH + durH + tsGroupNote_(s)
         + '<span style="font-size:11px;font-weight:700;color:#b85c38;">' + fmtP + '</span>'
         + '</div></div>'
         + '<button onclick="confirmAddTour(' + planIdx + ',' + dayIdx + ',window._spr[\'' + k + '\'])" '
@@ -11777,10 +11958,28 @@ function confirmAddTour(planIdx, dayIdx, info) {
     showToast("Tour added!", "success");
 }
 
+// D8 (Yasser 20 Nov, F2): a hand price must be above ₹0; an empty box is allowed (it stays MISSING, never ₹0)
+function tsMcPriceOk_(raw) { return raw === undefined || raw === null || String(raw).trim() === '' || Number(raw) > 0; }
+var TS_MC_PRICE_MSG = 'Enter a price above ₹0, or leave it empty (it stays MISSING).';
+// the hotel Total Stay box: a manual city's row refuses 0 and below (box cleared, MISSING); a live city's row is today's Number()
+function tsMcHandPrice_(el, manual) {
+    var raw = el ? el.value : '';
+    if (manual && !tsMcPriceOk_(raw)) { if (el) el.value = ''; if (typeof showToast === 'function') showToast(TS_MC_PRICE_MSG, 'error'); return 0; }
+    return Number(raw);
+}
+// D8 (Yasser 20 Nov, F1): on a phone the table hides Total Stay, so a manual city's hotel row gets its own price box under the name
+function tsMcPhonePrice_(planIdx, total, nights, pf) {
+    var miss = _isPriceMissing_(total);
+    return '<div class="ts-mc-phone-price"><span class="ts-mc-pp-lab">Total stay ₹</span>' + (miss ? _priceMissingBadge_() : '')
+      + '<input type="number" min="1" inputmode="numeric" aria-label="Total stay price" value="' + (miss ? '' : total) + '" placeholder="' + (miss ? 'MISSING' : '') + '"'
+      + ' onchange="(currentPlan[' + planIdx + '].hotel||(currentPlan[' + planIdx + '].hotel={})).cost = tsMcHandPrice_(this, 1)/(' + nights + '*' + pf + '); calculateBudgetInvestment(); if (typeof renderTables === \'function\') renderTables();"'
+      + ' class="pdf-input"></div>';
+}
 function addManualTourDirect(planIdx, dayIdx) {
     const name  = document.getElementById('manualTourName')?.value.trim();
     const price = Number(document.getElementById('manualTourPrice')?.value) || 0;
     if (!name) { showToast("Please enter a tour name", "error"); return; }
+    if (currentPlan[planIdx] && currentPlan[planIdx].manualCity && !tsMcPriceOk_(document.getElementById('manualTourPrice')?.value)) { showToast(TS_MC_PRICE_MSG, 'error'); return; }   // D8 F2
     const cfg = getTravelConfigs();
     currentPlan[planIdx].sights.push({
         info:       name,
@@ -11950,7 +12149,8 @@ function openAddTransferDirect() {
     const allTransferCities = [...new Set((masterData.transfers || []).map(t => t.city).filter(Boolean))];
     const cities = (routeCitiesLower.size
         ? allTransferCities.filter(c => routeCitiesLower.has(c.toLowerCase()))
-        : allTransferCities).sort();
+        : allTransferCities).concat((selectedRoute || []).filter(function (r) { return r.manualCity; }).map(function (r) { return r.city; }))
+        .filter(function (c, i, a) { return a.indexOf(c) === i; }).sort();   // D8: a manual city can get a hand-typed transfer
 
     mc.innerHTML = `
         <div class="space-y-3">
@@ -12033,6 +12233,7 @@ function confirmAddTransfer() {
     const city  = document.getElementById('addTrCity')?.value || '';
     const date  = document.getElementById('addTrDate')?.value || '';
     if (!from || !to) { showToast("Enter From and To", "error"); return; }
+    if (tsIsManualCity_(city) && !tsMcPriceOk_(document.getElementById('addTrPrice')?.value)) { showToast(TS_MC_PRICE_MSG, 'error'); return; }   // D8 F2
     selectedTransfers.push({
         city, from, to,
         details:      '',
@@ -12357,7 +12558,7 @@ async function _processBillableActionInner(actionType, deliverFn) {
         return;
     }
     const payload  = _buildCurrentPayload();
-    const paxName  = _buildAutoSaveName();
+    const paxName  = tsWaSaveName_(_buildAutoSaveName());   // WAOPEN (#278): an opened bot quote keeps its own name
     let hash;
     try {
         hash = await computeFrontendHash(payload);
@@ -12405,7 +12606,7 @@ async function _processBillableActionInner(actionType, deliverFn) {
     const loadedBase    = _loadedFromName ? _loadedFromName.replace(/_V\d+$/i, '') : null;
     const isVersionBump = !!loadedBase && loadedBase === paxName &&
                           (state.max_version > 0 || !!state.last_saved_hash);
-    const yes1 = (isSaveAction && isVersionBump) ? await _confirmCreateNewVersion() : true;
+    const yes1 = (isSaveAction && isVersionBump && !window._tsOpenQid) ? await _confirmCreateNewVersion() : true;   // WAOPEN (#278): a bot quote is updated, never versioned
     if (yes1) {
         // BUG-3a — DUPLICATE ROW. This used to ALWAYS suffix _V{N+1}, so the very first manual
         // save appended a new row beside the base row that silent auto-save had already been
@@ -12422,13 +12623,13 @@ async function _processBillableActionInner(actionType, deliverFn) {
         // Billing is unaffected either way: the counter key is _stripPaxBase_(name)
         // (Code.gs:893-906), which peels both _V\d+ and the " x{pax}_{DDMmm}" tag, so base and
         // _V1 collapse to the SAME key. This changes which ROW is written, never what is charged.
-        const saveName = state.last_saved_hash
+        const saveName = (state.last_saved_hash && !window._tsOpenQid)   // WAOPEN (#278)
             ? `${paxName}_V${(state.max_version || 0) + 1}`
             : paxName;
         // Manual (billable) save — charges per counter inside saveItinerary — then deliver.
         const saveRes = await fetch(API_URL, {
             method: 'POST',
-            body: JSON.stringify({ action: 'saveItinerary', paxName: saveName, payload, savedBy: agent })
+            body: JSON.stringify({ action: 'saveItinerary', paxName: saveName, payload, savedBy: agent, openQuoteId: window._tsOpenQid || undefined })   // WAOPEN (#278): undefined = not sent
         });
         let result;
         try { result = await saveRes.json(); } catch(e) { result = { success: false, message: await saveRes.text() }; }
@@ -13037,7 +13238,7 @@ async function _autoSaveTick(force) {
   let _signalAutoSaveDone;
   _autoSaveDone = new Promise(function (res) { _signalAutoSaveDone = res; });
   try {
-    var saveName = (typeof _buildAutoSaveName === 'function') ? _buildAutoSaveName() : paxNameRaw.trim();
+    var saveName = tsWaSaveName_((typeof _buildAutoSaveName === 'function') ? _buildAutoSaveName() : paxNameRaw.trim());   // WAOPEN (#278)
     var payload  = (typeof _buildCurrentPayload === 'function') ? _buildCurrentPayload() : null;
     // v17.5: prefer the directly-set username; only fall back to _resolveAgentName.
     // Admin sessions can have _resolveAgentName return empty → save endpoint silently rejects.
@@ -13048,7 +13249,7 @@ async function _autoSaveTick(force) {
     console.log('[autoSaveTick] POSTing saveItinerary as', JSON.stringify({paxName: saveName, savedBy: agent, payload_keys: Object.keys(payload||{})}));
     var res = await fetch(API_URL, {
       method: 'POST',
-      body: JSON.stringify({ action: 'saveItinerary', paxName: saveName, payload: payload, savedBy: agent, silent: true })
+      body: JSON.stringify({ action: 'saveItinerary', paxName: saveName, payload: payload, savedBy: agent, silent: true, openQuoteId: window._tsOpenQid || undefined })   // WAOPEN (#278)
     });
     var rawText = await res.text();
     console.log('[autoSaveTick] raw response:', rawText.slice(0, 400));
