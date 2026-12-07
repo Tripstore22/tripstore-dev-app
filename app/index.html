@@ -2895,8 +2895,8 @@ input[type="date"]#quickStartDate:focus {
       </aside>
     </div>
     <footer class="page-footer">
-      <span><strong>Trip Store Agent Workspace</strong> · Your agency details stay yours.</span>
-      <span>Changes are saved to your TripStore account.</span>
+      <span><strong>Agent Workspace</strong> · Your agency details stay yours.</span>
+      <span>Changes are saved to your account.</span>
     </footer>
   </main>
   <div class="toast" id="mp-toast" role="status" aria-live="polite"></div>
@@ -17022,6 +17022,7 @@ async function tsMpLoad_() {
     tsMpSetLogo_(d.logoUrl || '');
     tsMpEl_('saveNote').classList.remove('on');
     tsMpUpdatePreview_();
+    tsMpTeamLock_(d);   // TEAMS: a member's agency-level fields are read-only
   } catch (e) { tsMpToast_('Could not load your profile. Please try again.', true); }
 }
 async function tsMpSave_(ev) {
@@ -17032,6 +17033,7 @@ async function tsMpSave_(ev) {
   var p = { logoUrl: tsMp.logoUrl, brandColor: tsMp.key, contactPhone: tsMpVal_('contactPhone'), contactEmail: tsMpVal_('contactEmail'),
     website: tsMpVal_('website'), agencyTagline: tsMpVal_('agencyTagline') };
   if (TS_MP_RENAME_ON) p.agencyName = tsMpVal_('agencyName');   // read-only for now: never sent
+  if (tsMp.team) p = { contactPhone: tsMpVal_('contactPhone'), contactEmail: tsMpVal_('contactEmail') };   // TEAMS: a member saves ONLY the contact phone and e-mail (the server refuses the rest)
   var btn = form.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
   try {
     var res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'saveAgentProfile', username: window.currentUsername || '', profile: p }) });
@@ -17040,7 +17042,7 @@ async function tsMpSave_(ev) {
     var was = tsMp.loaded || {}, held = [];
     if (!d.saved) {   // a server without the build part keeps these back: say so, never pretend
       if ('agencyName' in p && p.agencyName !== (was.agencyName || '')) held.push('agency name');
-      if (p.agencyTagline !== (was.agencyTagline || '')) held.push('tagline');
+      if (!tsMp.team && p.agencyTagline !== (was.agencyTagline || '')) held.push('tagline');
     }
     var note = tsMpEl_('saveNote');
     note.textContent = held.length ? 'Saved, except the ' + held.join(' and ') + ': changing ' + (held.length > 1 ? 'these is' : 'this is') + ' not switched on yet. Your other details are saved.' : '';
@@ -17054,6 +17056,40 @@ async function tsMpSave_(ev) {
     } catch (e) {}
   } catch (e) { tsMpToast_('Could not save your profile. Please try again.', true); }
   finally { if (btn) btn.disabled = false; }
+}
+// TEAMS (owner 8 Dec 00:25 + 00:29): a team member READS the agency-level fields THROUGH from the agency owner (server: teamMember / locked / ownerName).
+// Logo, agency name, tagline, website and colour are shown read-only with "Set by your agency owner"; contact phone and e-mail stay editable (the server prefills them from the owner).
+// Everything below runs only when the server says teamMember; any other answer removes the lock again (a second login in the same tab).
+function tsMpTeamLock_(d) {
+  var team = !!(d && d.teamMember), locked = (d && Array.isArray(d.locked)) ? d.locked : [];
+  tsMp.team = team; tsMp.locked = team ? locked : [];
+  var has = function (f) { return team && locked.indexOf(f) >= 0; };
+  var by = (d && d.ownerName) ? ', ' + String(d.ownerName) : '';
+  var hint = function (id, afterEl, text) {   // one small grey line under a field; textContent only
+    var h = document.getElementById('mp-lock-' + id);
+    if (!text) { if (h) h.remove(); return; }
+    if (!h && afterEl) { h = document.createElement('small'); h.id = 'mp-lock-' + id; h.style.cssText = 'display:block;margin-top:5px;font-size:12px;line-height:1.4;color:#6b7280;'; afterEl.insertAdjacentElement('afterend', h); }
+    if (h) h.textContent = text;
+  };
+  var form = tsMpEl_('profileForm'), b = document.getElementById('mp-teamBanner');
+  if (team && !b && form) { b = document.createElement('div'); b.id = 'mp-teamBanner'; b.setAttribute('role', 'note'); b.style.cssText = 'margin:0 0 16px;padding:12px 14px;border:1px solid #e5d9c8;border-radius:10px;background:#fbf6ec;font-size:13px;line-height:1.5;color:#3b3a36;'; form.insertBefore(b, form.firstChild); }
+  if (b) { b.style.display = team ? 'block' : 'none'; if (team) b.textContent = 'You are part of an agency team. Your logo, agency name, tagline, website, colour and quote defaults are set by your agency owner' + by + '. Your contact phone and e-mail are yours to change.'; }
+  [['agencyName', 'agencyName'], ['agencyTagline', 'agencyTagline'], ['website', 'website']].forEach(function (p) {
+    var e = tsMpEl_(p[1]); if (!e) return; var on = has(p[0]);
+    if (on) { e.readOnly = true; e.setAttribute('aria-readonly', 'true'); e.style.background = '#f3f4f6'; e.style.cursor = 'default'; }
+    else if (p[0] !== 'agencyName') { e.readOnly = false; e.removeAttribute('aria-readonly'); e.style.background = ''; e.style.cursor = ''; }
+    hint(p[1], e, on ? 'Set by your agency owner' + by + '.' : '');
+  });
+  if (!team) tsMpRenameLock_();   // back to the single-user state: the agency-name rule of today
+  else { var rh = document.getElementById('mp-agencyNameHint'); if (rh) rh.style.display = 'none'; }
+  var lg = has('logoUrl'), zone = tsMpEl_('uploadZone'), act = zone ? zone.nextElementSibling : null;
+  if (zone) { zone.style.pointerEvents = lg ? 'none' : ''; zone.style.opacity = lg ? '.8' : ''; zone.setAttribute('aria-disabled', lg ? 'true' : 'false'); }
+  ['chooseLogo', 'removeLogo', 'logoInput'].forEach(function (id) { var e = tsMpEl_(id); if (e) e.disabled = lg; });
+  hint('logo', act || zone, lg ? 'Logo set by your agency owner' + by + '.' : '');
+  var cl = has('brandColor'), sw = document.querySelectorAll('#tab-profile .swatch');
+  for (var i = 0; i < sw.length; i++) { sw[i].disabled = cl; sw[i].style.cursor = cl ? 'default' : ''; }
+  var cf = sw.length ? sw[0].parentNode : null; hint('colour', cf, cl ? 'Colour set by your agency owner' + by + '.' : '');
+  hint('contact', tsMpEl_('contactEmail'), team ? 'Prefilled from your agency owner. Your own phone and e-mail go on your quotes.' : '');
 }
 function tsMpRenameLock_() {   // agency name read-only while TS_MP_RENAME_ON is false, with a one-line hint under the box
   var n = tsMpEl_('agencyName'); if (!n) return;
@@ -17649,6 +17685,9 @@ window.__tsPd = { on: TS_PROFDEF_ON, loaded: false, loading: false, launched: fa
     var m = el('tsPdMarkup'); if (m) m.value = S.markup === null ? '' : String(S.markup);
     var rs = document.querySelectorAll('input[name="tsPdGst"]');
     for (var i = 0; i < rs.length; i++) rs[i].checked = (rs[i].value === S.gst);
+    var lk = !!S.locked, sv = el('tsPdSave');   // TEAMS: read-only for a member; markup and GST stay changeable on each quote
+    if (m) m.disabled = lk; for (var j = 0; j < rs.length; j++) rs[j].disabled = lk; if (sv) sv.style.display = lk ? 'none' : '';
+    if (lk) say('Set by your agency owner' + (S.ownerName ? ', ' + S.ownerName : '') + '. You can still change markup and GST on each quote.');
   }
   function hookNewQuote() {   // installed only after a successful read: for everyone else startNewQuote stays the page's own function
     if (S.hooked) return; S.hooked = true;
@@ -17667,6 +17706,7 @@ window.__tsPd = { on: TS_PROFDEF_ON, loaded: false, loading: false, launched: fa
       var d = await res.json();
       if (!d || !(d.ok || d.success)) { S.loaded = false; S.reason = String((d && d.error) || 'bad_answer'); showCard(false); return; }
       if (!d.columns) { S.loaded = false; S.reason = 'no_columns'; showCard(false); return; }
+      S.locked = !!d.locked; S.ownerName = String(d.ownerName || '');   // TEAMS: a member's defaults are the agency owner's, read-only
       var mk = (d.markup === null || d.markup === undefined || d.markup === '') ? null : Number(d.markup);
       S.markup = (mk !== null && isFinite(mk) && mk >= 0 && mk <= 100) ? mk : null;
       S.gst = isGst(d.gst) ? d.gst : '';
@@ -17687,6 +17727,7 @@ window.__tsPd = { on: TS_PROFDEF_ON, loaded: false, loading: false, launched: fa
   }
   async function save() {
     var mEl = el('tsPdMarkup'), btn = el('tsPdSave');
+    if (S.locked) return;   // TEAMS: a member does not save defaults
     if (!mEl || !btn || btn.disabled) return;
     var raw = String(mEl.value || '').trim();
     if (mEl.validity && mEl.validity.badInput) return say('Markup: please enter a number from 0 to 100.', true);   // an unreadable entry must never clear the saved default
