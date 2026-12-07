@@ -225,6 +225,7 @@ html{height:100%;overflow:hidden;}body{height:100%;font-family:var(--sans);backg
   font-family:var(--sans);cursor:pointer;letter-spacing:.04em;transition:opacity .15s;
 }
 .btn-sage:hover{opacity:.88;}
+#navBtn-quote{display:none !important;}   /* DASHBOARD MERGE (owner 8 Dec): the old Quote Dashboard tab is hidden, its code stays; its unique tiles are in Business -> Quote */
 .btn-auto{
   width:100%;height:34px;
   background:linear-gradient(135deg,#065f46,#059669);
@@ -15613,12 +15614,57 @@ function _tsBizHtml_(view, d) {   // B12: builds the html of one view from the s
     C6Windows.setSel(d.sel || C6Windows.DEFAULT);
     return C6Windows.relabel(_tsBizHtmlRaw_(view, d));   // the period's size in the texts that name it
 }
+// DASHBOARD MERGE (owner 8 Dec 2026): the tiles of the old Quote Dashboard that Business -> Quote did not have, computed with the old tab's own formulas over the rows the Business page already holds
+// (getDashboardQuotes): no new request. Data first (testable), HTML second. Old definitions kept: every quote in the log counts, a missing number counts as 0, utilisation = mean over quotes with a budget set.
+function tsBizQuoteExtrasData_(rows) {
+    const Q = Array.isArray(rows) ? rows : [], n = Q.length, N = (v) => (typeof v === 'number' && isFinite(v)) ? v : 0;
+    const sum = (f) => Q.reduce((s, r) => s + f(r), 0), flag = (r) => String(r.bf || '').replace(/[^A-Za-z ]/g, '').trim().toUpperCase();
+    const gmv = sum((r) => N(r.gt)), wb = Q.filter((r) => N(r.be) > 0);
+    const BANDS = [['TARGET', '95–99%', '#5a7a5c'], ['NEAR', '90–94%', '#f59e0b'], ['UNDER', 'under 90%', '#3b6ea5'], ['OVER', 'over 100%', '#dc2626'], ['NO BUDGET', 'not set', '#94a3b8']];
+    const mon = {}; Q.forEach((r) => { const t = String(r.tm || '').trim(); if (t) mon[t] = (mon[t] || 0) + 1; });
+    const MI = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+    const mkey = (t) => { const m = /^([A-Za-z]{3})[A-Za-z]*[-\s]+(\d{2,4})$/.exec(t); return m && MI[m[1].toLowerCase()] ? (+m[2] % 100) * 100 + MI[m[1].toLowerCase()] : 999999; };
+    const nc = {}; Q.forEach((r) => { const cs = String(r.cities || '').split(',').map((c) => c.trim()).filter(Boolean); if (cs.length && r.nights) { const p = Math.round(r.nights / cs.length); cs.forEach((c) => { (nc[c] = nc[c] || []).push(p); }); } });
+    return {
+        n: n, gmv: gmv, gmvWith: Q.filter((r) => N(r.gt) > 0).length, avgQuote: n ? Math.round(gmv / n) : 0, avgPax: n ? sum((r) => N(r.tp)) / n : 0, avgNights: n ? sum((r) => N(r.nights)) / n : 0, avgMarkup: n ? sum((r) => N(r.mkp)) / n : 0,
+        withBudget: wb.length, avgUtil: wb.length ? wb.reduce((s, r) => s + (parseFloat(r.ut) || 0), 0) / wb.length : null,
+        bands: BANDS.map((b) => ({ key: b[0], label: b[1], color: b[2], n: Q.filter((r) => flag(r) === b[0]).length })),
+        months: Object.keys(mon).sort((a, b) => mkey(a) - mkey(b) || (a < b ? -1 : 1)).map((t) => ({ m: t, n: mon[t] })),
+        nightsPerCity: Object.keys(nc).sort((a, b) => nc[b].length - nc[a].length || (a < b ? -1 : 1)).slice(0, 8).map((c) => ({ city: c, quotes: nc[c].length, avg: nc[c].reduce((s, v) => s + v, 0) / nc[c].length }))
+    };
+}
+function tsBizQuoteExtras_(html, d) {
+    try {
+        const x = d && d.src && d.src.quotes; if (!x || x.ok === false || !Array.isArray(x.rows) || !x.rows.length) return html;
+        const D = tsBizQuoteExtrasData_(x.rows), e = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const inr = (v) => '₹' + Math.round(v).toLocaleString('en-IN'), one = (v) => (Math.round(v * 10) / 10).toFixed(1);
+        const card = (icon, label, value, sub) => '<div style="background:#fff;border:1px solid #eadfce;border-radius:14px;padding:12px 14px;min-width:0"><div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#a0623f">' + icon + ' ' + e(label) + '</div><div style="font-size:24px;font-weight:800;color:#2b2420;margin-top:4px">' + value + '</div><div style="font-size:12px;color:#786f66;margin-top:2px">' + sub + '</div></div>';
+        const bmax = Math.max.apply(null, D.bands.map((b) => b.n).concat([1])), mmax = Math.max.apply(null, D.months.map((m) => m.n).concat([1]));
+        const bar = (label, sub, nn, max, color) => '<div style="display:flex;align-items:center;gap:10px;margin:5px 0;font-size:12px"><span style="width:96px;color:#2b2420;font-weight:700">' + e(label) + '</span><span style="flex:1;background:#f3ecdd;border-radius:6px;height:10px"><span style="display:block;height:10px;border-radius:6px;background:' + color + ';width:' + Math.round(100 * nn / max) + '%"></span></span><span style="width:120px;color:#786f66">' + nn + (sub ? ' · ' + e(sub) : '') + '</span></div>';
+        const sec = '<section id="mx-extras" style="max-width:1200px;margin:26px auto 40px;padding:0 24px;font-family:inherit;color:#2b2420">'
+            + '<h2 style="font-size:16px;margin:0 0 4px">More numbers from the old Quote Dashboard</h2>'
+            + '<p style="margin:0 0 12px;font-size:12px;color:#786f66">Moved here so there is one dashboard. Same formulas as the old tab, all ' + D.n + ' quotes in the log (a missing number counts as 0). Read from the same quote list as the page above: no extra request.</p>'
+            + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px">'
+            + card('💰', 'Total GMV', '₹' + (D.gmv / 100000).toFixed(1) + 'L', 'sum of grand totals · ' + D.gmvWith + ' quotes have one · avg markup ' + one(D.avgMarkup) + '%')
+            + card('💎', 'Avg quote value', inr(D.avgQuote), 'per itinerary, over all ' + D.n + ' quotes')
+            + card('👥', 'Avg PAX', one(D.avgPax), 'avg ' + one(D.avgNights) + ' nights per quote')
+            + card('📈', 'Avg utilisation', D.avgUtil === null ? 'N/A' : one(D.avgUtil) + '%', D.withBudget + ' quotes with a budget set')
+            + '</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin-top:12px">'
+            + '<div style="background:#fff;border:1px solid #eadfce;border-radius:14px;padding:12px 14px"><div style="font-size:12px;font-weight:800;color:#a0623f;text-transform:uppercase;letter-spacing:.06em">Budget bands</div>' + D.bands.map((b) => bar(b.key === 'NO BUDGET' ? 'No budget' : b.key.charAt(0) + b.key.slice(1).toLowerCase(), b.label, b.n, bmax, b.color)).join('') + '</div>'
+            + '<div style="background:#fff;border:1px solid #eadfce;border-radius:14px;padding:12px 14px"><div style="font-size:12px;font-weight:800;color:#a0623f;text-transform:uppercase;letter-spacing:.06em">Quotes by travel month</div>' + (D.months.length ? D.months.map((m) => bar(m.m, '', m.n, mmax, '#c8623e')).join('') : '<div style="font-size:12px;color:#786f66;margin-top:6px">No travel month recorded.</div>') + '</div>'
+            + '<div style="background:#fff;border:1px solid #eadfce;border-radius:14px;padding:12px 14px"><div style="font-size:12px;font-weight:800;color:#a0623f;text-transform:uppercase;letter-spacing:.06em">Average nights per city</div>' + (D.nightsPerCity.length ? D.nightsPerCity.map((c) => '<div style="display:flex;justify-content:space-between;margin:5px 0;font-size:12px"><span style="font-weight:700">' + e(c.city) + '</span><span style="color:#786f66">' + one(c.avg) + ' nights · ' + c.quotes + ' quotes</span></div>').join('') : '<div style="font-size:12px;color:#786f66;margin-top:6px">Not enough data.</div>') + '</div>'
+            + '</div></section>';
+        const cut = html.lastIndexOf('</main>') >= 0 ? html.lastIndexOf('</main>') : html.lastIndexOf('</body>');
+        return cut < 0 ? html + sec : html.slice(0, cut) + sec + html.slice(cut);
+    } catch (err) { return html; }   // the extras never break the Business page
+}
 function _tsBizDraw_() {
     const fr = document.getElementById('businessFrame'), st = document.getElementById('businessStatus'), d = _tsBizData;
     if (!fr || !st || !d) return;
     try {
         d.sel = _tsBizWin; _tsBizSelUi_();
-        const html = _tsBizHtml_(_tsBizView, d), O = d.O;
+        let html = _tsBizHtml_(_tsBizView, d); const O = d.O;
+        if (_tsBizView === 'quote') html = tsBizQuoteExtras_(html, d);   // DASHBOARD MERGE: the unique tiles of the old Quote Dashboard
         const cut = html.lastIndexOf('</body>');
         fr.srcdoc = html.slice(0, cut) + TS_BIZ_SIZE + html.slice(cut);
         st.textContent = _tsBizStatusText_(d);
