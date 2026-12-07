@@ -1697,6 +1697,8 @@ thead{display:table-header-group;}
 #tab-quickquote .qq3-flagbox svg{width:100%;height:100%;display:block;}
 #tab-quickquote .qq3-flagbox .qq3-flag-chip{width:100%;height:72px;font-size:22px;}
 #tab-quickquote .qq3-country-name{margin:0;font-family:var(--serif);font-size:17px;font-weight:700;color:var(--ink);}
+#tab-quickquote .qq3-country > div:not(.qq3-flagbox){max-width:100%;}
+#tab-quickquote .qq3-country-cities{display:block;margin-top:9px;padding:0 4px;font-size:11px;line-height:1.4;font-weight:500;color:var(--ink3);text-align:center;}
 #tab-quickquote .qq3-route-count{display:inline-block;font-size:12px;font-weight:750;color:var(--terra);background:var(--terra-bg);padding:4px 11px;border-radius:10px;border:1px solid var(--terra-b);margin-top:10px;}
 #tab-quickquote .qq3-empty{padding:40px;text-align:center;background:var(--white);border:1px dashed var(--border2);border-radius:8px;color:var(--ink3);}
 #tab-quickquote #qq2Status{max-width:1680px;margin:0 0 14px;padding:10px 14px;border-radius:8px;font-size:12px;font-weight:600;text-align:center;}
@@ -4442,12 +4444,13 @@ function renderQuickRouteCards() {
 const QQ2_ROUTES_URL = 'quick_quote_routes.json';
 const QQ2_TOP_LIMIT  = 10;
 const QQ2_FLAG_SVG = {
+  NZ: ['0 0 60 30', '<rect width="60" height="30" fill="#00247D"/><path d="M0,0 L30,15 M30,0 L0,15" stroke="#FFFFFF" stroke-width="3"/><path d="M0,0 L30,15 M30,0 L0,15" stroke="#CC142B" stroke-width="1"/><path d="M15,0 V15 M0,7.5 H30" stroke="#FFFFFF" stroke-width="5"/><path d="M15,0 V15 M0,7.5 H30" stroke="#CC142B" stroke-width="3"/><polygon points="44.50,3.50 45.09,5.19 46.88,5.23 45.45,6.31 45.97,8.02 44.50,7.00 43.03,8.02 43.55,6.31 42.12,5.23 43.91,5.19" fill="#CC142B" stroke="#FFFFFF" stroke-width=".45"/><polygon points="37.50,11.00 38.09,12.69 39.88,12.73 38.45,13.81 38.97,15.52 37.50,14.50 36.03,15.52 36.55,13.81 35.12,12.73 36.91,12.69" fill="#CC142B" stroke="#FFFFFF" stroke-width=".45"/><polygon points="51.50,9.00 52.09,10.69 53.88,10.73 52.45,11.81 52.97,13.52 51.50,12.50 50.03,13.52 50.55,11.81 49.12,10.73 50.91,10.69" fill="#CC142B" stroke="#FFFFFF" stroke-width=".45"/><polygon points="44.50,22.50 45.09,24.19 46.88,24.23 45.45,25.31 45.97,27.02 44.50,26.00 43.03,27.02 43.55,25.31 42.12,24.23 43.91,24.19" fill="#CC142B" stroke="#FFFFFF" stroke-width=".45"/>'],
   DK: ['0 0 37 28', '<rect width="37" height="28" fill="#C8102E"/><rect x="12" width="4" height="28" fill="#FFFFFF"/><rect y="12" width="37" height="4" fill="#FFFFFF"/>'],
   SE: ['0 0 16 10', '<rect width="16" height="10" fill="#006AA7"/><rect x="5" width="2" height="10" fill="#FECC00"/><rect y="4" width="16" height="2" fill="#FECC00"/>'],
   IS: ['0 0 25 18', '<rect width="25" height="18" fill="#02529C"/><rect x="7" width="4" height="18" fill="#FFFFFF"/><rect y="7" width="25" height="4" fill="#FFFFFF"/><rect x="8" width="2" height="18" fill="#DC1E35"/><rect y="8" width="25" height="2" fill="#DC1E35"/>'],
   EE: ['0 0 33 21', '<rect width="33" height="21" fill="#FFFFFF"/><rect width="33" height="7" fill="#0072CE"/><rect y="7" width="33" height="7" fill="#000000"/>'],
   PL: ['0 0 16 10', '<rect width="16" height="10" fill="#DC143C"/><rect width="16" height="5" fill="#FFFFFF"/>'],
-  SK: ['0 0 9 6', '<rect width="9" height="6" fill="#EE1C25"/><rect width="9" height="4" fill="#0B4EA2"/><rect width="9" height="2" fill="#FFFFFF"/>'],
+  SK: ['0 0 36 24', '<rect width="36" height="8" fill="#FFFFFF"/><rect y="8" width="36" height="8" fill="#0B4EA2"/><rect y="16" width="36" height="8" fill="#EE1C25"/><path d="M7,4.5 H19 V13 Q19,18.5 13,21 Q7,18.5 7,13 Z" fill="#EE1C25" stroke="#FFFFFF" stroke-width="1"/><path d="M13,7.3 V16.2 M10.1,9.9 H15.9 M10.7,12.5 H15.3" stroke="#FFFFFF" stroke-width="1.5" fill="none"/><path d="M8.4,16.7 Q10.8,13.4 13,15.7 Q15.2,13.4 17.6,16.7 Q15.8,19.5 13,20.3 Q10.2,19.5 8.4,16.7 Z" fill="#0B4EA2"/>'],
   CH: ['0 0 40 30', '<rect width="40" height="30" fill="#DA291C"/><rect x="17" y="6" width="6" height="18" fill="#FFFFFF"/><rect x="11" y="12" width="18" height="6" fill="#FFFFFF"/>'],
   FR: ['0 0 40 30', '<rect width="13.34" height="30" fill="#002654"/><rect x="13.33" width="13.34" height="30" fill="#FFFFFF"/><rect x="26.66" width="13.34" height="30" fill="#ED2939"/>'],
   IT: ['0 0 40 30', '<rect width="13.34" height="30" fill="#009246"/><rect x="13.33" width="13.34" height="30" fill="#FFFFFF"/><rect x="26.66" width="13.34" height="30" fill="#CE2B37"/>'],
@@ -4472,6 +4475,8 @@ const QQ2_FLAG_SVG = {
 
 let qq2State   = 'loading';   // 'loading' | 'ok' | 'error'
 let qq2Tab     = 'all';       // 'all' | 'quoted' | 'countries' | 'combined'
+let qq2CountryCodes = {};   // country name -> ISO-2 flag code for countries we serve that have no card (quick_quote_routes.json `country_codes`)
+let qq2CitiesByCountry = {};   // country name -> the cities we serve there (quick_quote_routes.json `cities_by_country`; owner 8 Dec 00:25)
 let qq2Country = null;        // country name when drilled in from Countries Sold, else null
 let qq2Routes  = [];          // valid rows (normalised); dev_build is ignored (owner 12 Oct night: no engine-pass gate)
 let qq2Failed  = [];          // [{route, reason}] — the failed-route list
@@ -4542,6 +4547,12 @@ function qq2Countries(routes) {
     routes.forEach(r => r.countries.forEach(c => { if (!seen.has(c.name)) seen.set(c.name, c.code); }));
     return Array.from(seen, ([name, code]) => ({ name: name, code: code })).sort((a, b) => a.name.localeCompare(b.name));
 }
+// Countries Sold = the countries that have a card PLUS every country we serve (cities_by_country), so a country never vanishes just because its card was replaced.
+function qq2CountriesAll(routes) {
+    const seen = new Map(qq2Countries(routes).map(c => [c.name, c.code]));
+    Object.keys(qq2CitiesByCountry || {}).forEach(nm => { if (!seen.has(nm) && qq2CountryCodes && typeof qq2CountryCodes[nm] === 'string') seen.set(nm, qq2CountryCodes[nm]); });
+    return Array.from(seen, ([name, code]) => ({ name: name, code: code })).sort((a, b) => a.name.localeCompare(b.name));
+}
 function qq2CountryRoutes(routes, country) {
     return routes.filter(r => r.countries.some(c => c.name === country)).sort(_qq2ByQuoted);
 }
@@ -4549,6 +4560,14 @@ function qq3Matches(r, q) {
     if (!q) return true;
     return r.name.toLowerCase().includes(q) || r.cities.some(c => c.city.toLowerCase().includes(q)) ||
            r.countries.some(c => c.name.toLowerCase().includes(q));
+}
+
+// Countries Sold (owner 8 Dec 00:25): one line per country with the cities we serve there. No list for a country = no line (never an empty line).
+function qq2CitiesLine(name) {
+    const list = (qq2CitiesByCountry && Array.isArray(qq2CitiesByCountry[name]) ? qq2CitiesByCountry[name] : []).filter(x => typeof x === 'string' && x.trim());
+    if (!list.length) return '';
+    const txt = list.join(' · ');
+    return '<span class="qq3-country-cities" title="' + _qq2Esc('We serve ' + list.length + (list.length === 1 ? ' city' : ' cities') + ' in ' + name + ': ' + txt) + '">' + _qq2Esc(txt) + '</span>';
 }
 
 // SVG flag (no SVG for this code → ISO-2 chip). Emoji flags render as letters on Windows, so never emoji.
@@ -4617,7 +4636,7 @@ function qq2Render() {
     const countries = qq2Countries(qq2Routes);
     const combinedAll = qq2Routes.filter(r => r.countries.length > 1);
     const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
-    setText('qq3BadgeAll', qq2Routes.length); setText('qq3BadgeCountries', countries.length); setText('qq3BadgeCombined', combinedAll.length);
+    setText('qq3BadgeAll', qq2Routes.length); setText('qq3BadgeCountries', qq2CountriesAll(qq2Routes).length); setText('qq3BadgeCombined', combinedAll.length);
     _qq2Status(qq2Fixture ? 'fixture' : '', 'TEST DATA — routes and their order are placeholders, not business data.');
 
     // selected-route strip chip ("11N · 4 Cities")
@@ -4649,13 +4668,13 @@ function qq2Render() {
         return;
     }
     if (qq2Tab === 'countries') {
-        const list = countries.filter(c => !q || c.name.toLowerCase().includes(q) || qq2Routes.some(r => r.countries.some(x => x.name === c.name) && qq3Matches(r, q)));   // owner 13 Oct: a city search finds its country
+        const list = qq2CountriesAll(qq2Routes).filter(c => !q || c.name.toLowerCase().includes(q) || qq2Routes.some(r => r.countries.some(x => x.name === c.name) && qq3Matches(r, q)) || (qq2CitiesByCountry[c.name] || []).some(x => String(x).toLowerCase().includes(q)));   // owner 13 Oct: a city search finds its country
         grid.innerHTML = `<div class="qq3-meta"><strong>Countries sold (${list.length} destinations)</strong><span>Click any flag to view its itineraries</span></div>` +
             (list.length ? `<div class="qq3-country-grid">${list.map(c => {
                 const n = qq2Routes.filter(r => r.countries.some(x => x.name === c.name)).length;
                 return `<button type="button" class="qq3-country" data-country="${_qq2Esc(c.name)}" onclick="qq2OpenCountry(this.dataset.country)">
                   <div class="qq3-flagbox">${qq2Flag(c.code, c.name, true)}</div>
-                  <div><h3 class="qq3-country-name">${_qq2Esc(c.name)}</h3><span class="qq3-route-count">${n} ${n === 1 ? 'Route' : 'Routes'}</span></div>
+                  <div><h3 class="qq3-country-name">${_qq2Esc(c.name)}</h3><span class="qq3-route-count">${n === 0 ? 'No routes yet' : n + ' ' + (n === 1 ? 'Route' : 'Routes')}</span>${qq2CitiesLine(c.name)}</div>
                 </button>`; }).join('')}</div>` : empty('No matching countries.'));
         return;
     }
@@ -4683,6 +4702,8 @@ async function loadQuickQuoteRoutes() {
         if (qq2Failed.length) console.warn('[QQ2] ' + qq2Failed.length + ' of ' + total + ' routes hidden', qq2Failed);
         if (!res.valid.length) throw new Error('0 of ' + total + ' routes passed');
         qq2Routes = res.valid;
+        qq2CitiesByCountry = (data.cities_by_country && typeof data.cities_by_country === 'object') ? data.cities_by_country : {};
+        qq2CountryCodes = (data.country_codes && typeof data.country_codes === 'object') ? data.country_codes : {};
         qq2Fixture = data.fixture === true;
         // Refill in place (QUICK_ROUTES is const) so the existing build path sees the new list.
         QUICK_ROUTES.splice(0, QUICK_ROUTES.length, ...qq2Routes);
@@ -4786,6 +4807,10 @@ function qqApplyToBuilder_() {
         const cout = formatDateISO(cursor);
         selectedRoute.push({ id: Date.now() + Math.random(), city: c.city, cin, cout, nights: c.nights });
     });
+
+    // QQ-SD (Yash #273, folded in 8 Dec): a Quick Quote trip is a NEW trip. Drop the previous quote's self-drive state (as "+ New Quote" does) so the NZ default
+    // (self-drive ON) applies to it; the previous trip's OFF or car choice is not carried over. Read once by tsCheckSelfDrive_.
+    try { if (typeof tsSdReset_ === 'function') tsSdReset_(); window._tsSdNewTrip = true; } catch (e) { /* never blocks the build */ }
 
     // 4. Switch tab → render (the caller then fires Auto-Build, or loads the AI plan)
     switchAdminTab('itinerary');
@@ -7379,6 +7404,7 @@ function tsSdNetInr_() {
 
 /** Show the card only when the route has a NZ / AU car city; leaving such a route turns self-drive off. */
 function tsCheckSelfDrive_() {
+    const newTrip = !!window._tsSdNewTrip; window._tsSdNewTrip = false;   // QQ-SD: a trip just made by Quick Quote (read once, before any early return)
     if (!TS_SD_PAGE_ON) return;   // LIVE page switch (S5 26 Nov): off = the LIVE page as it was
     const card = document.getElementById('selfDriveCard');
     if (!card) return;
@@ -7390,7 +7416,7 @@ function tsCheckSelfDrive_() {
     // every other country = no card at all. Only while a NEW route is being made (no quote built yet), never on a reopened or built
     // quote, and never again once the rep has switched it off for this route.
     const nz = keys.some(k => TS_SD_NZ.has(k));
-    if (nz && !tsSdWanted && !window._tsSdUserOff && !(currentPlan && currentPlan.length) && !_sdTooMany_()) {
+    if (nz && !tsSdWanted && !window._tsSdUserOff && (newTrip || !(currentPlan && currentPlan.length)) && !_sdTooMany_()) {
         tsSdWanted = { carType: _sdSuggest_(getTravelConfigs().totalPax) || 'SMALL_SUV', auto: true, late: true };   // late arrival ON by default (owner 27 Oct)
     }
     tsSdSyncToggle_();
