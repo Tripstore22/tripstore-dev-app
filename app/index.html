@@ -157,7 +157,8 @@ html{height:100%;overflow:hidden;}body{height:100%;font-family:var(--sans);backg
 .ts-field{margin-bottom:8px;}
 .ts-field:last-child{margin-bottom:0;}
 .ts-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.ts-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.ts-row3{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;}   /* owner 8 Dec: the visible buttons (PDF, WhatsApp) fill the panel width; hidden ones take no column */
+.ts-row3 > button{width:100%;min-width:0;}
 
 /* Rooms chip */
 .rooms-chip{
@@ -2313,6 +2314,8 @@ input[type="date"]#quickStartDate:focus {
           <button onclick="triggerExport('excel',this)" data-flag="excel" style="display:none;background:var(--sage);color:#fff;padding:10px 20px;border-radius:8px;font-weight:700;font-size:13px;text-transform:uppercase;border:none;cursor:pointer;font-family:var(--sans);">📊 Excel</button>
           <!-- v16 — WhatsApp placeholder, hidden by SHOW_WHATSAPP flag -->
           <button data-flag="whatsapp" onclick="sendToWhatsApp(this)" style="display:none;background:#25d366;color:#fff;padding:10px 20px;border-radius:8px;font-weight:700;font-size:13px;text-transform:uppercase;border:none;cursor:pointer;font-family:var(--sans);">💬 WhatsApp</button>
+          <!-- Save Itinerary also here (owner 8 Dec 00:25): the SAME handler as the left Save button, no new save path. -->
+          <button id="btnSaveRight" onclick="saveItinerary()" style="background:var(--sage);color:#fff;padding:10px 20px;border-radius:8px;font-weight:700;font-size:13px;text-transform:uppercase;border:none;cursor:pointer;font-family:var(--sans);">💾 Save Itinerary</button>
         </div>
       </div>
 
@@ -2796,7 +2799,7 @@ input[type="date"]#quickStartDate:focus {
         <div class="form-footer">
           <span class="privacy-note">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 7.5 7 10 4-2.5 7-5.5 7-10V6l-7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Saved to your TripStore account.
+            Saved to your account.
           </span>
           <button class="button primary" type="submit"><span aria-hidden="true">✓</span> Save profile</button>
         </div>
@@ -6214,8 +6217,10 @@ async function saveItinerary() {
     // no-op — the orchestrator already toasts on save success.
     const btn = document.getElementById('btnSave');
     if (!btn) return;
+    const btnR = document.getElementById('btnSaveRight');   // the second Save button (right side, owner 8 Dec): same state as the left one
     if (!tsConfirmMissingLegs_()) return;   // P1-ZERO-LINES: one confirm when a line is ₹0 / price on request (never a block)
     btn.innerText = "SAVING..."; btn.disabled = true;
+    if (btnR) { btnR.innerText = "SAVING..."; btnR.disabled = true; }
     try {
         await processBillableAction('save', async () => {
             // Name reset (paxName field + _loadedFromName → base) is now centralized in
@@ -6229,6 +6234,7 @@ async function saveItinerary() {
         showToast("Save Failed: " + e.message, "error");
     } finally {
         btn.innerText = "Save Itinerary"; btn.disabled = false;
+        if (btnR) { btnR.innerText = "💾 Save Itinerary"; btnR.disabled = false; }
     }
 }
 
@@ -16884,7 +16890,7 @@ window.tsCal = (function(){
 // rename would turn a re-made PDF into TripStore branding. The box opens (TS_MP_RENAME_ON = true) once the PDF fix that finds the
 // agent by username (this PR, backend/apply_pdf.js D4) is LIVE. Until then the save does not send the agency name at all.
 var TS_MP_RENAME_ON = false;
-var TS_MP_RENAME_HINT = 'To change your agency name, WhatsApp TripStore for now.';
+var TS_MP_RENAME_HINT = 'To change your agency name, please contact support for now.';
 var TS_MP_COLOURS = [
   { key: 'terracotta', hex: '#c65b2b', name: 'Orange' },
   { key: 'yellow', hex: '#f2c230', name: 'Yellow' },
