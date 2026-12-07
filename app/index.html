@@ -17086,11 +17086,15 @@ async function tsMpSave_(ev) {
     if (ph0 !== String(was0.contactPhone || '')) p.contactPhone = ph0;
     if (em0 !== String(was0.contactEmail || '')) p.contactEmail = em0;
     if (!Object.keys(p).length) return tsMpToast_('Nothing to save: your phone and e-mail are unchanged.');
+    if (p.contactPhone && !tsAgMobileOk_(p.contactPhone)) { tsMpToast_(TS_AG_MOBILE_BAD, true); try { tsMpEl_('contactPhone').focus(); } catch (e0) {} return; }   // UNIQUE NUMBER: a changed phone is a real mobile number
   }
   var btn = form.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
   try {
     var res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'saveAgentProfile', username: window.currentUsername || '', profile: p }) });
     var d = await res.json();
+    if (d && (d.error === 'mobile_taken' || d.error === 'mobile_invalid')) {   // UNIQUE NUMBER: the server's words, not a generic failure; nothing was saved
+      tsMpToast_(d.message || (d.error === 'mobile_taken' ? TS_AG_MOBILE_TAKEN : TS_AG_MOBILE_BAD), true); try { tsMpEl_('contactPhone').focus(); } catch (e0) {} return;
+    }
     if (!(d && (d.success || d.ok))) throw new Error((d && (d.message || d.error)) || 'save');
     var was = tsMp.loaded || {}, held = [];
     if (!d.saved) {   // a server without the build part keeps these back: say so, never pretend
@@ -17126,7 +17130,8 @@ function tsMpTeamLock_(d) {
   };
   var form = tsMpEl_('profileForm'), b = document.getElementById('mp-teamBanner');
   if (team && !b && form) { b = document.createElement('div'); b.id = 'mp-teamBanner'; b.setAttribute('role', 'note'); b.style.cssText = 'margin:0 0 16px;padding:12px 14px;border:1px solid #e5d9c8;border-radius:10px;background:#fbf6ec;font-size:13px;line-height:1.5;color:#3b3a36;'; form.insertBefore(b, form.firstChild); }
-  if (b) { b.style.display = team ? 'block' : 'none'; if (team) b.textContent = 'You are part of an agency team. Your logo, agency name, tagline, website, colour and quote defaults are set by your agency owner' + by + '. Your contact phone and e-mail are yours to change.'; }
+  if (b) { b.style.display = team ? 'block' : 'none'; if (team) b.textContent = 'You are part of an agency team. Your logo, agency name, tagline, website, colour and quote defaults are set by your agency owner' + by + '. Your contact phone is your own number (no one else on TripStore can use it) and your e-mail starts as your agency owner\u2019s: both are yours to change.'; }
+  hint('contactPhone', tsMpEl_('contactPhone'), team ? 'Your own mobile number. It must be different from everyone else\u2019s on TripStore.' : '');   // UNIQUE NUMBER
   [['agencyName', 'agencyName'], ['agencyTagline', 'agencyTagline'], ['website', 'website']].forEach(function (p) {
     var e = tsMpEl_(p[1]); if (!e) return; var on = has(p[0]);
     if (on) { e.readOnly = true; e.setAttribute('aria-readonly', 'true'); e.style.background = '#f3f4f6'; e.style.cursor = 'default'; }
@@ -17142,7 +17147,7 @@ function tsMpTeamLock_(d) {
   var cl = has('brandColor'), sw = document.querySelectorAll('#tab-profile .swatch');
   for (var i = 0; i < sw.length; i++) { sw[i].disabled = cl; sw[i].style.cursor = cl ? 'default' : ''; }
   var cf = sw.length ? sw[0].parentNode : null; hint('colour', cf, cl ? 'Colour set by your agency owner' + by + '.' : '');
-  hint('contact', tsMpEl_('contactEmail'), team ? 'Prefilled from your agency owner. Your own phone and e-mail go on your quotes.' : '');
+  hint('contact', tsMpEl_('contactEmail'), team ? 'Prefilled from your agency owner until you change it. This e-mail and your own phone go on your quotes.' : '');
 }
 function tsMpRenameLock_() {   // agency name read-only while TS_MP_RENAME_ON is false, with a one-line hint under the box
   var n = tsMpEl_('agencyName'); if (!n) return;
@@ -18459,6 +18464,20 @@ function tsAgClick_(e) {
     });
 }
 
+// UNIQUE NUMBER (owner 8 Dec 2026): a team member has their OWN mobile number and no two TripStore users share one. The format rule below is the SERVER's rule too (_agMobileFormatOk_ in AgencyTeam.gs):
+// an Indian mobile (10 digits starting 6 to 9, with 91 or 0 in front if typed) or a + and the country code (10 to 15 digits in all). Uniqueness is checked only by the server, against every other user.
+var TS_AG_MOBILE_BAD = 'Enter your own mobile number: 10 digits starting with 6, 7, 8 or 9, or a + followed by your country code and number.';
+var TS_AG_MOBILE_TAKEN = 'This mobile number is already used by another TripStore user. Please use your own mobile number.';
+function tsAgMobileOk_(raw) {
+    var t = String(raw == null ? '' : raw).trim();
+    if (!t || /[^0-9+()\- ]/.test(t) || t.slice(1).indexOf('+') >= 0) return false;
+    var d = t.replace(/\D/g, '');
+    if (t.charAt(0) === '+') {
+        if (d.length < 10 || d.length > 15 || d.charAt(0) === '0') return false;
+        return d.indexOf('91') === 0 ? /^[6-9]\d{9}$/.test(d.slice(2)) : true;
+    }
+    return /^(?:91|0)?[6-9]\d{9}$/.test(d);
+}
 // ── Join page + Expired link (someone opens the link: app URL #join=<code>) ──────────────────────────
 function tsAgJoinCode_() { var m = /^#join=([A-Za-z0-9]{16,128})$/.exec(location.hash || ''); return m ? m[1] : ''; }
 function tsAgJoinShell_() {
@@ -18472,7 +18491,7 @@ function tsAgJoinShell_() {
         + '<div class="jb"><div class="jperks"><div><span class="ic">✦</span><b>Free forever</b><small>no charge for quotes or PDFs</small></div><div><span class="ic">◷</span><b>15 quotes a day</b><small>your own, not shared</small></div><div><span class="ic">❖</span><b>Your agency’s logo</b><small>on every PDF you send</small></div></div>'
         + '<div class="jerr" id="tsag-jErr"></div>'
         + '<div class="jf"><label for="tsag-jName">Your full name</label><input id="tsag-jName" autocomplete="name"></div>'
-        + '<div class="j2"><div class="jf"><label for="tsag-jMob">Mobile</label><input id="tsag-jMob" inputmode="tel" autocomplete="tel"></div><div class="jf"><label for="tsag-jMail">Email</label><input id="tsag-jMail" type="email" autocomplete="email"></div></div>'
+        + '<div class="j2"><div class="jf"><label for="tsag-jMob">Your own mobile number</label><input id="tsag-jMob" inputmode="tel" autocomplete="tel" placeholder="98765 43210"><small id="tsag-jMobHint" style="display:block;margin-top:4px;font-size:11px;line-height:1.35;color:#8a7d6d">Your own number, not your agency’s. No one else on TripStore can use it.</small></div><div class="jf"><label for="tsag-jMail">Email</label><input id="tsag-jMail" type="email" autocomplete="email"></div></div>'
         + '<div class="j2"><div class="jf"><label for="tsag-jLogin">Login ID</label><input id="tsag-jLogin" autocomplete="username"></div><div class="jf"><label for="tsag-jPw">Password</label><input id="tsag-jPw" type="password" autocomplete="new-password"></div></div>'
         + '<button class="btn jbtn jgo" id="tsag-jGo">Join and start quoting</button><p class="jfoot">No approval wait: the link is your agency’s approval. It works once, for 7 days.</p></div></div></section>'
         + '<section class="scr" id="tsag-scrExpired" aria-label="Invite link not valid"><div class="jc"><div class="jc-top"><div class="jring"><span><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5"/><path d="M10 2.5h4"/><path d="M12 2.5v3.5"/><path d="M18.4 6.6l1.3-1.3"/></svg></span></div>'
@@ -18510,9 +18529,12 @@ async function tsAgJoinClick_(e) {
     if (el.id === 'tsag-xLogin' || el.hasAttribute('data-done')) return tsAgJoinClose_();
     var v = function (id) { return String((document.getElementById(id) || {}).value || '').trim(); };
     var f = { personName: v('tsag-jName'), mobile: v('tsag-jMob'), email: v('tsag-jMail'), username: v('tsag-jLogin'), password: v('tsag-jPw') };
-    var miss = [['tsag-jName', f.personName], ['tsag-jMob', f.mobile.replace(/\D/g, '').length >= 10], ['tsag-jLogin', f.username], ['tsag-jPw', f.password]];
+    var miss = [['tsag-jName', f.personName], ['tsag-jMob', tsAgMobileOk_(f.mobile)], ['tsag-jLogin', f.username], ['tsag-jPw', f.password]];
     miss.forEach(function (x) { document.getElementById(x[0]).classList.toggle('bad', !x[1]); });
-    if (miss.some(function (x) { return !x[1]; })) return tsAgJoinErr_('Please fill in your name, mobile, a login ID and a password.');
+    if (miss.some(function (x) { return !x[1]; })) {
+        var badMob = !tsAgMobileOk_(f.mobile), others = miss.filter(function (x) { return !x[1] && x[0] !== 'tsag-jMob'; }).length;
+        return tsAgJoinErr_(badMob && !others ? TS_AG_MOBILE_BAD : 'Please fill in your name, your own mobile number, a login ID and a password.' + (badMob && f.mobile ? ' ' + TS_AG_MOBILE_BAD : ''));
+    }
     if (tsAg.busy) return; tsAg.busy = true; el.disabled = true; tsAgJoinErr_('');
     var r = await tsAgPost_(Object.assign({ action: 'joinAgency', code: tsAg.joinCode }, f));
     tsAg.busy = false; el.disabled = false;
@@ -18520,6 +18542,10 @@ async function tsAgJoinClick_(e) {
         var jb = document.querySelector('#tsag-scrJoin .jb');
         jb.innerHTML = '<div class="jperks" style="grid-template-columns:1fr"><div><span class="ic">✓</span><b>You’ve joined ' + tsAgEsc_(r.agencyName || tsAg.joinAgency) + '</b><small>Log in with your login ID “' + tsAgEsc_(f.username) + '” and your password.</small></div></div><button class="btn jbtn jgo" data-done>Log in</button>';
         return;
+    }
+    if (r && (r.error === 'mobile_taken' || r.error === 'mobile_invalid')) {   // UNIQUE NUMBER: said in words, next to the box; the link is NOT used up
+        document.getElementById('tsag-jMob').classList.add('bad');
+        return tsAgJoinErr_(r.message || (r.error === 'mobile_taken' ? TS_AG_MOBILE_TAKEN : TS_AG_MOBILE_BAD));
     }
     if (r && r.error === 'link_not_valid') return tsAgShowScr_('expired');
     // No clear answer (network, timeout, a server page instead of JSON): the join may have gone through. Never resend it on
