@@ -17079,7 +17079,12 @@ async function tsMpSave_(ev) {
   var p = { logoUrl: tsMp.logoUrl, brandColor: tsMp.key, contactPhone: tsMpVal_('contactPhone'), contactEmail: tsMpVal_('contactEmail'),
     website: tsMpVal_('website'), agencyTagline: tsMpVal_('agencyTagline') };
   if (TS_MP_RENAME_ON) p.agencyName = tsMpVal_('agencyName');   // read-only for now: never sent
-  if (tsMp.team) p = { contactPhone: tsMpVal_('contactPhone'), contactEmail: tsMpVal_('contactEmail') };   // TEAMS: a member saves ONLY the contact phone and e-mail (the server refuses the rest)
+  if (tsMp.team) {   // TEAMS: a member saves ONLY a contact value they CHANGED; an untouched prefill from the owner stays the owner's, so a later owner change still reaches them (server refuses the rest)
+    var was0 = tsMp.loaded || {}, ph0 = tsMpVal_('contactPhone'), em0 = tsMpVal_('contactEmail'); p = {};
+    if (ph0 !== String(was0.contactPhone || '')) p.contactPhone = ph0;
+    if (em0 !== String(was0.contactEmail || '')) p.contactEmail = em0;
+    if (!Object.keys(p).length) return tsMpToast_('Nothing to save: your phone and e-mail are unchanged.');
+  }
   var btn = form.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
   try {
     var res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'saveAgentProfile', username: window.currentUsername || '', profile: p }) });
