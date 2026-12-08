@@ -5943,7 +5943,7 @@ function adminLoadUser() {
 // Retry with a long per-attempt timeout (this call legitimately takes >15 s, so the EXEC-01 15 s abort
 // would kill good attempts), and on final failure show a banner that stays until the page is reloaded.
 const _INIT_RETRY_DELAYS_MS = [30000];                 // LOAD-01 interim (owner 17 Oct): ONE retry, after 30 s (was 3 retries after 2/5/10 s); fewer parallel 12 MB loads on Apps Script
-const _BUNDLE_ATTEMPT_TIMEOUT = 15000, _BUNDLE_RETRIES = 1;   // LOAD-01: bundle call only
+const _BUNDLE_ATTEMPT_TIMEOUT = 45000, _BUNDLE_RETRIES = 1;   // LOAD-01: bundle call only
 const _INIT_ATTEMPT_TIMEOUT = 30000;                 // per-attempt abort (ms)   // P0 STARTUP-PERCITY: was 90 s; Google loses about 1 in 3 replies (CC, 6 Oct)
 // ── P0 STARTUP-PERCITY BEGIN (APP-STARTUP-LOAD-P0-01 option 2) ─────────────────────────────────
 // CC's root-cause evidence (6 Oct): Google loses about 1 in 3 replies, so the startup download has to be
