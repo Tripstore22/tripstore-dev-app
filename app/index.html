@@ -9223,7 +9223,8 @@ function optimizeIntercity(tBudgetTotal, paxCount) {
             legId,
             date:   currentPlan[i].cout,
             mode:   match ? match.mode   : "TBD",
-            fromTo: match ? `${match.from} to ${match.to}` : `${currentPlan[i].city} to ${currentPlan[i + 1].city}`,
+            // TRAINS DEDUP (9 Dec 2026): a leg matched in the REVERSE direction is labelled in the PLAN's direction (as the engine's findTrain does), so the shared leg check TS_LEG_MATCH (tsLegFor_ / tsMissingLegs_, which reads 'A to B' in plan order) finds it; a forward match keeps its label byte for byte.
+            fromTo: match ? (((match.from || '').toLowerCase().includes(fromC) && (match.to || '').toLowerCase().includes(toC)) ? `${match.from} to ${match.to}` : `${currentPlan[i].city} to ${currentPlan[i + 1].city}`) : `${currentPlan[i].city} to ${currentPlan[i + 1].city}`,
             notes:  match ? (match.stopoverCity ? `Via ${match.stopoverCity}` : "Scheduled") : "TBD",
             price:  match ? Number(match.price) : 0,
             isManual: false
