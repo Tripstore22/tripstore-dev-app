@@ -988,16 +988,16 @@
    "name": "Imperial Capitals",
    "cities": [
     {
-     "city": "Budapest",
+     "city": "Prague",
      "nights": 3
     },
     {
      "city": "Vienna",
-     "nights": 2
+     "nights": 3
     },
     {
-     "city": "Prague",
-     "nights": 2
+     "city": "Budapest",
+     "nights": 3
     }
    ],
    "booked": null,
