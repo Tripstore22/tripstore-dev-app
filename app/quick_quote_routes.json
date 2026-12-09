@@ -1,2090 +1,1166 @@
 {
- "fixture": false,
- "generated_at": "2026-12-08 (S3: owner 6 Dec 12:10 QQ rulings + owner 8 Dec 00:25; S4 list 5 Dec 22:34, S5 PASS-WITH-FIXES); 9 Dec: +10 cards (3 owner classics, 7 Norway/Iceland suggested routes), card 1011 set to 3/3/3",
- "sources": {
-  "quoted": "real client trips only, same cities in any order within +-2 nights (owner 5 Dec 19:45); WhatsApp app PDFs and app saves excluded",
-  "cities_by_country": "Launch_Cities_Whitelist, Live=Y, LIVE backup 7 Dec 2026 (117 cities in 28 countries)",
-  "label": "label \"Suggested route\" = not backed by two or more archived clients (supplier itineraries, hand-made classics, single-client archive routes); 9 Dec 2026, owner OK MARKER-D09DEC-OWNER-BATCH-OK"
- },
- "counts": {
-  "routes_total": 62,
-  "single_country_routes": 34,
-  "multi_country_routes": 28,
-  "countries_covered": 23
- },
- "note": "Owner 6 Dec 12:10: 38 Europe cards (each rests on 2 or more real client trips), N = client enquiries, fresh ids for new cards, every stay city. Plus 8 Australia / Australia + NZ cards and 6 New Zealand cards (1 real trip each, copied exactly). `quoted` is the number of real client enquiries behind the card and only sets the order; the page shows no count. Nights editable in the builder. Cards with label \"Suggested route\" are NOT backed by two or more archived clients: supplier brochure itineraries, hand-made owner classics, and routes where the archive can prove only one client (owner OK 9 Dec 2026, MARKER-D09DEC-OWNER-BATCH-OK); they show the label and no count.",
- "routes": [
-  {
-   "id": 1042,
-   "country": "Turkey",
-   "country_code": "TR",
-   "name": "Istanbul, Antalya & Cappadocia (round trip)",
-   "cities": [
-    {
-     "city": "Istanbul",
-     "nights": 1
-    },
-    {
-     "city": "Antalya",
-     "nights": 3
-    },
-    {
-     "city": "Cappadocia",
-     "nights": 3
-    },
-    {
-     "city": "Istanbul",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 12
+  "fixture": false,
+  "generated_at": "2026-12-09 18:4x (S3: Quick Quote redo v2, S1 rule: base = the old 39 classic cards minus NZ, nights = the most common real nights across all archive trips that contain the route, + families with 4 or more real trips)",
+  "sources": {
+    "quoted": "real client trips only, same cities in any order within +-2 nights (owner 5 Dec 19:45); WhatsApp app PDFs and app saves excluded",
+    "cities_by_country": "Launch_Cities_Whitelist, Live=Y, LIVE backup 7 Dec 2026 (117 cities in 28 countries)",
+    "redo": "base = the 39 classic cards agents knew before 8 Dec (city order kept); nights per city = most common real nights across every archive trip containing the route (ties: the old nights); quoted = real trips containing the route; plus exact families with 4 or more real trips; no label on any card"
   },
-  {
-   "id": 1040,
-   "country": "Greece",
-   "country_code": "GR",
-   "name": "Athens, Mykonos & Santorini (round trip)",
-   "cities": [
-    {
-     "city": "Athens",
-     "nights": 1
-    },
-    {
-     "city": "Mykonos",
-     "nights": 2
-    },
-    {
-     "city": "Santorini",
-     "nights": 2
-    },
-    {
-     "city": "Athens",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 8
+  "counts": {
+    "routes_total": 37,
+    "single_country_routes": 22,
+    "multi_country_routes": 15,
+    "countries_covered": 27
   },
-  {
-   "id": 33,
-   "country": "Finland",
-   "country_code": "FI",
-   "name": "Finnish Lapland",
-   "cities": [
+  "note": "Owner 9 Dec 18:20 via S1: same routing multiple options = keep the best; no label; real archive; New Zealand shows the Ask tile (no itineraries). quoted = real client trips (S4 union 9a2ef1bafd306570) containing every city of the card.",
+  "routes": [
     {
-     "city": "Helsinki",
-     "nights": 2
+      "id": 3,
+      "country": "Switzerland",
+      "country_code": "CH",
+      "name": "Swiss Highlights",
+      "cities": [
+        {
+          "city": "Zurich",
+          "nights": 2
+        },
+        {
+          "city": "Lucerne",
+          "nights": 2
+        },
+        {
+          "city": "Interlaken",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 12
     },
     {
-     "city": "Rovaniemi",
-     "nights": 3
+      "id": 7,
+      "country": "Italy",
+      "country_code": "IT",
+      "name": "Italian Classic",
+      "cities": [
+        {
+          "city": "Rome",
+          "nights": 2
+        },
+        {
+          "city": "Florence",
+          "nights": 3
+        },
+        {
+          "city": "Milan",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 15
+    },
+    {
+      "id": 8,
+      "country": "Italy",
+      "country_code": "IT",
+      "name": "Grand Tour of Italy",
+      "cities": [
+        {
+          "city": "Rome",
+          "nights": 2
+        },
+        {
+          "city": "Florence",
+          "nights": 3
+        },
+        {
+          "city": "Venice",
+          "nights": 2
+        },
+        {
+          "city": "Milan",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 6
+    },
+    {
+      "id": 10,
+      "country": "Italy",
+      "country_code": "IT",
+      "name": "Rome, Amalfi & Capri Coast",
+      "cities": [
+        {
+          "city": "Rome",
+          "nights": 3
+        },
+        {
+          "city": "Sorrento",
+          "nights": 3
+        },
+        {
+          "city": "Amalfi",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 0
+    },
+    {
+      "id": 19,
+      "country": "Ireland",
+      "country_code": "IE",
+      "name": "Ireland Explorer",
+      "cities": [
+        {
+          "city": "Dublin",
+          "nights": 3
+        },
+        {
+          "city": "Galway",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 0
+    },
+    {
+      "id": 20,
+      "country": "Spain",
+      "country_code": "ES",
+      "name": "Spanish Highlights",
+      "cities": [
+        {
+          "city": "Madrid",
+          "nights": 2
+        },
+        {
+          "city": "Seville",
+          "nights": 2
+        },
+        {
+          "city": "Barcelona",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 11
+    },
+    {
+      "id": 21,
+      "country": "Spain",
+      "country_code": "ES",
+      "name": "Andalusia & Barcelona",
+      "cities": [
+        {
+          "city": "Barcelona",
+          "nights": 3
+        },
+        {
+          "city": "Granada",
+          "nights": 2
+        },
+        {
+          "city": "Seville",
+          "nights": 2
+        },
+        {
+          "city": "Malaga",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 0
+    },
+    {
+      "id": 23,
+      "country": "Portugal",
+      "country_code": "PT",
+      "name": "Portugal Discovery",
+      "cities": [
+        {
+          "city": "Lisbon",
+          "nights": 3
+        },
+        {
+          "city": "Porto",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 9
+    },
+    {
+      "id": 24,
+      "country": "Portugal",
+      "country_code": "PT",
+      "name": "Lisbon & the Algarve",
+      "cities": [
+        {
+          "city": "Lisbon",
+          "nights": 3
+        },
+        {
+          "city": "Albufeira",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 14
+    },
+    {
+      "id": 25,
+      "country": "Greece",
+      "country_code": "GR",
+      "name": "Greek Islands",
+      "cities": [
+        {
+          "city": "Athens",
+          "nights": 3
+        },
+        {
+          "city": "Santorini",
+          "nights": 2
+        },
+        {
+          "city": "Mykonos",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 13
+    },
+    {
+      "id": 27,
+      "country": "Austria",
+      "country_code": "AT",
+      "name": "Austrian Alps & Lakes",
+      "cities": [
+        {
+          "city": "Vienna",
+          "nights": 3
+        },
+        {
+          "city": "Hallstatt",
+          "nights": 2
+        },
+        {
+          "city": "Salzburg",
+          "nights": 2
+        },
+        {
+          "city": "Innsbruck",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 0
+    },
+    {
+      "id": 28,
+      "country": "Germany",
+      "country_code": "DE",
+      "name": "Germany Highlights",
+      "cities": [
+        {
+          "city": "Berlin",
+          "nights": 3
+        },
+        {
+          "city": "Munich",
+          "nights": 3
+        },
+        {
+          "city": "Frankfurt",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 0
+    },
+    {
+      "id": 31,
+      "country": "Poland",
+      "country_code": "PL",
+      "name": "Poland Highlights",
+      "cities": [
+        {
+          "city": "Warsaw",
+          "nights": 2
+        },
+        {
+          "city": "Krakow",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 0
+    },
+    {
+      "id": 33,
+      "country": "Finland",
+      "country_code": "FI",
+      "name": "Finnish Lapland",
+      "cities": [
+        {
+          "city": "Helsinki",
+          "nights": 2
+        },
+        {
+          "city": "Rovaniemi",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 22
+    },
+    {
+      "id": 35,
+      "country": "Norway",
+      "country_code": "NO",
+      "name": "Norway Fjords",
+      "cities": [
+        {
+          "city": "Oslo",
+          "nights": 2
+        },
+        {
+          "city": "Bergen",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 8
+    },
+    {
+      "id": 37,
+      "country": "Turkey",
+      "country_code": "TR",
+      "name": "Turkey Highlights",
+      "cities": [
+        {
+          "city": "Istanbul",
+          "nights": 3
+        },
+        {
+          "city": "Cappadocia",
+          "nights": 3
+        },
+        {
+          "city": "Antalya",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 13
+    },
+    {
+      "id": 38,
+      "country": "Australia",
+      "country_code": "AU",
+      "name": "Australia East Coast",
+      "cities": [
+        {
+          "city": "Sydney",
+          "nights": 4
+        },
+        {
+          "city": "Melbourne",
+          "nights": 3
+        },
+        {
+          "city": "Cairns",
+          "nights": 2
+        },
+        {
+          "city": "Gold Coast",
+          "nights": 4
+        }
+      ],
+      "booked": null,
+      "quoted": 3
+    },
+    {
+      "id": 39,
+      "country": "Australia",
+      "country_code": "AU",
+      "name": "Sydney & Melbourne",
+      "cities": [
+        {
+          "city": "Sydney",
+          "nights": 4
+        },
+        {
+          "city": "Melbourne",
+          "nights": 4
+        }
+      ],
+      "booked": null,
+      "quoted": 13
+    },
+    {
+      "id": 2401,
+      "name": "London",
+      "cities": [
+        {
+          "city": "London",
+          "nights": 7
+        }
+      ],
+      "booked": null,
+      "quoted": 10,
+      "country": "England",
+      "country_code": "GB"
+    },
+    {
+      "id": 2403,
+      "name": "Helsinki, Rovaniemi & Levi",
+      "cities": [
+        {
+          "city": "Helsinki",
+          "nights": 2
+        },
+        {
+          "city": "Rovaniemi",
+          "nights": 2
+        },
+        {
+          "city": "Levi",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 5,
+      "country": "Finland",
+      "country_code": "FI"
+    },
+    {
+      "id": 2407,
+      "name": "Edinburgh & Inverness",
+      "cities": [
+        {
+          "city": "Edinburgh",
+          "nights": 2
+        },
+        {
+          "city": "Inverness",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 4,
+      "country": "Scotland",
+      "country_code": "GB"
+    },
+    {
+      "id": 2409,
+      "name": "Dubrovnik, Split & Hvar",
+      "cities": [
+        {
+          "city": "Dubrovnik",
+          "nights": 3
+        },
+        {
+          "city": "Split",
+          "nights": 4
+        },
+        {
+          "city": "Hvar",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 1,
+      "country": "Croatia",
+      "country_code": "HR"
     }
-   ],
-   "booked": null,
-   "quoted": 6,
-   "label": "Suggested route"
+  ],
+  "multi_country_routes": [
+    {
+      "id": 1001,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "France",
+          "country_code": "FR"
+        },
+        {
+          "country": "Netherlands",
+          "country_code": "NL"
+        }
+      ],
+      "name": "Paris & Amsterdam",
+      "cities": [
+        {
+          "city": "Paris",
+          "nights": 3
+        },
+        {
+          "city": "Amsterdam",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 38
+    },
+    {
+      "id": 1011,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "Czech Republic",
+          "country_code": "CZ"
+        },
+        {
+          "country": "Austria",
+          "country_code": "AT"
+        },
+        {
+          "country": "Hungary",
+          "country_code": "HU"
+        }
+      ],
+      "name": "Imperial Capitals",
+      "cities": [
+        {
+          "city": "Prague",
+          "nights": 3
+        },
+        {
+          "city": "Vienna",
+          "nights": 3
+        },
+        {
+          "city": "Budapest",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 11
+    },
+    {
+      "id": 1012,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "Netherlands",
+          "country_code": "NL"
+        },
+        {
+          "country": "France",
+          "country_code": "FR"
+        },
+        {
+          "country": "Italy",
+          "country_code": "IT"
+        }
+      ],
+      "name": "Western Europe Grand",
+      "cities": [
+        {
+          "city": "Amsterdam",
+          "nights": 3
+        },
+        {
+          "city": "Paris",
+          "nights": 3
+        },
+        {
+          "city": "Milan",
+          "nights": 3
+        },
+        {
+          "city": "Rome",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 0
+    },
+    {
+      "id": 1013,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "France",
+          "country_code": "FR"
+        },
+        {
+          "country": "Belgium",
+          "country_code": "BE"
+        },
+        {
+          "country": "Netherlands",
+          "country_code": "NL"
+        }
+      ],
+      "name": "Benelux & Paris",
+      "cities": [
+        {
+          "city": "Paris",
+          "nights": 3
+        },
+        {
+          "city": "Brussels",
+          "nights": 3
+        },
+        {
+          "city": "Amsterdam",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 14
+    },
+    {
+      "id": 1014,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "France",
+          "country_code": "FR"
+        },
+        {
+          "country": "Switzerland",
+          "country_code": "CH"
+        }
+      ],
+      "name": "Paris & Swiss Alps",
+      "cities": [
+        {
+          "city": "Paris",
+          "nights": 3
+        },
+        {
+          "city": "Zurich",
+          "nights": 1
+        },
+        {
+          "city": "Lucerne",
+          "nights": 2
+        },
+        {
+          "city": "Interlaken",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 5
+    },
+    {
+      "id": 1016,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "England",
+          "country_code": "GB"
+        },
+        {
+          "country": "France",
+          "country_code": "FR"
+        }
+      ],
+      "name": "London & Paris",
+      "cities": [
+        {
+          "city": "London",
+          "nights": 2
+        },
+        {
+          "city": "Paris",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 5
+    },
+    {
+      "id": 1017,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "England",
+          "country_code": "GB"
+        },
+        {
+          "country": "Scotland",
+          "country_code": "GB"
+        }
+      ],
+      "name": "London & Edinburgh",
+      "cities": [
+        {
+          "city": "London",
+          "nights": 5
+        },
+        {
+          "city": "Edinburgh",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 17
+    },
+    {
+      "id": 1022,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "Spain",
+          "country_code": "ES"
+        },
+        {
+          "country": "Portugal",
+          "country_code": "PT"
+        }
+      ],
+      "name": "Spain & Portugal",
+      "cities": [
+        {
+          "city": "Madrid",
+          "nights": 2
+        },
+        {
+          "city": "Lisbon",
+          "nights": 3
+        },
+        {
+          "city": "Porto",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 2
+    },
+    {
+      "id": 1026,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "Germany",
+          "country_code": "DE"
+        },
+        {
+          "country": "Austria",
+          "country_code": "AT"
+        }
+      ],
+      "name": "Austria & Bavaria",
+      "cities": [
+        {
+          "city": "Munich",
+          "nights": 2
+        },
+        {
+          "city": "Salzburg",
+          "nights": 2
+        },
+        {
+          "city": "Vienna",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 4
+    },
+    {
+      "id": 1029,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "Slovenia",
+          "country_code": "SI"
+        },
+        {
+          "country": "Croatia",
+          "country_code": "HR"
+        }
+      ],
+      "name": "Croatia & Slovenia Coast",
+      "cities": [
+        {
+          "city": "Ljubljana",
+          "nights": 2
+        },
+        {
+          "city": "Zagreb",
+          "nights": 2
+        },
+        {
+          "city": "Plitvice",
+          "nights": 1
+        },
+        {
+          "city": "Split",
+          "nights": 2
+        },
+        {
+          "city": "Dubrovnik",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 0
+    },
+    {
+      "id": 1030,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "Austria",
+          "country_code": "AT"
+        },
+        {
+          "country": "Slovakia",
+          "country_code": "SK"
+        },
+        {
+          "country": "Hungary",
+          "country_code": "HU"
+        }
+      ],
+      "name": "Danube Capitals",
+      "cities": [
+        {
+          "city": "Vienna",
+          "nights": 3
+        },
+        {
+          "city": "Bratislava",
+          "nights": 2
+        },
+        {
+          "city": "Budapest",
+          "nights": 4
+        }
+      ],
+      "booked": null,
+      "quoted": 0
+    },
+    {
+      "id": 1032,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "Finland",
+          "country_code": "FI"
+        },
+        {
+          "country": "Estonia",
+          "country_code": "EE"
+        }
+      ],
+      "name": "Helsinki & Tallinn",
+      "cities": [
+        {
+          "city": "Helsinki",
+          "nights": 2
+        },
+        {
+          "city": "Tallinn",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 0
+    },
+    {
+      "id": 1034,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "Denmark",
+          "country_code": "DK"
+        },
+        {
+          "country": "Sweden",
+          "country_code": "SE"
+        },
+        {
+          "country": "Norway",
+          "country_code": "NO"
+        }
+      ],
+      "name": "Scandinavian Capitals",
+      "cities": [
+        {
+          "city": "Copenhagen",
+          "nights": 3
+        },
+        {
+          "city": "Stockholm",
+          "nights": 3
+        },
+        {
+          "city": "Oslo",
+          "nights": 2
+        }
+      ],
+      "booked": null,
+      "quoted": 2
+    },
+    {
+      "id": 1036,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "Iceland",
+          "country_code": "IS"
+        },
+        {
+          "country": "Denmark",
+          "country_code": "DK"
+        }
+      ],
+      "name": "Iceland & Copenhagen",
+      "cities": [
+        {
+          "city": "Reykjavik",
+          "nights": 4
+        },
+        {
+          "city": "Copenhagen",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 0
+    },
+    {
+      "id": 2404,
+      "name": "Albufeira, Ibiza & Barcelona",
+      "cities": [
+        {
+          "city": "Albufeira",
+          "nights": 4
+        },
+        {
+          "city": "Ibiza",
+          "nights": 3
+        },
+        {
+          "city": "Barcelona",
+          "nights": 3
+        }
+      ],
+      "booked": null,
+      "quoted": 4,
+      "category": "multi_country",
+      "countries": [
+        {
+          "country": "Portugal",
+          "country_code": "PT"
+        },
+        {
+          "country": "Spain",
+          "country_code": "ES"
+        }
+      ]
+    }
+  ],
+  "cities_by_country": {
+    "Australia": [
+      "Adelaide",
+      "Brisbane",
+      "Cairns",
+      "Gold Coast",
+      "Hobart",
+      "Melbourne",
+      "Sydney"
+    ],
+    "Austria": [
+      "Hallstatt",
+      "Innsbruck",
+      "Salzburg",
+      "Vienna",
+      "Zell am See"
+    ],
+    "Belgium": [
+      "Bruges",
+      "Brussels"
+    ],
+    "Croatia": [
+      "Dubrovnik",
+      "Hvar",
+      "Plitvice",
+      "Split",
+      "Zadar",
+      "Zagreb"
+    ],
+    "Czech Republic": [
+      "Prague"
+    ],
+    "Denmark": [
+      "Aalborg",
+      "Copenhagen",
+      "Odense"
+    ],
+    "England": [
+      "Liverpool",
+      "London",
+      "Manchester",
+      "Windermere"
+    ],
+    "Estonia": [
+      "Tallinn"
+    ],
+    "Finland": [
+      "Helsinki",
+      "Ivalo",
+      "Levi",
+      "Rovaniemi"
+    ],
+    "France": [
+      "Aix en Provence",
+      "Annecy",
+      "Chamonix",
+      "Nice",
+      "Paris",
+      "Strasbourg"
+    ],
+    "Germany": [
+      "Berlin",
+      "Cologne",
+      "Frankfurt",
+      "Munich",
+      "Nuremberg"
+    ],
+    "Greece": [
+      "Athens",
+      "Mykonos",
+      "Santorini"
+    ],
+    "Hungary": [
+      "Budapest"
+    ],
+    "Iceland": [
+      "Reykjavik"
+    ],
+    "Ireland": [
+      "Dublin",
+      "Galway"
+    ],
+    "Italy": [
+      "Amalfi",
+      "Florence",
+      "Milan",
+      "Naples",
+      "Rome",
+      "San Gimignano",
+      "Siena",
+      "Sorrento",
+      "Venice"
+    ],
+    "Netherlands": [
+      "Amsterdam"
+    ],
+    "New Zealand": [
+      "Abel Tasman",
+      "Auckland",
+      "Christchurch",
+      "Coromandel",
+      "Franz Josef",
+      "Kaikoura",
+      "Lake Tekapo",
+      "Nelson",
+      "Queenstown",
+      "Rotorua",
+      "Taupo",
+      "Te Anau",
+      "Wanaka",
+      "Wellington"
+    ],
+    "Norway": [
+      "Bergen",
+      "Narvik",
+      "Oslo",
+      "Tromso",
+      "Trondheim"
+    ],
+    "Poland": [
+      "Krakow",
+      "Warsaw"
+    ],
+    "Portugal": [
+      "Albufeira",
+      "Algarve",
+      "Lisbon",
+      "Madeira",
+      "Porto"
+    ],
+    "Scotland": [
+      "Edinburgh",
+      "Glasgow",
+      "Inverness",
+      "Isle of Skye"
+    ],
+    "Slovakia": [
+      "Bratislava"
+    ],
+    "Slovenia": [
+      "Ljubljana"
+    ],
+    "Spain": [
+      "Barcelona",
+      "Granada",
+      "Ibiza",
+      "Madrid",
+      "Malaga",
+      "Mallorca",
+      "Marbella",
+      "Seville",
+      "Valencia"
+    ],
+    "Sweden": [
+      "Gothenburg",
+      "Stockholm"
+    ],
+    "Switzerland": [
+      "Geneva",
+      "Grindelwald",
+      "Interlaken",
+      "Lausanne",
+      "Lucerne",
+      "Montreux",
+      "Wengen",
+      "Zermatt",
+      "Zurich"
+    ],
+    "Turkey": [
+      "Antalya",
+      "Bodrum",
+      "Cappadocia",
+      "Istanbul"
+    ]
   },
-  {
-   "id": 24,
-   "country": "Portugal",
-   "country_code": "PT",
-   "name": "Lisbon & the Algarve",
-   "cities": [
-    {
-     "city": "Lisbon",
-     "nights": 1
-    },
-    {
-     "city": "Albufeira",
-     "nights": 3
-    },
-    {
-     "city": "Lisbon",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 5
-  },
-  {
-   "id": 2001,
-   "country": "Finland",
-   "country_code": "FI",
-   "name": "Rovaniemi, Ivalo & Helsinki",
-   "cities": [
-    {
-     "city": "Rovaniemi",
-     "nights": 3
-    },
-    {
-     "city": "Ivalo",
-     "nights": 1
-    },
-    {
-     "city": "Helsinki",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 5
-  },
-  {
-   "id": 2002,
-   "country": "Finland",
-   "country_code": "FI",
-   "name": "Helsinki, Rovaniemi & Levi",
-   "cities": [
-    {
-     "city": "Helsinki",
-     "nights": 2
-    },
-    {
-     "city": "Rovaniemi",
-     "nights": 2
-    },
-    {
-     "city": "Levi",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 5
-  },
-  {
-   "id": 2003,
-   "country": "Scotland",
-   "country_code": "GB",
-   "name": "Edinburgh & Inverness",
-   "cities": [
-    {
-     "city": "Edinburgh",
-     "nights": 2
-    },
-    {
-     "city": "Inverness",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 4,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2004,
-   "country": "Portugal",
-   "country_code": "PT",
-   "name": "Porto, Lisbon & Algarve",
-   "cities": [
-    {
-     "city": "Porto",
-     "nights": 2
-    },
-    {
-     "city": "Lisbon",
-     "nights": 3
-    },
-    {
-     "city": "Algarve",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 4,
-   "label": "Suggested route"
-  },
-  {
-   "id": 3,
-   "country": "Switzerland",
-   "country_code": "CH",
-   "name": "Swiss Highlights",
-   "cities": [
-    {
-     "city": "Zurich",
-     "nights": 2
-    },
-    {
-     "city": "Interlaken",
-     "nights": 2
-    },
-    {
-     "city": "Lucerne",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 3,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2013,
-   "country": "Italy",
-   "country_code": "IT",
-   "name": "Rome, Naples, Florence, Venice & Milan",
-   "cities": [
-    {
-     "city": "Rome",
-     "nights": 3
-    },
-    {
-     "city": "Naples",
-     "nights": 3
-    },
-    {
-     "city": "Florence",
-     "nights": 3
-    },
-    {
-     "city": "Venice",
-     "nights": 2
-    },
-    {
-     "city": "Milan",
-     "nights": 1
-    }
-   ],
-   "booked": null,
-   "quoted": 2
-  },
-  {
-   "id": 2015,
-   "country": "Scotland",
-   "country_code": "GB",
-   "name": "Edinburgh, Glasgow & Inverness",
-   "cities": [
-    {
-     "city": "Edinburgh",
-     "nights": 1
-    },
-    {
-     "city": "Glasgow",
-     "nights": 1
-    },
-    {
-     "city": "Inverness",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2019,
-   "country": "Switzerland",
-   "country_code": "CH",
-   "name": "Zurich & Lucerne",
-   "cities": [
-    {
-     "city": "Zurich",
-     "nights": 3
-    },
-    {
-     "city": "Lucerne",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2020,
-   "country": "Austria",
-   "country_code": "AT",
-   "name": "Vienna, Salzburg & Innsbruck",
-   "cities": [
-    {
-     "city": "Vienna",
-     "nights": 2
-    },
-    {
-     "city": "Salzburg",
-     "nights": 2
-    },
-    {
-     "city": "Innsbruck",
-     "nights": 2
-    },
-    {
-     "city": "Vienna",
-     "nights": 1
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2026,
-   "country": "France",
-   "country_code": "FR",
-   "name": "Paris & Nice",
-   "cities": [
-    {
-     "city": "Paris",
-     "nights": 4
-    },
-    {
-     "city": "Nice",
-     "nights": 5
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2027,
-   "country": "Italy",
-   "country_code": "IT",
-   "name": "Venice, Florence, Sorrento & Rome",
-   "cities": [
-    {
-     "city": "Venice",
-     "nights": 2
-    },
-    {
-     "city": "Florence",
-     "nights": 3
-    },
-    {
-     "city": "Sorrento",
-     "nights": 3
-    },
-    {
-     "city": "Rome",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2028,
-   "country": "Switzerland",
-   "country_code": "CH",
-   "name": "Zurich & Grindelwald",
-   "cities": [
-    {
-     "city": "Zurich",
-     "nights": 2
-    },
-    {
-     "city": "Grindelwald",
-     "nights": 7
-    },
-    {
-     "city": "Zurich",
-     "nights": 1
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2029,
-   "country": "Switzerland",
-   "country_code": "CH",
-   "name": "Zurich, Interlaken & Montreux",
-   "cities": [
-    {
-     "city": "Zurich",
-     "nights": 2
-    },
-    {
-     "city": "Interlaken",
-     "nights": 4
-    },
-    {
-     "city": "Montreux",
-     "nights": 3
-    },
-    {
-     "city": "Zurich",
-     "nights": 1
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2101,
-   "country": "Australia",
-   "country_code": "AU",
-   "name": "Sydney, Cairns & Melbourne",
-   "cities": [
-    {
-     "city": "Sydney",
-     "nights": 4
-    },
-    {
-     "city": "Cairns",
-     "nights": 2
-    },
-    {
-     "city": "Melbourne",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 3,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2102,
-   "country": "Australia",
-   "country_code": "AU",
-   "name": "Melbourne, Adelaide & Sydney",
-   "cities": [
-    {
-     "city": "Melbourne",
-     "nights": 4
-    },
-    {
-     "city": "Adelaide",
-     "nights": 4
-    },
-    {
-     "city": "Sydney",
-     "nights": 4
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 38,
-   "country": "Australia",
-   "country_code": "AU",
-   "name": "Australia East Coast",
-   "cities": [
-    {
-     "city": "Gold Coast",
-     "nights": 4
-    },
-    {
-     "city": "Cairns",
-     "nights": 2
-    },
-    {
-     "city": "Sydney",
-     "nights": 3
-    },
-    {
-     "city": "Melbourne",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2103,
-   "country": "Australia",
-   "country_code": "AU",
-   "name": "Melbourne, Hobart, Adelaide & Sydney",
-   "cities": [
-    {
-     "city": "Melbourne",
-     "nights": 4
-    },
-    {
-     "city": "Hobart",
-     "nights": 3
-    },
-    {
-     "city": "Adelaide",
-     "nights": 3
-    },
-    {
-     "city": "Sydney",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 1,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2104,
-   "country": "Australia",
-   "country_code": "AU",
-   "name": "Melbourne, Gold Coast & Sydney",
-   "cities": [
-    {
-     "city": "Melbourne",
-     "nights": 4
-    },
-    {
-     "city": "Gold Coast",
-     "nights": 4
-    },
-    {
-     "city": "Sydney",
-     "nights": 5
-    }
-   ],
-   "booked": null,
-   "quoted": 1,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2201,
-   "country": "New Zealand",
-   "country_code": "NZ",
-   "name": "Auckland, Rotorua, Queenstown, Franz Josef & Christchurch",
-   "cities": [
-    {
-     "city": "Auckland",
-     "nights": 1
-    },
-    {
-     "city": "Rotorua",
-     "nights": 3
-    },
-    {
-     "city": "Queenstown",
-     "nights": 4
-    },
-    {
-     "city": "Franz Josef",
-     "nights": 2
-    },
-    {
-     "city": "Christchurch",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 1,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2202,
-   "country": "New Zealand",
-   "country_code": "NZ",
-   "name": "Auckland, Rotorua, Franz Josef & Queenstown",
-   "cities": [
-    {
-     "city": "Auckland",
-     "nights": 1
-    },
-    {
-     "city": "Rotorua",
-     "nights": 3
-    },
-    {
-     "city": "Franz Josef",
-     "nights": 2
-    },
-    {
-     "city": "Queenstown",
-     "nights": 5
-    }
-   ],
-   "booked": null,
-   "quoted": 1,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2203,
-   "country": "New Zealand",
-   "country_code": "NZ",
-   "name": "Auckland, Bay of Islands, Rotorua, Christchurch, Franz Josef & Queenstown",
-   "cities": [
-    {
-     "city": "Auckland",
-     "nights": 1
-    },
-    {
-     "city": "Bay of Islands",
-     "nights": 2
-    },
-    {
-     "city": "Rotorua",
-     "nights": 2
-    },
-    {
-     "city": "Christchurch",
-     "nights": 1
-    },
-    {
-     "city": "Franz Josef",
-     "nights": 2
-    },
-    {
-     "city": "Queenstown",
-     "nights": 4
-    },
-    {
-     "city": "Christchurch",
-     "nights": 1
-    }
-   ],
-   "booked": null,
-   "quoted": 1,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2204,
-   "country": "New Zealand",
-   "country_code": "NZ",
-   "name": "Auckland, Rotorua, Christchurch, Franz Josef, Queenstown & Lake Tekapo",
-   "cities": [
-    {
-     "city": "Auckland",
-     "nights": 2
-    },
-    {
-     "city": "Rotorua",
-     "nights": 2
-    },
-    {
-     "city": "Christchurch",
-     "nights": 1
-    },
-    {
-     "city": "Franz Josef",
-     "nights": 2
-    },
-    {
-     "city": "Queenstown",
-     "nights": 6
-    },
-    {
-     "city": "Lake Tekapo",
-     "nights": 2
-    },
-    {
-     "city": "Christchurch",
-     "nights": 1
-    }
-   ],
-   "booked": null,
-   "quoted": 1,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2205,
-   "country": "New Zealand",
-   "country_code": "NZ",
-   "name": "Auckland, Rotorua, Bay of Islands, Christchurch, Lake Tekapo, Wanaka & Queenstown",
-   "cities": [
-    {
-     "city": "Auckland",
-     "nights": 1
-    },
-    {
-     "city": "Rotorua",
-     "nights": 2
-    },
-    {
-     "city": "Auckland",
-     "nights": 2
-    },
-    {
-     "city": "Bay of Islands",
-     "nights": 1
-    },
-    {
-     "city": "Auckland",
-     "nights": 1
-    },
-    {
-     "city": "Christchurch",
-     "nights": 2
-    },
-    {
-     "city": "Lake Tekapo",
-     "nights": 2
-    },
-    {
-     "city": "Wanaka",
-     "nights": 2
-    },
-    {
-     "city": "Queenstown",
-     "nights": 4
-    }
-   ],
-   "booked": null,
-   "quoted": 1,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2206,
-   "country": "New Zealand",
-   "country_code": "NZ",
-   "name": "Auckland, Bay of Islands, Rotorua, Queenstown, Wanaka, Franz Josef & Christchurch",
-   "cities": [
-    {
-     "city": "Auckland",
-     "nights": 1
-    },
-    {
-     "city": "Bay of Islands",
-     "nights": 2
-    },
-    {
-     "city": "Rotorua",
-     "nights": 2
-    },
-    {
-     "city": "Auckland",
-     "nights": 1
-    },
-    {
-     "city": "Queenstown",
-     "nights": 4
-    },
-    {
-     "city": "Wanaka",
-     "nights": 1
-    },
-    {
-     "city": "Franz Josef",
-     "nights": 1
-    },
-    {
-     "city": "Christchurch",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 1,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2322,
-   "name": "London",
-   "cities": [
-    {
-     "city": "London",
-     "nights": 8
-    }
-   ],
-   "booked": null,
-   "quoted": 9,
-   "country": "England",
-   "country_code": "GB"
-  },
-  {
-   "id": 2323,
-   "name": "Paris & Nice Classic",
-   "cities": [
-    {
-     "city": "Paris",
-     "nights": 4
-    },
-    {
-     "city": "Nice",
-     "nights": 4
-    }
-   ],
-   "booked": null,
-   "quoted": null,
-   "label": "Suggested route",
-   "country": "France",
-   "country_code": "FR"
-  },
-  {
-   "id": 2301,
-   "name": "Oslo, Bergen & Tromso",
-   "cities": [
-    {
-     "city": "Oslo",
-     "nights": 2
-    },
-    {
-     "city": "Bergen",
-     "nights": 2
-    },
-    {
-     "city": "Tromso",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": null,
-   "label": "Suggested route",
-   "country": "Norway",
-   "country_code": "NO"
-  },
-  {
-   "id": 2302,
-   "name": "Bergen & Tromso",
-   "cities": [
-    {
-     "city": "Bergen",
-     "nights": 3
-    },
-    {
-     "city": "Tromso",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": null,
-   "label": "Suggested route",
-   "country": "Norway",
-   "country_code": "NO"
-  },
-  {
-   "id": 2303,
-   "name": "Oslo & Bergen",
-   "cities": [
-    {
-     "city": "Oslo",
-     "nights": 2
-    },
-    {
-     "city": "Bergen",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": null,
-   "label": "Suggested route",
-   "country": "Norway",
-   "country_code": "NO"
-  },
-  {
-   "id": 2311,
-   "name": "Reykjavik",
-   "cities": [
-    {
-     "city": "Reykjavik",
-     "nights": 6
-    }
-   ],
-   "booked": null,
-   "quoted": null,
-   "label": "Suggested route",
-   "country": "Iceland",
-   "country_code": "IS"
+  "country_codes": {
+    "Australia": "AU",
+    "Austria": "AT",
+    "Belgium": "BE",
+    "Croatia": "HR",
+    "Czech Republic": "CZ",
+    "Denmark": "DK",
+    "England": "GB",
+    "Estonia": "EE",
+    "Finland": "FI",
+    "France": "FR",
+    "Germany": "DE",
+    "Greece": "GR",
+    "Hungary": "HU",
+    "Iceland": "IS",
+    "Ireland": "IE",
+    "Italy": "IT",
+    "Netherlands": "NL",
+    "New Zealand": "NZ",
+    "Norway": "NO",
+    "Poland": "PL",
+    "Portugal": "PT",
+    "Scotland": "GB",
+    "Slovakia": "SK",
+    "Slovenia": "SI",
+    "Spain": "ES",
+    "Sweden": "SE",
+    "Switzerland": "CH",
+    "Turkey": "TR"
   }
- ],
- "multi_country_routes": [
-  {
-   "id": 1013,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Belgium",
-     "country_code": "BE"
-    },
-    {
-     "country": "France",
-     "country_code": "FR"
-    },
-    {
-     "country": "Netherlands",
-     "country_code": "NL"
-    }
-   ],
-   "name": "Benelux & Paris",
-   "cities": [
-    {
-     "city": "Amsterdam",
-     "nights": 3
-    },
-    {
-     "city": "Brussels",
-     "nights": 2
-    },
-    {
-     "city": "Paris",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 4
-  },
-  {
-   "id": 2005,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Portugal",
-     "country_code": "PT"
-    },
-    {
-     "country": "Spain",
-     "country_code": "ES"
-    }
-   ],
-   "name": "Albufeira, Ibiza & Barcelona",
-   "cities": [
-    {
-     "city": "Albufeira",
-     "nights": 4
-    },
-    {
-     "city": "Ibiza",
-     "nights": 3
-    },
-    {
-     "city": "Barcelona",
-     "nights": 1
-    }
-   ],
-   "booked": null,
-   "quoted": 4,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2006,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "France",
-     "country_code": "FR"
-    },
-    {
-     "country": "Switzerland",
-     "country_code": "CH"
-    }
-   ],
-   "name": "Zurich, Interlaken, Montreux & Paris",
-   "cities": [
-    {
-     "city": "Zurich",
-     "nights": 2
-    },
-    {
-     "city": "Interlaken",
-     "nights": 3
-    },
-    {
-     "city": "Montreux",
-     "nights": 3
-    },
-    {
-     "city": "Paris",
-     "nights": 4
-    }
-   ],
-   "booked": null,
-   "quoted": 3
-  },
-  {
-   "id": 2007,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Denmark",
-     "country_code": "DK"
-    },
-    {
-     "country": "Sweden",
-     "country_code": "SE"
-    }
-   ],
-   "name": "Copenhagen, Odense, Aalborg, Gothenburg & Stockholm",
-   "cities": [
-    {
-     "city": "Copenhagen",
-     "nights": 4
-    },
-    {
-     "city": "Odense",
-     "nights": 2
-    },
-    {
-     "city": "Aalborg",
-     "nights": 3
-    },
-    {
-     "city": "Gothenburg",
-     "nights": 3
-    },
-    {
-     "city": "Stockholm",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 3,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2008,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Portugal",
-     "country_code": "PT"
-    },
-    {
-     "country": "Spain",
-     "country_code": "ES"
-    }
-   ],
-   "name": "Lisbon, Albufeira & Ibiza",
-   "cities": [
-    {
-     "city": "Lisbon",
-     "nights": 1
-    },
-    {
-     "city": "Albufeira",
-     "nights": 3
-    },
-    {
-     "city": "Ibiza",
-     "nights": 1
-    }
-   ],
-   "booked": null,
-   "quoted": 2
-  },
-  {
-   "id": 1001,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "France",
-     "country_code": "FR"
-    },
-    {
-     "country": "Netherlands",
-     "country_code": "NL"
-    }
-   ],
-   "name": "Paris & Amsterdam",
-   "cities": [
-    {
-     "city": "Amsterdam",
-     "nights": 5
-    },
-    {
-     "city": "Paris",
-     "nights": 6
-    }
-   ],
-   "booked": null,
-   "quoted": 2
-  },
-  {
-   "id": 2009,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Austria",
-     "country_code": "AT"
-    },
-    {
-     "country": "Hungary",
-     "country_code": "HU"
-    }
-   ],
-   "name": "Vienna & Budapest",
-   "cities": [
-    {
-     "city": "Vienna",
-     "nights": 1
-    },
-    {
-     "city": "Budapest",
-     "nights": 3
-    },
-    {
-     "city": "Vienna",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 2
-  },
-  {
-   "id": 1011,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Austria",
-     "country_code": "AT"
-    },
-    {
-     "country": "Czech Republic",
-     "country_code": "CZ"
-    },
-    {
-     "country": "Hungary",
-     "country_code": "HU"
-    }
-   ],
-   "name": "Imperial Capitals",
-   "cities": [
-    {
-     "city": "Prague",
-     "nights": 3
-    },
-    {
-     "city": "Vienna",
-     "nights": 3
-    },
-    {
-     "city": "Budapest",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 2
-  },
-  {
-   "id": 2010,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Portugal",
-     "country_code": "PT"
-    },
-    {
-     "country": "Spain",
-     "country_code": "ES"
-    }
-   ],
-   "name": "Lisbon, Albufeira, Ibiza & Barcelona",
-   "cities": [
-    {
-     "city": "Lisbon",
-     "nights": 1
-    },
-    {
-     "city": "Albufeira",
-     "nights": 3
-    },
-    {
-     "city": "Ibiza",
-     "nights": 3
-    },
-    {
-     "city": "Barcelona",
-     "nights": 1
-    }
-   ],
-   "booked": null,
-   "quoted": 2
-  },
-  {
-   "id": 2011,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "France",
-     "country_code": "FR"
-    },
-    {
-     "country": "Netherlands",
-     "country_code": "NL"
-    },
-    {
-     "country": "Switzerland",
-     "country_code": "CH"
-    }
-   ],
-   "name": "Amsterdam, Interlaken, Lucerne, Zurich & Paris",
-   "cities": [
-    {
-     "city": "Amsterdam",
-     "nights": 3
-    },
-    {
-     "city": "Interlaken",
-     "nights": 2
-    },
-    {
-     "city": "Lucerne",
-     "nights": 2
-    },
-    {
-     "city": "Zurich",
-     "nights": 1
-    },
-    {
-     "city": "Paris",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 2
-  },
-  {
-   "id": 2012,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Belgium",
-     "country_code": "BE"
-    },
-    {
-     "country": "France",
-     "country_code": "FR"
-    },
-    {
-     "country": "Netherlands",
-     "country_code": "NL"
-    },
-    {
-     "country": "Switzerland",
-     "country_code": "CH"
-    }
-   ],
-   "name": "Amsterdam, Brussels, Paris, Zurich & Interlaken",
-   "cities": [
-    {
-     "city": "Amsterdam",
-     "nights": 3
-    },
-    {
-     "city": "Brussels",
-     "nights": 1
-    },
-    {
-     "city": "Paris",
-     "nights": 2
-    },
-    {
-     "city": "Zurich",
-     "nights": 2
-    },
-    {
-     "city": "Interlaken",
-     "nights": 4
-    }
-   ],
-   "booked": null,
-   "quoted": 2
-  },
-  {
-   "id": 2014,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "France",
-     "country_code": "FR"
-    },
-    {
-     "country": "Netherlands",
-     "country_code": "NL"
-    },
-    {
-     "country": "Switzerland",
-     "country_code": "CH"
-    }
-   ],
-   "name": "Zurich, Interlaken, Montreux, Paris & Amsterdam",
-   "cities": [
-    {
-     "city": "Zurich",
-     "nights": 2
-    },
-    {
-     "city": "Interlaken",
-     "nights": 2
-    },
-    {
-     "city": "Montreux",
-     "nights": 2
-    },
-    {
-     "city": "Paris",
-     "nights": 4
-    },
-    {
-     "city": "Amsterdam",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 2
-  },
-  {
-   "id": 2016,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Ireland",
-     "country_code": "IE"
-    },
-    {
-     "country": "Scotland",
-     "country_code": "GB"
-    }
-   ],
-   "name": "Dublin & Edinburgh",
-   "cities": [
-    {
-     "city": "Dublin",
-     "nights": 3
-    },
-    {
-     "city": "Edinburgh",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2017,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Ireland",
-     "country_code": "IE"
-    },
-    {
-     "country": "Scotland",
-     "country_code": "GB"
-    }
-   ],
-   "name": "Edinburgh, Glasgow & Dublin",
-   "cities": [
-    {
-     "city": "Edinburgh",
-     "nights": 2
-    },
-    {
-     "city": "Glasgow",
-     "nights": 1
-    },
-    {
-     "city": "Dublin",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2018,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Ireland",
-     "country_code": "IE"
-    },
-    {
-     "country": "Scotland",
-     "country_code": "GB"
-    }
-   ],
-   "name": "Dublin, Edinburgh & Inverness",
-   "cities": [
-    {
-     "city": "Dublin",
-     "nights": 3
-    },
-    {
-     "city": "Edinburgh",
-     "nights": 1
-    },
-    {
-     "city": "Inverness",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2021,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Austria",
-     "country_code": "AT"
-    },
-    {
-     "country": "Germany",
-     "country_code": "DE"
-    }
-   ],
-   "name": "Frankfurt & Salzburg",
-   "cities": [
-    {
-     "city": "Frankfurt",
-     "nights": 4
-    },
-    {
-     "city": "Salzburg",
-     "nights": 4
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2022,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Portugal",
-     "country_code": "PT"
-    },
-    {
-     "country": "Spain",
-     "country_code": "ES"
-    }
-   ],
-   "name": "Barcelona, Algarve & Ibiza",
-   "cities": [
-    {
-     "city": "Barcelona",
-     "nights": 3
-    },
-    {
-     "city": "Algarve",
-     "nights": 3
-    },
-    {
-     "city": "Ibiza",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2023,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Austria",
-     "country_code": "AT"
-    },
-    {
-     "country": "Italy",
-     "country_code": "IT"
-    }
-   ],
-   "name": "Vienna, Amalfi & Rome",
-   "cities": [
-    {
-     "city": "Vienna",
-     "nights": 3
-    },
-    {
-     "city": "Amalfi",
-     "nights": 3
-    },
-    {
-     "city": "Rome",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2024,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "England",
-     "country_code": "GB"
-    },
-    {
-     "country": "Ireland",
-     "country_code": "IE"
-    },
-    {
-     "country": "Scotland",
-     "country_code": "GB"
-    }
-   ],
-   "name": "Galway, Edinburgh & London",
-   "cities": [
-    {
-     "city": "Galway",
-     "nights": 1
-    },
-    {
-     "city": "Edinburgh",
-     "nights": 4
-    },
-    {
-     "city": "London",
-     "nights": 4
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2025,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Austria",
-     "country_code": "AT"
-    },
-    {
-     "country": "Italy",
-     "country_code": "IT"
-    }
-   ],
-   "name": "Venice, Florence, Sorrento, Rome & Salzburg",
-   "cities": [
-    {
-     "city": "Venice",
-     "nights": 2
-    },
-    {
-     "city": "Florence",
-     "nights": 1
-    },
-    {
-     "city": "Sorrento",
-     "nights": 3
-    },
-    {
-     "city": "Rome",
-     "nights": 1
-    },
-    {
-     "city": "Salzburg",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2030,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Austria",
-     "country_code": "AT"
-    },
-    {
-     "country": "Czech Republic",
-     "country_code": "CZ"
-    },
-    {
-     "country": "Hungary",
-     "country_code": "HU"
-    },
-    {
-     "country": "Italy",
-     "country_code": "IT"
-    }
-   ],
-   "name": "Milan, Prague, Vienna, Salzburg & Budapest",
-   "cities": [
-    {
-     "city": "Milan",
-     "nights": 2
-    },
-    {
-     "city": "Prague",
-     "nights": 3
-    },
-    {
-     "city": "Vienna",
-     "nights": 3
-    },
-    {
-     "city": "Salzburg",
-     "nights": 3
-    },
-    {
-     "city": "Budapest",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": 2,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2105,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Australia",
-     "country_code": "AU"
-    },
-    {
-     "country": "New Zealand",
-     "country_code": "NZ"
-    }
-   ],
-   "name": "Auckland, Cairns, Sydney & Christchurch",
-   "cities": [
-    {
-     "city": "Auckland",
-     "nights": 4
-    },
-    {
-     "city": "Cairns",
-     "nights": 2
-    },
-    {
-     "city": "Sydney",
-     "nights": 3
-    },
-    {
-     "city": "Christchurch",
-     "nights": 5
-    }
-   ],
-   "booked": null,
-   "quoted": 1,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2106,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Australia",
-     "country_code": "AU"
-    },
-    {
-     "country": "New Zealand",
-     "country_code": "NZ"
-    }
-   ],
-   "name": "Sydney, Gold Coast, Melbourne, Queenstown, Rotorua & Auckland",
-   "cities": [
-    {
-     "city": "Sydney",
-     "nights": 2
-    },
-    {
-     "city": "Gold Coast",
-     "nights": 3
-    },
-    {
-     "city": "Melbourne",
-     "nights": 2
-    },
-    {
-     "city": "Queenstown",
-     "nights": 3
-    },
-    {
-     "city": "Rotorua",
-     "nights": 2
-    },
-    {
-     "city": "Auckland",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": 1,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2107,
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Australia",
-     "country_code": "AU"
-    },
-    {
-     "country": "New Zealand",
-     "country_code": "NZ"
-    }
-   ],
-   "name": "Auckland, Cairns, Sydney & Queenstown",
-   "cities": [
-    {
-     "city": "Auckland",
-     "nights": 4
-    },
-    {
-     "city": "Cairns",
-     "nights": 2
-    },
-    {
-     "city": "Sydney",
-     "nights": 3
-    },
-    {
-     "city": "Queenstown",
-     "nights": 8
-    }
-   ],
-   "booked": null,
-   "quoted": 1,
-   "label": "Suggested route"
-  },
-  {
-   "id": 2321,
-   "name": "Paris & Amsterdam Classic",
-   "cities": [
-    {
-     "city": "Paris",
-     "nights": 3
-    },
-    {
-     "city": "Amsterdam",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": null,
-   "label": "Suggested route",
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "France",
-     "country_code": "FR"
-    },
-    {
-     "country": "Netherlands",
-     "country_code": "NL"
-    }
-   ]
-  },
-  {
-   "id": 2308,
-   "name": "Copenhagen, Stockholm, Gothenburg & Oslo",
-   "cities": [
-    {
-     "city": "Copenhagen",
-     "nights": 3
-    },
-    {
-     "city": "Stockholm",
-     "nights": 2
-    },
-    {
-     "city": "Gothenburg",
-     "nights": 2
-    },
-    {
-     "city": "Oslo",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": null,
-   "label": "Suggested route",
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Denmark",
-     "country_code": "DK"
-    },
-    {
-     "country": "Norway",
-     "country_code": "NO"
-    },
-    {
-     "country": "Sweden",
-     "country_code": "SE"
-    }
-   ]
-  },
-  {
-   "id": 2309,
-   "name": "Copenhagen, Stockholm & Oslo",
-   "cities": [
-    {
-     "city": "Copenhagen",
-     "nights": 3
-    },
-    {
-     "city": "Stockholm",
-     "nights": 4
-    },
-    {
-     "city": "Oslo",
-     "nights": 2
-    }
-   ],
-   "booked": null,
-   "quoted": null,
-   "label": "Suggested route",
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Denmark",
-     "country_code": "DK"
-    },
-    {
-     "country": "Norway",
-     "country_code": "NO"
-    },
-    {
-     "country": "Sweden",
-     "country_code": "SE"
-    }
-   ]
-  },
-  {
-   "id": 2310,
-   "name": "Copenhagen, Stockholm, Oslo, Bergen & Reykjavik",
-   "cities": [
-    {
-     "city": "Copenhagen",
-     "nights": 2
-    },
-    {
-     "city": "Stockholm",
-     "nights": 2
-    },
-    {
-     "city": "Oslo",
-     "nights": 2
-    },
-    {
-     "city": "Bergen",
-     "nights": 3
-    },
-    {
-     "city": "Reykjavik",
-     "nights": 3
-    }
-   ],
-   "booked": null,
-   "quoted": null,
-   "label": "Suggested route",
-   "category": "multi_country",
-   "countries": [
-    {
-     "country": "Denmark",
-     "country_code": "DK"
-    },
-    {
-     "country": "Iceland",
-     "country_code": "IS"
-    },
-    {
-     "country": "Norway",
-     "country_code": "NO"
-    },
-    {
-     "country": "Sweden",
-     "country_code": "SE"
-    }
-   ]
-  }
- ],
- "cities_by_country": {
-  "Australia": [
-   "Adelaide",
-   "Brisbane",
-   "Cairns",
-   "Gold Coast",
-   "Hobart",
-   "Melbourne",
-   "Sydney"
-  ],
-  "Austria": [
-   "Hallstatt",
-   "Innsbruck",
-   "Salzburg",
-   "Vienna",
-   "Zell am See"
-  ],
-  "Belgium": [
-   "Bruges",
-   "Brussels"
-  ],
-  "Croatia": [
-   "Dubrovnik",
-   "Hvar",
-   "Plitvice",
-   "Split",
-   "Zadar",
-   "Zagreb"
-  ],
-  "Czech Republic": [
-   "Prague"
-  ],
-  "Denmark": [
-   "Aalborg",
-   "Copenhagen",
-   "Odense"
-  ],
-  "England": [
-   "Liverpool",
-   "London",
-   "Manchester",
-   "Windermere"
-  ],
-  "Estonia": [
-   "Tallinn"
-  ],
-  "Finland": [
-   "Helsinki",
-   "Ivalo",
-   "Levi",
-   "Rovaniemi"
-  ],
-  "France": [
-   "Aix en Provence",
-   "Annecy",
-   "Chamonix",
-   "Nice",
-   "Paris",
-   "Strasbourg"
-  ],
-  "Germany": [
-   "Berlin",
-   "Cologne",
-   "Frankfurt",
-   "Munich",
-   "Nuremberg"
-  ],
-  "Greece": [
-   "Athens",
-   "Mykonos",
-   "Santorini"
-  ],
-  "Hungary": [
-   "Budapest"
-  ],
-  "Iceland": [
-   "Reykjavik"
-  ],
-  "Ireland": [
-   "Dublin",
-   "Galway"
-  ],
-  "Italy": [
-   "Amalfi",
-   "Florence",
-   "Milan",
-   "Naples",
-   "Rome",
-   "San Gimignano",
-   "Siena",
-   "Sorrento",
-   "Venice"
-  ],
-  "Netherlands": [
-   "Amsterdam"
-  ],
-  "New Zealand": [
-   "Abel Tasman",
-   "Auckland",
-   "Christchurch",
-   "Coromandel",
-   "Franz Josef",
-   "Kaikoura",
-   "Lake Tekapo",
-   "Nelson",
-   "Queenstown",
-   "Rotorua",
-   "Taupo",
-   "Te Anau",
-   "Wanaka",
-   "Wellington"
-  ],
-  "Norway": [
-   "Bergen",
-   "Narvik",
-   "Oslo",
-   "Tromso",
-   "Trondheim"
-  ],
-  "Poland": [
-   "Krakow",
-   "Warsaw"
-  ],
-  "Portugal": [
-   "Albufeira",
-   "Algarve",
-   "Lisbon",
-   "Madeira",
-   "Porto"
-  ],
-  "Scotland": [
-   "Edinburgh",
-   "Glasgow",
-   "Inverness",
-   "Isle of Skye"
-  ],
-  "Slovakia": [
-   "Bratislava"
-  ],
-  "Slovenia": [
-   "Ljubljana"
-  ],
-  "Spain": [
-   "Barcelona",
-   "Granada",
-   "Ibiza",
-   "Madrid",
-   "Malaga",
-   "Mallorca",
-   "Marbella",
-   "Seville",
-   "Valencia"
-  ],
-  "Sweden": [
-   "Gothenburg",
-   "Stockholm"
-  ],
-  "Switzerland": [
-   "Geneva",
-   "Grindelwald",
-   "Interlaken",
-   "Lausanne",
-   "Lucerne",
-   "Montreux",
-   "Wengen",
-   "Zermatt",
-   "Zurich"
-  ],
-  "Turkey": [
-   "Antalya",
-   "Bodrum",
-   "Cappadocia",
-   "Istanbul"
-  ]
- },
- "country_codes": {
-  "Australia": "AU",
-  "Austria": "AT",
-  "Belgium": "BE",
-  "Croatia": "HR",
-  "Czech Republic": "CZ",
-  "Denmark": "DK",
-  "England": "GB",
-  "Estonia": "EE",
-  "Finland": "FI",
-  "France": "FR",
-  "Germany": "DE",
-  "Greece": "GR",
-  "Hungary": "HU",
-  "Iceland": "IS",
-  "Ireland": "IE",
-  "Italy": "IT",
-  "Netherlands": "NL",
-  "New Zealand": "NZ",
-  "Norway": "NO",
-  "Poland": "PL",
-  "Portugal": "PT",
-  "Scotland": "GB",
-  "Slovakia": "SK",
-  "Slovenia": "SI",
-  "Spain": "ES",
-  "Sweden": "SE",
-  "Switzerland": "CH",
-  "Turkey": "TR"
- }
 }

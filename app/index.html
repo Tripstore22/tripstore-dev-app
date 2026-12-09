@@ -1688,7 +1688,6 @@ thead{display:table-header-group;}
 #tab-quickquote .qq3-stops{margin:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;font-size:14px;color:var(--ink2);font-weight:600;line-height:1.35;}
 #tab-quickquote .qq3-stop b{color:var(--terra);font-weight:800;}
 #tab-quickquote .qq3-arrow{color:var(--ink4);font-size:9px;}
-#tab-quickquote .qq3-label{display:inline-block;margin:-4px 0 8px;padding:2px 9px;border:1px solid #dccfb3;border-radius:999px;background:#f7f0e1;color:#7a6a45;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;}
 #tab-quickquote .qq3-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--cream3);font-size:12px;color:var(--ink3);}
 #tab-quickquote .qq3-nights{font-weight:700;color:var(--ink2);}
 #tab-quickquote .qq3-flags{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0;}
@@ -4527,8 +4526,7 @@ function qq2ValidateRoutes(data) {
         if (r && r.id != null && !ids.has(String(r.id))) ids.add(String(r.id));
         if (reason) failed.push({ route: r, reason: reason });
         else valid.push({ id: r.id, name: r.name, cities: r.cities.map(c => ({ city: c.city, nights: c.nights })),
-                          countries: countries.map(c => ({ name: c.name, code: c.code })), quoted: r.quoted,
-                          label: (typeof r.label === 'string' ? r.label.trim().slice(0, 30) : '') });   // optional card label ("Suggested route"): text only, shown as a pill, never a count
+                          countries: countries.map(c => ({ name: c.name, code: c.code })), quoted: r.quoted });
     });
     return { valid: valid, failed: failed };
 }
@@ -4597,7 +4595,6 @@ function qq2RouteCard(r, rank) {
         <span class="qq3-selected-tag">✓ SELECTED</span>
         <div>
           <div class="qq3-card-top">${rank ? `<span class="qq3-rank${medal}">${rank}</span>` : ''}<h3 class="qq3-card-title">${_qq2Esc(r.name)}</h3></div>
-          ${r.label ? `<div class="qq3-label">${_qq2Esc(r.label)}</div>` : ''}
           <div class="qq3-stops">${stops}</div>
         </div>
         <div class="qq3-card-bottom"><span class="qq3-nights">${nights}N · ${r.cities.length} ${r.cities.length === 1 ? 'City' : 'Cities'}</span><span class="qq3-flags">${r.countries.map(c => qq2Flag(c.code, c.name)).join('')}</span></div>
