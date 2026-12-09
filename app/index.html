@@ -9218,7 +9218,10 @@ function optimizeIntercity(tBudgetTotal, paxCount) {
         const legId = `ic-${fromC}-${toC}`;
         let existing = selectedIntercity.find(item => item.legId === legId);
         if (existing && existing.isManual) { newIntercity.push(existing); continue; }
-        const match = masterData.intercity.find(ic => (ic.from || '').toLowerCase().includes(fromC) && (ic.to || '').toLowerCase().includes(toC));
+        let match = masterData.intercity.find(ic => (ic.from || '').toLowerCase().includes(fromC) && (ic.to || '').toLowerCase().includes(toC));
+        // TRAINS DEDUP (launch checklist G, 9 Dec 2026): the Trains tab keeps ONE row per city pair (From+To, either direction), as the engine's findTrain reads it. The one-direction match above runs first, so every leg that matches today keeps its row;
+        // only a leg whose pair is stored the other way round falls through to the reverse direction (otherwise it would show TBD / 0).
+        if (!match) match = masterData.intercity.find(ic => (ic.from || '').toLowerCase().includes(toC) && (ic.to || '').toLowerCase().includes(fromC));
         newIntercity.push({
             legId,
             date:   currentPlan[i].cout,
