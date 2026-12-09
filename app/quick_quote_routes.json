@@ -1,17 +1,18 @@
 {
  "fixture": false,
- "generated_at": "2026-12-08 (S3: owner 6 Dec 12:10 QQ rulings + owner 8 Dec 00:25; S4 list 5 Dec 22:34, S5 PASS-WITH-FIXES)",
+ "generated_at": "2026-12-08 (S3: owner 6 Dec 12:10 QQ rulings + owner 8 Dec 00:25; S4 list 5 Dec 22:34, S5 PASS-WITH-FIXES); 9 Dec: +10 cards (3 owner classics, 7 Norway/Iceland suggested routes), card 1011 set to 3/3/3",
  "sources": {
   "quoted": "real client trips only, same cities in any order within +-2 nights (owner 5 Dec 19:45); WhatsApp app PDFs and app saves excluded",
-  "cities_by_country": "Launch_Cities_Whitelist, Live=Y, LIVE backup 7 Dec 2026 (117 cities in 28 countries)"
+  "cities_by_country": "Launch_Cities_Whitelist, Live=Y, LIVE backup 7 Dec 2026 (117 cities in 28 countries)",
+  "label": "label \"Suggested route\" = not backed by an archived client trip; 9 Dec 2026 (owner takeover MARKER-D09DEC-OWNER-1655-CC-TAKES-OVER)"
  },
  "counts": {
-  "routes_total": 52,
-  "single_country_routes": 28,
-  "multi_country_routes": 24,
-  "countries_covered": 21
+  "routes_total": 62,
+  "single_country_routes": 34,
+  "multi_country_routes": 28,
+  "countries_covered": 23
  },
- "note": "Owner 6 Dec 12:10: 38 Europe cards (each rests on 2 or more real client trips), N = client enquiries, fresh ids for new cards, every stay city. Plus 8 Australia / Australia + NZ cards and 6 New Zealand cards (1 real trip each, copied exactly). `quoted` is the number of real client enquiries behind the card and only sets the order; the page shows no count. Nights editable in the builder.",
+ "note": "Owner 6 Dec 12:10: 38 Europe cards (each rests on 2 or more real client trips), N = client enquiries, fresh ids for new cards, every stay city. Plus 8 Australia / Australia + NZ cards and 6 New Zealand cards (1 real trip each, copied exactly). `quoted` is the number of real client enquiries behind the card and only sets the order; the page shows no count. Nights editable in the builder. Cards with label \"Suggested route\" are NOT backed by an archived client trip (supplier brochure itineraries, or a hand-made owner classic); they show the label and no count.",
  "routes": [
   {
    "id": 1042,
@@ -736,6 +737,115 @@
    ],
    "booked": null,
    "quoted": 1
+  },
+  {
+   "id": 2322,
+   "name": "London",
+   "cities": [
+    {
+     "city": "London",
+     "nights": 8
+    }
+   ],
+   "booked": null,
+   "quoted": 9,
+   "country": "England",
+   "country_code": "GB"
+  },
+  {
+   "id": 2323,
+   "name": "Paris & Nice Classic",
+   "cities": [
+    {
+     "city": "Paris",
+     "nights": 4
+    },
+    {
+     "city": "Nice",
+     "nights": 4
+    }
+   ],
+   "booked": null,
+   "quoted": null,
+   "label": "Suggested route",
+   "country": "France",
+   "country_code": "FR"
+  },
+  {
+   "id": 2301,
+   "name": "Oslo, Bergen & Tromso",
+   "cities": [
+    {
+     "city": "Oslo",
+     "nights": 2
+    },
+    {
+     "city": "Bergen",
+     "nights": 2
+    },
+    {
+     "city": "Tromso",
+     "nights": 3
+    }
+   ],
+   "booked": null,
+   "quoted": null,
+   "label": "Suggested route",
+   "country": "Norway",
+   "country_code": "NO"
+  },
+  {
+   "id": 2302,
+   "name": "Bergen & Tromso",
+   "cities": [
+    {
+     "city": "Bergen",
+     "nights": 3
+    },
+    {
+     "city": "Tromso",
+     "nights": 2
+    }
+   ],
+   "booked": null,
+   "quoted": null,
+   "label": "Suggested route",
+   "country": "Norway",
+   "country_code": "NO"
+  },
+  {
+   "id": 2303,
+   "name": "Oslo & Bergen",
+   "cities": [
+    {
+     "city": "Oslo",
+     "nights": 2
+    },
+    {
+     "city": "Bergen",
+     "nights": 3
+    }
+   ],
+   "booked": null,
+   "quoted": null,
+   "label": "Suggested route",
+   "country": "Norway",
+   "country_code": "NO"
+  },
+  {
+   "id": 2311,
+   "name": "Reykjavik",
+   "cities": [
+    {
+     "city": "Reykjavik",
+     "nights": 6
+    }
+   ],
+   "booked": null,
+   "quoted": null,
+   "label": "Suggested route",
+   "country": "Iceland",
+   "country_code": "IS"
   }
  ],
  "multi_country_routes": [
@@ -1582,6 +1692,158 @@
    ],
    "booked": null,
    "quoted": 1
+  },
+  {
+   "id": 2321,
+   "name": "Paris & Amsterdam Classic",
+   "cities": [
+    {
+     "city": "Paris",
+     "nights": 3
+    },
+    {
+     "city": "Amsterdam",
+     "nights": 3
+    }
+   ],
+   "booked": null,
+   "quoted": null,
+   "label": "Suggested route",
+   "category": "multi_country",
+   "countries": [
+    {
+     "country": "France",
+     "country_code": "FR"
+    },
+    {
+     "country": "Netherlands",
+     "country_code": "NL"
+    }
+   ]
+  },
+  {
+   "id": 2308,
+   "name": "Copenhagen, Stockholm, Gothenburg & Oslo",
+   "cities": [
+    {
+     "city": "Copenhagen",
+     "nights": 3
+    },
+    {
+     "city": "Stockholm",
+     "nights": 2
+    },
+    {
+     "city": "Gothenburg",
+     "nights": 2
+    },
+    {
+     "city": "Oslo",
+     "nights": 2
+    }
+   ],
+   "booked": null,
+   "quoted": null,
+   "label": "Suggested route",
+   "category": "multi_country",
+   "countries": [
+    {
+     "country": "Denmark",
+     "country_code": "DK"
+    },
+    {
+     "country": "Norway",
+     "country_code": "NO"
+    },
+    {
+     "country": "Sweden",
+     "country_code": "SE"
+    }
+   ]
+  },
+  {
+   "id": 2309,
+   "name": "Copenhagen, Stockholm & Oslo",
+   "cities": [
+    {
+     "city": "Copenhagen",
+     "nights": 3
+    },
+    {
+     "city": "Stockholm",
+     "nights": 4
+    },
+    {
+     "city": "Oslo",
+     "nights": 2
+    }
+   ],
+   "booked": null,
+   "quoted": null,
+   "label": "Suggested route",
+   "category": "multi_country",
+   "countries": [
+    {
+     "country": "Denmark",
+     "country_code": "DK"
+    },
+    {
+     "country": "Norway",
+     "country_code": "NO"
+    },
+    {
+     "country": "Sweden",
+     "country_code": "SE"
+    }
+   ]
+  },
+  {
+   "id": 2310,
+   "name": "Copenhagen, Stockholm, Oslo, Bergen & Reykjavik",
+   "cities": [
+    {
+     "city": "Copenhagen",
+     "nights": 2
+    },
+    {
+     "city": "Stockholm",
+     "nights": 2
+    },
+    {
+     "city": "Oslo",
+     "nights": 2
+    },
+    {
+     "city": "Bergen",
+     "nights": 3
+    },
+    {
+     "city": "Reykjavik",
+     "nights": 3
+    }
+   ],
+   "booked": null,
+   "quoted": null,
+   "label": "Suggested route",
+   "category": "multi_country",
+   "countries": [
+    {
+     "country": "Denmark",
+     "country_code": "DK"
+    },
+    {
+     "country": "Iceland",
+     "country_code": "IS"
+    },
+    {
+     "country": "Norway",
+     "country_code": "NO"
+    },
+    {
+     "country": "Sweden",
+     "country_code": "SE"
+    }
+   ]
   }
  ],
  "cities_by_country": {
