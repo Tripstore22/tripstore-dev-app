@@ -9841,6 +9841,25 @@ const TS_GROUP_NOTE = 'Group price \u2013 max group size not confirmed yet';
 function tsGroupNote_(s) {
   return tsTourPriceOnce_(s) ? '<span class="ts-group-note no-print" style="font-size:10px;font-weight:700;color:#8a5a00;background:#fff4d6;border:1px solid #f0d48a;border-radius:9px;padding:1px 7px;white-space:nowrap;" title="One price covers the whole group or vehicle. The maximum group size is not confirmed yet.">' + TS_GROUP_NOTE + '</span>' : '';
 }
+// PDF TOTAL RULE (owner 9 Dec 2026, MARKER-D09DEC-OWNER-BATCH-OK). The SAVED (billed) grand total is the anchor; Per Adult / Per Child are WORKED OUT FROM IT: the exact adult / child shares are scaled to the saved
+// total, then the whole-rupee pair (each within one rupee of its exact share) whose party total lands closest on the saved total is shown. Same function as _pdfPerPersonFromTotal_ in PDFGenerator.gs: change both together.
+function tsPerPersonFromTotal_(adultU, childU, adults, children, savedTotal) {
+    const comp = adultU * adults + childU * children;
+    if (!(comp > 0) || !(savedTotal > 0)) return { perAdult: Math.round(adultU), perChild: children > 0 ? Math.round(childU) : 0 };
+    const k = savedTotal / comp;
+    adultU *= k; childU *= k;
+    const fa = Math.floor(adultU), fc = children > 0 ? Math.floor(childU) : 0;
+    let bestGap = -1, bestDev = 0, bestA = Math.round(adultU), bestC = children > 0 ? Math.round(childU) : 0;
+    for (let ia = 0; ia < 2; ia++) {
+        for (let ic = 0; ic < (children > 0 ? 2 : 1); ic++) {
+            const pa = fa + ia, pc = fc + ic;
+            const gap = Math.abs(savedTotal - (pa * adults + pc * children));
+            const dev = (pa - adultU) * (pa - adultU) + (children > 0 ? (pc - childU) * (pc - childU) : 0);
+            if (bestGap < 0 || gap < bestGap || (gap === bestGap && dev < bestDev)) { bestGap = gap; bestDev = dev; bestA = pa; bestC = children > 0 ? pc : 0; }
+        }
+    }
+    return { perAdult: bestA, perChild: children > 0 ? bestC : 0 };
+}
 function calculateBudgetInvestment() {
     try { renderPriceGapBanner(); } catch (e) { console.warn('[priceGapBanner]', e); }   // BRIEF 2 — every price edit + every renderTables lands here
     const config = getTravelConfigs();
@@ -9886,8 +9905,10 @@ function calculateBudgetInvestment() {
     const perAdultHotel = adults > 0 ? adultHotelTotal / adults : 0;
     const perChildHotel = children > 0 ? childHotelTotal / children : 0;
 
-    const finalAdultPrice = Math.round(perAdultHotel + otherPerPax);
-    const finalChildPrice = children > 0 ? Math.round(perChildHotel + otherPerPax) : 0;
+    // PDF TOTAL RULE (owner 9 Dec 2026): the grand total above is the saved (billed) amount; the per-person lines are worked out from it, exactly as the PDF does.
+    const _pp = tsPerPersonFromTotal_(perAdultHotel + otherPerPax, children > 0 ? perChildHotel + otherPerPax : 0, adults, children, grandTotal);
+    const finalAdultPrice = _pp.perAdult;
+    const finalChildPrice = _pp.perChild;
 
     const fmt = n => `₹${Math.round(n).toLocaleString('en-IN')}`;
     document.getElementById('resPaxCount').innerText   = `${adults} Adult(s)${children > 0 ? ' / ' + children + ' Child(ren)' : ''}`;
