@@ -9215,18 +9215,23 @@ function optimizeIntercity(tBudgetTotal, paxCount) {
         const legId = `ic-${fromC}-${toC}`;
         let existing = selectedIntercity.find(item => item.legId === legId);
         if (existing && existing.isManual) { newIntercity.push(existing); continue; }
-        // TRAINS DEDUP (launch checklist G, 9 Dec 2026): the Trains tab keeps ONE row per city pair (From+To, either direction), as the engine's findTrain reads it. EXACT city names are tried first, in both directions (so 'nice' is never found inside 'Venice'), then the substring match exactly as before;
-        // only a leg whose pair is stored the other way round falls through to the reverse substring match below (otherwise it would show TBD / 0).
-        let match = masterData.intercity.find(ic => (ic.from || '').trim().toLowerCase() === fromC.trim() && (ic.to || '').trim().toLowerCase() === toC.trim())
-                 || masterData.intercity.find(ic => (ic.from || '').trim().toLowerCase() === toC.trim() && (ic.to || '').trim().toLowerCase() === fromC.trim());
-        if (!match) match = masterData.intercity.find(ic => (ic.from || '').toLowerCase().includes(fromC) && (ic.to || '').toLowerCase().includes(toC));
-        if (!match) match = masterData.intercity.find(ic => (ic.from || '').toLowerCase().includes(toC) && (ic.to || '').toLowerCase().includes(fromC));
+        // TRAINS DEDUP v4 (launch checklist G, 9 Dec 2026): ONE rule. A leg is priced ONLY from a row whose two cities are exactly the leg's two cities (the route stored in the leg's own direction first, else the one stored the other way round), after the name map below; where several rows fit one route the HIGHER fare is used (owner law D-26-01).
+        // No substring, no partial match, no third city. No such row = TBD / 0, which the screen (Save asks) and the PDF (Price on request) already show.
+        const _tsMap = { 'palma de mallorca': 'mallorca', 'the hague': 'hague', 'roma': 'rome', 'geneve': 'geneva', 'firenze santa maria novella': 'florence', 'tomso': 'tromso', 'broc chocolaterie': 'broc' };   // table spellings of the SAME city (evidence in the cut README)
+        const _canon = s => { const n = _tsLegNorm_(s); return _tsMap[n] || n; };
+        const _nf = _canon(fromC), _nt = _canon(toC);
+        const _hi = rows => rows.reduce((b, r) => (b === null || Number(r.price) > Number(b.price)) ? r : b, null);   // D-26-01: of several rows for ONE route the HIGHER fare (the first one on a tie)
+        const exOwn_ = _hi(masterData.intercity.filter(ic => _canon(ic.from) === _nf && _canon(ic.to) === _nt));
+        const exAny_ = exOwn_ || _hi(masterData.intercity.filter(ic => _canon(ic.from) === _nt && _canon(ic.to) === _nf));   // the route stored in the leg's own direction first, else the one stored the other way round
+        const _tbdPair = ['nice|vienna'].indexOf([_nf, _nt].sort().join('|')) >= 0;   // variant A': Nice <> Vienna stays TBD until its two fares (14,689 vs 8,546) are verified
+        const match = _tbdPair ? null : exAny_;
+        const _viaToday = false;
         newIntercity.push({
             legId,
             date:   currentPlan[i].cout,
             mode:   match ? match.mode   : "TBD",
-            // TRAINS DEDUP (9 Dec 2026): a leg matched in the REVERSE direction is labelled in the PLAN's direction (as the engine's findTrain does), so the shared leg check TS_LEG_MATCH (tsLegFor_ / tsMissingLegs_, which reads 'A to B' in plan order) finds it; a forward match keeps its label byte for byte.
-            fromTo: match ? (((match.from || '').toLowerCase().includes(fromC) && (match.to || '').toLowerCase().includes(toC)) ? `${match.from} to ${match.to}` : `${currentPlan[i].city} to ${currentPlan[i + 1].city}`) : `${currentPlan[i].city} to ${currentPlan[i + 1].city}`,
+            // TRAINS DEDUP v4: a priced leg is labelled with the PLAN's two cities ("A to B" in plan order: what the shared leg check TS_LEG_MATCH reads); only a leg kept on today's match keeps the row's own names, so a different-city row stays flagged as today.
+            fromTo: match ? (_viaToday ? `${match.from} to ${match.to}` : `${currentPlan[i].city} to ${currentPlan[i + 1].city}`) : `${currentPlan[i].city} to ${currentPlan[i + 1].city}`,
             notes:  match ? (match.stopoverCity ? `Via ${match.stopoverCity}` : "Scheduled") : "TBD",
             price:  match ? Number(match.price) : 0,
             isManual: false
