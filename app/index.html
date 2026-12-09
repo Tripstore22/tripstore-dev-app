@@ -5826,6 +5826,7 @@ function startNewQuote() {
     window._tsFxMissing = null;   // C4
     selectedIntercity = [];
     _loadedFromName   = null;
+    window._tsSavedRow = null;   // DEMO-02
     window._tsOpenQid = null; window._tsOpenQidName = null;   // WAOPEN (#278)
     window._lastQuoteId = null; // v18: new quote — drop captured quoteId
     _waTrackSeq++; _waRenderChip('', '');   // Phase 1: a new quote has no WhatsApp status
@@ -6333,6 +6334,7 @@ async function searchItinerary(query) {
         renderRouteInputs();
         renderTables();
         _loadedFromName = query;   // ← mark as "opened from saved"
+        window._tsSavedRow = query;   // DEMO-02: the exact saved row this screen was opened from (the base name is never enough once versions exist)
         // TRAP GUARD: window._lastGenId persists across the session. On loading a saved
         // quote (no fresh Auto-Build), reset it to THIS quote's own stored genId — or null
         // if it has none — so a re-save never inherits a stale build id from an earlier,
@@ -12745,9 +12747,10 @@ async function _processBillableActionInner(actionType, deliverFn) {
     if (state.hash_matches) {
         if (actionType === 'save') { await deliverFn(); return; }
         console.log('[processBillableAction] unchanged content — skipping save, asking the server');
-        // quoteId deliberately blank: window._lastQuoteId may belong to a different quote.
-        // The server resolves by paxName, owner-scoped.
-        await _deliverAuthorized(actionType, '', paxName, deliverFn);
+        // DEMO-02 (9 Dec 2026): the SERVER names the saved row that holds this content (checkQuoteState matched_name / matched_quote_id), because the base row is no longer a copy of the latest version.
+        // A blank answer keeps today's behaviour (blank quote id + the base name, resolved by name, owner-scoped). WhatsApp reads window._lastQuoteId, so it is set from the same answer.
+        if (state.matched_quote_id) window._lastQuoteId = state.matched_quote_id;
+        await _deliverAuthorized(actionType, state.matched_quote_id || '', state.matched_name || paxName, deliverFn);
         return;
     }
 
@@ -12802,6 +12805,7 @@ async function _processBillableActionInner(actionType, deliverFn) {
         // identically to the base so the paxName field never churns to _Vn — this is the
         // single reset site (the Save wrapper no longer resets separately).
         _loadedFromName = paxName;
+        window._tsSavedRow = saveName;   // DEMO-02: the row just written (base or _Vn)
         document.getElementById('paxNameInput').value = paxName;
         // BILLING STOP 1: a save never charges. An explicit Save stops here; delivery paths
         // go on to the server's charge decision for the row just written.
@@ -12820,7 +12824,7 @@ async function _processBillableActionInner(actionType, deliverFn) {
     const yes2 = await _confirmDiscardChanges();
     if (yes2) {
         try {
-            await _revertToSaved(paxName);
+            await _revertToSaved(window._tsSavedRow || paxName);   // DEMO-02: the row that was opened / last saved, not the base row
             showToast('Reverted to saved version.', 'success');
         } catch (e) {
             showToast('Revert failed: ' + e.message, 'error');
@@ -13379,6 +13383,9 @@ async function _autoSaveTick(force) {
   // writer that produced the duplicate. The quote is still marked dirty, so the next
   // tick after the billable save completes picks it up normally — nothing is lost.
   if (_billableSaveInFlight) { console.log('[autoSaveTick] suppressed — billable save in flight'); return; }
+  // DEMO-02 (S1 pick, 9 Dec 2026): a quote that is OPEN FROM a saved row, or has had its first manual save, is never autosaved. The autosave name is the BASE name and the base row holds the original trip: opening an old version
+  // used to overwrite it within 30 s, and so did every edit after a save. Saving is then the agent's own act (Save makes the next _Vn). A brand-new quote with no saved row yet is autosaved exactly as before.
+  if (_loadedFromName) return;
   if (_autoSaveBackoff && !force) return;
   if (_autoSaveInFlight) return;
   if (!_autoSaveDirty)   return;
