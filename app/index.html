@@ -10713,15 +10713,88 @@ window.addEventListener('DOMContentLoaded', function() {
 // clear message. Any JSON body -- including one carrying data.error (forbidden, engine error) --
 // is a REAL verdict: returned as-is.
 // =============================================================
-async function _computeWithRetry_(body) {
-    let res;
-    try { res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body), _tsTimeoutMs: 90000 })   /* RETRY-TIMEOUT-01: engine 90 s */; }
-    catch (e) { throw new Error('The server was busy — please click Build again.'); }
-    if (res.ok) {
-        const text = await res.text();
-        try { return JSON.parse(text); } catch (e) { /* HTML error page */ }
+// SLOW-BUILD-B (S2 builder, 9 Dec 2026): ONE attempt. The page-wide shim retried a computeItinerary that passed 90 s up to 3 times
+// (computeItinerary is not on _TS_SIDE_EFFECT_ACTIONS), starting a 2nd and 3rd full engine run while the 1st was still running on
+// the server: worst case 90+2+90+5+90 = 277 s for the agent and 3 executions for the server (S5, 9 Dec 18:24). Now: _tsNoRetry
+// (the shim still attaches user + token, but never retries), our OWN 180 s limit, a visible "Still working" note after 30 s, and
+// on timeout a clear note that says the build may still be running -- no automatic second POST, ever.
+// Any JSON body (incl. data.error) is still a REAL verdict, returned as-is. Still called via fetch(API_URL, ...) so the AI desk's
+// one-shot interceptor (tsAibRunBuilderWith_, DEV) keeps working.
+// SLOW-BUILD-B2 (owner 9 Dec "retry button OK"): every failure keeps the note up with a Retry button; Retry runs onAutoBuildQuote()
+// ONCE, as if the agent clicked Build (ignored while a build is running). Nothing is ever retried automatically.
+const _TS_COMPUTE_TIMEOUT_MS = 180000;
+const _TS_COMPUTE_SLOW_MS = 30000;
+const _TS_COMPUTE_SLOW_TEXT = 'Still working on your quote… Long routes can take up to 3 minutes. Please keep this page open — there is no need to click Build again.';
+const _TS_COMPUTE_FAIL_TEXT = 'The server could not answer just now. Your quote was not built. Please press Retry.';
+const _TS_COMPUTE_CONN_TEXT = 'The connection to the server failed. Your quote was not built. Please check your internet, then press Retry.';
+const _TS_COMPUTE_TIMEOUT_TEXT = 'No answer after 3 minutes. Your quote was NOT sent again, because the first build may still be running on the server. Please wait a minute, then press Retry.';
+function _tsBuildNote_(text, withRetry) {
+    let el = document.getElementById('tsBuildNote');
+    if (!text) { if (el && el.parentNode) el.parentNode.removeChild(el); return; }
+    if (!el) {
+        el = document.createElement('div');
+        el.id = 'tsBuildNote';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
+        el.title = 'Click to close';
+        el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:min(560px,calc(100vw - 32px));' +
+            'padding:12px 16px;border-radius:10px;background:#fbf3ea;color:#6b3a22;border:1px solid #e7c9ae;box-shadow:0 4px 14px rgba(107,58,34,.18);' +
+            'font-size:14px;line-height:1.45;cursor:pointer;';
+        el.addEventListener('click', function () { _tsBuildNote_(''); });
+        document.body.appendChild(el);
     }
-    throw new Error('The server was busy — please click Build again.');
+    el.textContent = text;
+    if (withRetry) {
+        const rb = document.createElement('button');
+        rb.id = 'tsBuildRetryBtn';
+        rb.type = 'button';
+        rb.textContent = 'Retry';
+        rb.style.cssText = 'margin-left:12px;padding:6px 14px;border:none;border-radius:7px;background:#b5543a;color:#fff;font-size:13px;font-weight:600;cursor:pointer;';
+        rb.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            const b = document.getElementById('autoBuildBtn');
+            if (b && b.disabled) return;   // a build is already running: never a second one
+            _tsBuildNote_('');
+            if (typeof onAutoBuildQuote === 'function') onAutoBuildQuote();
+        });
+        el.appendChild(rb);
+    }
+}
+async function _computeWithRetry_(body) {
+    _tsBuildNote_('');
+    const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const btn = document.getElementById('autoBuildBtn');
+    let timedOut = false, killTimer = null, keepNote = false;
+    const slowTimer = setTimeout(function () {
+        _tsBuildNote_(_TS_COMPUTE_SLOW_TEXT);
+        if (btn && btn.disabled) btn.innerHTML = '<span class="animate-spin inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full"></span> Still working…';
+    }, _TS_COMPUTE_SLOW_MS);
+    const timeout = new Promise(function (_, reject) {
+        killTimer = setTimeout(function () { timedOut = true; try { if (ctl) ctl.abort(); } catch (e) { /* ignore */ } reject(new Error('compute timeout')); }, _TS_COMPUTE_TIMEOUT_MS);
+    });
+    timeout.catch(function () { /* handled below; never an unhandled rejection */ });
+    const init = { method: 'POST', body: JSON.stringify(body), _tsNoRetry: true };
+    if (ctl) init.signal = ctl.signal;
+    try {
+        let res, text = null;
+        try {
+            res = await Promise.race([fetch(API_URL, init), timeout]);
+            if (res.ok) text = await Promise.race([res.text(), timeout]);
+        } catch (e) {
+            keepNote = true;
+            if (timedOut) { _tsBuildNote_(_TS_COMPUTE_TIMEOUT_TEXT, true); throw new Error('no answer after 3 minutes. It was not sent again — see the note at the bottom of the screen.'); }
+            _tsBuildNote_(_TS_COMPUTE_CONN_TEXT, true);
+            throw new Error('the connection to the server failed — press Retry in the note at the bottom of the screen.');
+        }
+        if (text !== null) { try { return JSON.parse(text); } catch (e) { /* HTML error page */ } }
+        keepNote = true;
+        _tsBuildNote_(_TS_COMPUTE_FAIL_TEXT, true);
+        throw new Error('the server could not answer just now — press Retry in the note at the bottom of the screen.');
+    } finally {
+        clearTimeout(slowTimer);
+        clearTimeout(killTimer);
+        if (!keepNote) _tsBuildNote_('');
+    }
 }
 
 // #27b ⑥ (Mihir PR #60): one guard for both server error shapes + an empty reply.
