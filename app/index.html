@@ -17755,6 +17755,11 @@ window.addEventListener('DOMContentLoaded', tsAibSyncVisibility_);
 //    on yes, clears the built plan the same way "remove a city" does today (removeRoute). On no, nothing is added.
 //  - Switch: TS_MIDCITY_OFF = true gives today's page (no picker, no wrapping).
 var TS_MIDCITY_OFF = false;
+// AT THE START (owner 10 Dec 12:53: "should have a option of before london as well / at the start"): the picker also offers "at the start, before <first city>".
+// The trip START DATE the agent picked stays: the new first stop takes it (the cascade starts from city 0's check-in and skips a blank one, so the new stop gets the old
+// first city's check-in BEFORE the move) and every other city moves later, the same rule as a stop in the middle. Shown from 1 city. TS_MIDSTART_OFF = true gives the
+// picker exactly as before this change (2+ cities, "at the end" / "between A and B" only).
+var TS_MIDSTART_OFF = false;
 
 function tsMidEsc_(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -17764,6 +17769,7 @@ function tsMidEsc_(s) {
 // Picker options for a route: value 'end', or the index the new stop will take (1 .. n-1).
 function tsMidOptions_(route) {
   var o = [{ v: 'end', t: 'at the end' }];
+  if (!TS_MIDSTART_OFF && (route || []).length >= 1) o.push({ v: 'start', t: 'at the start, before ' + route[0].city });
   for (var i = 1; i < (route || []).length; i++) o.push({ v: String(i), t: 'between ' + route[i - 1].city + ' and ' + route[i].city });
   return o;
 }
@@ -17780,7 +17786,7 @@ function tsMidRefresh_() {
   var keep = s.value, opts = tsMidOptions_(route);
   s.innerHTML = opts.map(function (o) { return '<option value="' + o.v + '">' + tsMidEsc_(o.t) + '</option>'; }).join('');
   s.value = opts.some(function (o) { return o.v === keep; }) ? keep : 'end';
-  w.style.display = route.length >= 2 ? '' : 'none';
+  w.style.display = route.length >= (TS_MIDSTART_OFF ? 2 : 1) ? '' : 'none';
 }
 // Is the typed city one the page will add as a live city? (same lookup as addCityToRoute)
 function tsMidIsLiveTyped_() {
@@ -17805,17 +17811,20 @@ function tsMidIsLiveTyped_() {
   addCityToRoute = function () {
     var s = document.getElementById('tsMidAt');
     var n0 = selectedRoute.length;
-    var at = (s && s.value !== 'end' && n0 >= 2) ? parseInt(s.value, 10) : -1;
-    if (!(at >= 1 && at < n0) || !tsMidIsLiveTyped_()) return origAdd.apply(this, arguments);   // today's add, unchanged
+    var atStart = !TS_MIDSTART_OFF && !!s && s.value === 'start' && n0 >= 1;
+    var at = atStart ? 0 : ((s && s.value !== 'end' && s.value !== 'start' && n0 >= 2) ? parseInt(s.value, 10) : -1);
+    if (!(atStart || (at >= 1 && at < n0)) || !tsMidIsLiveTyped_()) return origAdd.apply(this, arguments);   // today's add, unchanged
+    var startCin = selectedRoute[0] ? selectedRoute[0].cin : '';   // the trip start date the agent picked (only city 0 owns it)
 
     var built = Array.isArray(currentPlan) && currentPlan.length > 0;
     if (built) {
-      var msg = 'Adding a stop between ' + selectedRoute[at - 1].city + ' and ' + selectedRoute[at].city +
+      var msg = (atStart ? 'Adding a stop at the start, before ' + selectedRoute[0].city : 'Adding a stop between ' + selectedRoute[at - 1].city + ' and ' + selectedRoute[at].city) +
                 ' moves the dates of every later city, so the quote has to be built again. Add it?';
       if (!window.confirm(msg)) return;   // nothing added, nothing cleared
     }
     origAdd.apply(this, arguments);       // all of today's checks; adds at the end
     if (selectedRoute.length !== n0 + 1) return;   // the page refused the city: nothing to move
+    if (atStart) selectedRoute[n0].cin = startCin;   // the new first stop takes the trip start date; the cascade then moves every other city later
     tsMidMove_(selectedRoute, n0, at);
     if (s) s.value = 'end';
     if (built) {                          // same clean-up as removeRoute
